@@ -667,6 +667,8 @@ GRUPOS 3–6, 8–12, 14 reimportados (525→588 blocos; legendas/apresentaçõe
 
 **13/11 (madrugada) — 5 CHATS DE VENDA em teste (v2, refeitos após revisão do dono) + Rebeca em stand-by:** produção, listed=false, cópias da Raquel (trava VIP 923b…), sem chamada. TODOS começam com o LEAD mandando a 1ª msg (chats de funil). 386 Kauane 22 · 387 Amanda 31 casada (modelo trocada) · 388 Valéria 24 · 390 Cida 41 · 391 Priscila 34 evangélica (foto de vestido). 389 Rebeca (ela chama) = guardada pra rotina de 10 dias. Análise + regras de criação: `docs/ANALISE-CHATS-VENDA.md` (lead sai no começo; trava com MOTIVO + promessa concreta + prazo; pausas reais de 60–90s antes da trava, "sumiu?" em 3 e 10 min; áudios "🎙️ ÁUDIO:" pro dono gravar). Sem promessa de encontro real.
 
+**03/12 — PLANO DE DEZEMBRO (até o Natal):** checklist completo em `docs/PLANO-DEZEMBRO-2026.md` (Stripe, rodízio de chats por venda, rotina 10 dias, esteira/tickets, ofertas paralelas — bet versão 1 com filtro/+18/.bet.br, curso do amigo, produtos masculinos —, broadcast espalhado, distribuidor de WhatsApp do suporte, aguentar mais gente). NÃO faço: chats de bet com modelo seduzindo/"meta" e depósito-por-conteúdo; disparo WhatsApp por API não oficial com rodízio anti-bloqueio.
+
 **Fila combinada:** ajustes da área de membros (dono vai listar); rotina de
 STATUS (7–8 modelos/dia); criar chats por padrão; IA no chat via API barata
 (Central IA em ~/Downloads/central-ia já pronta, falta deploy + integração);
