@@ -669,6 +669,10 @@ GRUPOS 3–6, 8–12, 14 reimportados (525→588 blocos; legendas/apresentaçõe
 
 **03/12 — PLANO DE DEZEMBRO (até o Natal):** checklist completo em `docs/PLANO-DEZEMBRO-2026.md` (Stripe, rodízio de chats por venda, rotina 10 dias, esteira/tickets, ofertas paralelas — bet versão 1 com filtro/+18/.bet.br, curso do amigo, produtos masculinos —, broadcast espalhado, distribuidor de WhatsApp do suporte, aguentar mais gente). NÃO faço: chats de bet com modelo seduzindo/"meta" e depósito-por-conteúdo; disparo WhatsApp por API não oficial com rodízio anti-bloqueio.
 
+**03/12 — WhatsApp do suporte com VÁRIOS números (pronto pra deploy):** painel Central de Suporte, 1 número/link
+por linha; o mesmo lead cai sempre no mesmo número (`pickSupportWhats`). Sistema de WhatsApp novo do zero: ver
+docs/PLANO-DEZEMBRO-2026.md seção G.
+
 **Fila combinada:** ajustes da área de membros (dono vai listar); rotina de
 STATUS (7–8 modelos/dia); criar chats por padrão; IA no chat via API barata
 (Central IA em ~/Downloads/central-ia já pronta, falta deploy + integração);

@@ -1093,7 +1093,7 @@ router.post('/chats/:id/open', optionalUser, async (req, res) => {
             // chat de SUPORTE com WhatsApp configurado → o app mostra a faixa
             // fixa "Falar no WhatsApp" no topo (estilo banner de mídias do grupo)
             support_whatsapp: chat.is_support === true
-                ? ((await getSupportConfig()).whatsapp_link || null)
+                ? pickSupportWhats((await getSupportConfig()).whatsapp_link, ident.email || ident.visitor)
                 : null,
         };
         // identificado = e-mail real capturado (gate de mídia só vale pra anônimo)
@@ -2234,6 +2234,20 @@ const SUPPORT_DEFAULTS = {
     upsell_product_id: null,
 };
 let _supportCfgCache = { at: 0, cfg: null };
+// WhatsApp do suporte: vários números (1 por linha). O MESMO lead cai sempre
+// no MESMO número (hash do e-mail/visitante). Apagar a linha = sai da fila.
+function pickSupportWhats(raw, key) {
+    const list = String(raw || '').split(/[\n,;]+/).map(x => x.trim()).filter(Boolean).map(x => {
+        if (/^https?:\/\//i.test(x)) return x;
+        const d = x.replace(/\D/g, '');
+        return d.length >= 10 ? 'https://wa.me/' + d : null;
+    }).filter(Boolean);
+    if (!list.length) return null;
+    if (list.length === 1 || !key) return list[0];
+    const h = parseInt(crypto.createHash('md5').update(String(key)).digest('hex').slice(0, 8), 16);
+    return list[h % list.length];
+}
+
 async function getSupportConfig() {
     if (_supportCfgCache.cfg && Date.now() - _supportCfgCache.at < 60000) return _supportCfgCache.cfg;
     let cfg = { ...SUPPORT_DEFAULTS };

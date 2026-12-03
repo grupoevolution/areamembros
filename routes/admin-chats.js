@@ -283,7 +283,7 @@ router.put('/support-config', requireAdmin, async (req, res) => {
     try {
         const b = req.body || {};
         const cfg = {
-            whatsapp_link: String(b.whatsapp_link || '').trim().slice(0, 500),
+            whatsapp_link: String(b.whatsapp_link || '').trim().slice(0, 4000),
             pix_template: String(b.pix_template || '').trim().slice(0, 1000),
             purchase_template: String(b.purchase_template || '').trim().slice(0, 1000),
             welcome_enabled: b.welcome_enabled === true,

@@ -40,6 +40,16 @@ Legenda: [EU] eu faço · [VOCÊ] depende do dono · [JUNTOS]
 - [EU] Melhorar ANTES de usar em massa: o envio manual sai pra TODOS de uma vez (~28 mil aparelhos) — foi isso que travou o app nos alarmes. Fazer o broadcast manual sair espalhado (como a rotina, em 30–60 min), agendar data/hora e excluir quem já respondeu "não".
 
 ## G. WhatsApp
+- FEITO 03/12: suporte com vários números (1 por linha no painel, mesmo lead = mesmo número).
+- [EU] SISTEMA DE WHATSAPP NOVO, do zero (pedido do dono 03/12), projeto separado na VPS:
+  conectar N números por QR DENTRO dele (único lugar conectado); rodízio de Pix gerado entre os números
+  (1º Pix num, próximo no outro; lead que já falou com um número fica nele); regra "não pagou em 7 min";
+  compra aprovada; disparo pra clientes espaçado com SAIR; foto ver-uma-vez; botões (copiar Pix) se o motor
+  aguentar; salvar contato dos leads (Google Contacts do aparelho) + status diário (cuidado: status derrubou
+  números na Evolution — testar com 1 número primeiro). Integração com o app via webhook (Pix gerado/pago).
+  1º passo: pesquisa de motores (Evolution v2, WAHA, Baileys direto, Uazapi, Z-API, W-API, Whapi) comparando
+  ver-uma-vez, botões, status, estabilidade, custo.
+- Antigo:
 - [EU] Distribuidor do link do suporte: 5+ números em fila (1→2→3…), o MESMO lead vai sempre pro MESMO número; número desligado no painel sai da fila. (Pequeno, vai com deploy.)
 - Disparo em massa por API não oficial com rodízio de números pra escapar de bloqueio: eu não monto (é contornar a proteção anti-spam do WhatsApp; bloqueio em massa e risco de perder os números/base). Caminhos que monto: (1) API oficial por um provedor (BSP) com templates aprovados — dá pra tentar por outro BSP já que a BM direta falhou; (2) responder e nutrir quem CHAMA no WhatsApp (o lead puxou a conversa); (3) e-mail marketing pra base (barato, sem bloqueio, dá pra segmentar Pix gerado / comprou).
 
