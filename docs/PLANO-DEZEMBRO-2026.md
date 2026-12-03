@@ -19,6 +19,10 @@ Legenda: [EU] eu faço · [VOCÊ] depende do dono · [JUNTOS]
 4. Fase 2: compra dentro do app (precisa da chave secreta no servidor).
 ⚠️ Stripe proíbe conteúdo adulto — risco de reter dinheiro; começar pequeno.
 
+## B2. Status do app
+- FEITO 03/12: X de fechar o status ficava ESCONDIDO atrás da barra "Ative as notificações" no app instalado
+  (iPhone) → status por cima da barra, botão maior, respeita a área do relógio.
+
 ## C. Rodízio inteligente de chats (o que vende mais aparece mais)
 - [EU] Painel com vendas por chat por dia (já existe o carimbo chat_X) → peso no rodízio da lista e na ordem do funil.
 - [EU] Análise diária minha (junto com a análise do Argos) e ajuste do peso; o sistema só aplica.
@@ -49,6 +53,11 @@ Legenda: [EU] eu faço · [VOCÊ] depende do dono · [JUNTOS]
   números na Evolution — testar com 1 número primeiro). Integração com o app via webhook (Pix gerado/pago).
   1º passo: pesquisa de motores (Evolution v2, WAHA, Baileys direto, Uazapi, Z-API, W-API, Whapi) comparando
   ver-uma-vez, botões, status, estabilidade, custo.
+- Detalhes 03/12 (dono): é pra CLIENTES (avisos, acesso, atualização, Pix, aprovada). LISTAS: subir CSV da
+  Kirvano/PerfectPay → limpar números, juntar nome, tirar duplicados → lista de clientes. Envio: mensagem única
+  OU FUNIL (1ª msg; só continua quando o lead RESPONDE). Tudo (Pix, aprovada, listas, funis) distribuído entre os
+  números + o lead fica no número que falou com ele; espaçamento, limite por número/dia, SAIR. Status com banner
+  + link (afiliado ML, bet) — pesquisar se o status aceita link clicável (texto com link funciona; botão não).
 - Antigo:
 - [EU] Distribuidor do link do suporte: 5+ números em fila (1→2→3…), o MESMO lead vai sempre pro MESMO número; número desligado no painel sai da fila. (Pequeno, vai com deploy.)
 - Disparo em massa por API não oficial com rodízio de números pra escapar de bloqueio: eu não monto (é contornar a proteção anti-spam do WhatsApp; bloqueio em massa e risco de perder os números/base). Caminhos que monto: (1) API oficial por um provedor (BSP) com templates aprovados — dá pra tentar por outro BSP já que a BM direta falhou; (2) responder e nutrir quem CHAMA no WhatsApp (o lead puxou a conversa); (3) e-mail marketing pra base (barato, sem bloqueio, dá pra segmentar Pix gerado / comprou).

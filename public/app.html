@@ -8355,15 +8355,15 @@ body:not(.enc-on) #libProf { display: none !important; }
 .ca-live-badge .d { width: 4px; height: 4px; border-radius: 50%; background: #fff; animation: lvblink 1.1s infinite; }
 @media (prefers-reduced-motion: reduce) { .ca-live-ring, .ca-live-ring .av { animation: none !important; } }
 /* Viewer de stories (tela cheia, estilo Instagram) */
-#caStory { position: fixed; inset: 0; z-index: 740; background: #000; display: none; flex-direction: column; }
+#caStory { position: fixed; inset: 0; z-index: 960; background: #000; display: none; flex-direction: column; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
 #caStory.show { display: flex; }
-#caStory .bars { display: flex; gap: 4px; padding: 10px 12px 6px; }
+#caStory .bars { display: flex; gap: 4px; padding: 10px 12px 6px; position: relative; z-index: 12; }
 #caStory .bars .b { flex: 1; height: 3px; border-radius: 2px; background: rgba(255,255,255,.3); overflow: hidden; }
 #caStory .bars .b > i { display: block; height: 100%; width: 0; background: #fff; }
-#caStory .shead { display: flex; align-items: center; gap: 10px; padding: 2px 14px 8px; color: #fff; }
+#caStory .shead { display: flex; align-items: center; gap: 10px; padding: 2px 6px 8px 14px; color: #fff; position: relative; z-index: 12; }
 #caStory .shead .av { width: 34px; height: 34px; border-radius: 50%; background: #555 center/cover no-repeat; }
 #caStory .shead .nm { font-size: 14px; font-weight: 600; flex: 1; }
-#caStory .shead .x { background: none; border: none; color: #fff; font-size: 26px; line-height: 1; cursor: pointer; }
+#caStory .shead .x { background: rgba(0,0,0,.35); border: none; color: #fff; font-size: 30px; line-height: 1; cursor: pointer; width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 #caStory .smedia { flex: 1; position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; }
 #caStory .smedia img, #caStory .smedia video { max-width: 100%; max-height: 100%; object-fit: contain; }
 #caStory .smedia .txtcard { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; text-align: center; padding: 30px; color: #fff; font-size: 22px; font-weight: 600; }
