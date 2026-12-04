@@ -18684,7 +18684,7 @@ async function toggleStatusSchedule(id, active) {
     loadStatusScheduleList();
 }
 async function deleteStatusSchedule(id) {
-    if (!confirm('Excluir este agendamento?')) return;
+    if (!confirm('Excluir este agendamento? O status dele que estiver no ar agora também sai do app.')) return;
     await fetch('/api/admin/chats/status-schedule/' + id, { method: 'DELETE', credentials: 'include' });
     loadStatusScheduleList();
 }

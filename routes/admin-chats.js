@@ -1129,9 +1129,17 @@ router.delete('/status-schedule/:sid', requireAdmin, async (req, res) => {
     const sid = parseInt(req.params.sid, 10);
     if (!sid) return res.status(400).json({ success: false, error: 'ID inválido' });
     try {
-        const { rowCount } = await db.query(`DELETE FROM chat_status_schedule WHERE id = $1`, [sid]);
-        if (!rowCount) return res.status(404).json({ success: false, error: 'Não encontrado' });
-        return res.json({ success: true, deleted: true });
+        const { rows } = await db.query(`DELETE FROM chat_status_schedule WHERE id = $1 RETURNING *`, [sid]);
+        if (!rows.length) return res.status(404).json({ success: false, error: 'Não encontrado' });
+        // tira do ar também o status que ESTE agendamento já postou (antes ficava
+        // no app até vencer e não tinha mais onde apagar)
+        const s = rows[0];
+        const { rowCount: off } = await db.query(
+            `UPDATE chat_status SET active = false
+              WHERE chat_id = $1 AND active = true AND expires_at > NOW()
+                AND type = $2 AND media_url IS NOT DISTINCT FROM $3 AND caption IS NOT DISTINCT FROM $4`,
+            [s.chat_id, s.type, s.media_url, s.caption]).catch(() => ({ rowCount: 0 }));
+        return res.json({ success: true, deleted: true, removed_live: off });
     } catch (err) {
         return res.status(500).json({ success: false, error: 'Erro interno' });
     }
