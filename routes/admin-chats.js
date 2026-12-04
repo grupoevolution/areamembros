@@ -1064,8 +1064,8 @@ router.post('/status-schedule', requireAdmin, async (req, res) => {
         const weekdays = cleanWeekdays(b.weekdays);
         if (!weekdays.length) return res.status(400).json({ success: false, error: 'Escolha pelo menos 1 dia da semana' });
         const { rows } = await db.query(`
-            INSERT INTO chat_status_schedule (chat_id, weekdays, post_time, type, media_url, caption, bg_color, reply_goto_key, expires_hours, active, is_vip, link_url, link_label)
-            VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) RETURNING *
+            INSERT INTO chat_status_schedule (chat_id, weekdays, post_time, type, media_url, caption, bg_color, reply_goto_key, expires_hours, active, is_vip, link_url, link_label, pinned)
+            VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) RETURNING *
         `, [
             chatId, JSON.stringify(weekdays), cleanTime(b.post_time), type, mediaUrl,
             (b.caption || '').trim().slice(0, 300) || null,
@@ -1075,6 +1075,7 @@ router.post('/status-schedule', requireAdmin, async (req, res) => {
             b.active !== false,
             b.is_vip === true,
             cleanLink(b.link_url), (b.link_label || '').trim().slice(0, 40) || null,
+            b.pinned === true,
         ]);
         return res.json({ success: true, schedule: rows[0] });
     } catch (err) {
@@ -1105,10 +1106,19 @@ router.put('/status-schedule/:sid', requireAdmin, async (req, res) => {
         if (b.is_vip !== undefined) set('is_vip', !!b.is_vip);
         if (b.link_url !== undefined) set('link_url', cleanLink(b.link_url));
         if (b.link_label !== undefined) set('link_label', (b.link_label || '').trim().slice(0, 40) || null);
+        if (b.pinned !== undefined) set('pinned', b.pinned === true);
         if (!updates.length) return res.status(400).json({ success: false, error: 'Nada pra atualizar' });
         values.push(sid);
         const { rows } = await db.query(`UPDATE chat_status_schedule SET ${updates.join(', ')} WHERE id = $${p} RETURNING *`, values);
         if (!rows.length) return res.status(404).json({ success: false, error: 'Não encontrado' });
+        // fixar/desafixar vale também pro status DESTE agendamento que já está no ar agora
+        if (b.pinned !== undefined) {
+            const s = rows[0];
+            await db.query(
+                `UPDATE chat_status SET pinned = $2 WHERE chat_id = $1 AND expires_at > NOW()
+                    AND type = $3 AND media_url IS NOT DISTINCT FROM $4 AND caption IS NOT DISTINCT FROM $5`,
+                [s.chat_id, b.pinned === true, s.type, s.media_url, s.caption]).catch(() => {});
+        }
         return res.json({ success: true, schedule: rows[0] });
     } catch (err) {
         return res.status(500).json({ success: false, error: 'Erro interno' });
