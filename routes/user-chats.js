@@ -3049,9 +3049,9 @@ async function postDueStatusSchedules() {
         if (String(s.post_time) > nowHM) continue; // ainda não deu o horário
         try {
             await db.query(
-                `INSERT INTO chat_status (chat_id, type, media_url, caption, bg_color, reply_goto_key, is_vip, link_url, link_label, pinned, expires_at)
-                 VALUES ($1,$2,$3,$4,$5,$6,$7,$9,$10,$11, NOW() + make_interval(hours => $8))`,
-                [s.chat_id, s.type, s.media_url, s.caption, s.bg_color, s.reply_goto_key, s.is_vip === true, Math.max(1, Math.min(168, s.expires_hours || 24)), s.link_url || null, s.link_label || null, s.pinned === true]
+                `INSERT INTO chat_status (chat_id, type, media_url, caption, bg_color, reply_goto_key, is_vip, link_url, link_label, pinned, schedule_id, expires_at)
+                 VALUES ($1,$2,$3,$4,$5,$6,$7,$9,$10,$11,$12, NOW() + make_interval(hours => $8))`,
+                [s.chat_id, s.type, s.media_url, s.caption, s.bg_color, s.reply_goto_key, s.is_vip === true, Math.max(1, Math.min(168, s.expires_hours || 24)), s.link_url || null, s.link_label || null, s.pinned === true, s.id]
             );
             await db.query(`UPDATE chat_status_schedule SET last_posted_date = $2::date WHERE id = $1`, [s.id, today]);
             posted++;

@@ -1116,8 +1116,10 @@ router.put('/status-schedule/:sid', requireAdmin, async (req, res) => {
             const s = rows[0];
             await db.query(
                 `UPDATE chat_status SET pinned = $2 WHERE chat_id = $1 AND expires_at > NOW()
-                    AND type = $3 AND media_url IS NOT DISTINCT FROM $4 AND caption IS NOT DISTINCT FROM $5`,
-                [s.chat_id, b.pinned === true, s.type, s.media_url, s.caption]).catch(() => {});
+                    AND ( schedule_id = $6
+                       OR (schedule_id IS NULL AND type = $3 AND media_url IS NOT DISTINCT FROM $4
+                           AND caption IS NOT DISTINCT FROM $5) )`,
+                [s.chat_id, b.pinned === true, s.type, s.media_url, s.caption, s.id]).catch(() => {});
         }
         return res.json({ success: true, schedule: rows[0] });
     } catch (err) {
@@ -1137,8 +1139,10 @@ router.delete('/status-schedule/:sid', requireAdmin, async (req, res) => {
         const { rowCount: off } = await db.query(
             `UPDATE chat_status SET active = false
               WHERE chat_id = $1 AND active = true AND expires_at > NOW()
-                AND type = $2 AND media_url IS NOT DISTINCT FROM $3 AND caption IS NOT DISTINCT FROM $4`,
-            [s.chat_id, s.type, s.media_url, s.caption]).catch(() => ({ rowCount: 0 }));
+                AND ( schedule_id = $5
+                   OR (schedule_id IS NULL AND type = $2 AND media_url IS NOT DISTINCT FROM $3
+                       AND caption IS NOT DISTINCT FROM $4 AND link_url IS NOT DISTINCT FROM $6) )`,
+            [s.chat_id, s.type, s.media_url, s.caption, s.id, s.link_url]).catch(() => ({ rowCount: 0 }));
         return res.json({ success: true, deleted: true, removed_live: off });
     } catch (err) {
         return res.status(500).json({ success: false, error: 'Erro interno' });
