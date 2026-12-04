@@ -17574,7 +17574,9 @@ async function loadSalesBySource() {
             '<div style="display:flex; align-items:center; gap:10px; padding:9px 0; border-bottom:1px solid rgba(255,255,255,.06);">'
             + '<span style="width:22px; height:22px; border-radius:6px; background:rgba(245,208,103,.18); color:#f5d067; font-size:11px; font-weight:800; display:inline-flex; align-items:center; justify-content:center;">' + (i + 1) + '</span>'
             + '<span style="flex:1; font-size:13px; color:#fff; font-weight:600;">' + escHtmlAdmin(s.name) + '</span>'
-            + '<span style="font-size:12px; color:rgba(255,255,255,.6);">' + s.sales + ' venda' + (s.sales > 1 ? 's' : '') + '</span>'
+            + '<span style="font-size:12px; color:rgba(255,255,255,.45);" title="Leads que mandaram mensagem no chat no período">' + (s.talked ? s.talked + ' conversaram' : '') + '</span>'
+            + '<span style="font-size:12px; color:rgba(255,255,255,.6);">' + s.sales + ' venda' + (s.sales === 1 ? '' : 's') + '</span>'
+            + '<span style="font-size:12px; font-weight:800; min-width:44px; text-align:right; color:' + (s.conv == null ? 'rgba(255,255,255,.3)' : s.conv >= 5 ? '#7ddb9a' : s.conv >= 2 ? '#f5d067' : '#ff7b72') + ';">' + (s.conv == null ? '—' : String(s.conv).replace('.', ',') + '%') + '</span>'
             + '<span style="font-size:12px; font-weight:700; color:#7ddb9a;">' + money(s.net) + ' líq.</span>'
             + '</div>'
         ).join('');

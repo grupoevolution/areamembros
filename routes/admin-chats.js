@@ -1183,7 +1183,24 @@ router.get('/sales-by-source', requireAdmin, async (req, res) => {
               AND ${where}
             GROUP BY ua.utm_content
             ORDER BY sales DESC, revenue DESC`);
+        // "Conversaram" = leads que mandaram 1+ mensagem no chat no período
+        // (usa o índice parcial de msgs do lead por data; fila de relatórios)
+        const talk = {};
+        try {
+            const tw = where.replace(/ua\.created_at/g, 'm.created_at');
+            const { rows: tr } = await db.reportQuery(`
+                SELECT cs.chat_id, COUNT(DISTINCT COALESCE(LOWER(cs.customer_email), cs.visitor_id, cs.id::text))::int AS n
+                  FROM chat_messages m JOIN chat_sessions cs ON cs.id = m.session_id
+                 WHERE m.sender = 'user' AND ${tw}
+                 GROUP BY cs.chat_id`);
+            tr.forEach(t => { talk[t.chat_id] = t.n; });
+        } catch (e) { logger.warn('[admin-chats] conversaram: ' + e.message); }
         const ids = rows.map(r => parseInt(String(r.utm_content).replace('chat_', ''), 10)).filter(Boolean);
+        // chats com conversa mas SEM venda também aparecem (ex.: chat que não vende)
+        Object.keys(talk).forEach(k => {
+            const cid = parseInt(k, 10);
+            if (!ids.includes(cid) && talk[k] >= 20) { ids.push(cid); rows.push({ utm_content: 'chat_' + cid, sales: 0, revenue: 0, net: 0 }); }
+        });
         const names = {};
         if (ids.length) {
             const { rows: cr } = await db.query(`SELECT id, name FROM chats WHERE id = ANY($1)`, [ids]);
@@ -1191,7 +1208,9 @@ router.get('/sales-by-source', requireAdmin, async (req, res) => {
         }
         const sources = rows.map(r => {
             const cid = parseInt(String(r.utm_content).replace('chat_', ''), 10);
-            return { chat_id: cid, name: names[cid] || ('Chat ' + cid), sales: r.sales, revenue: r.revenue, net: r.net };
+            const talked = talk[cid] || 0;
+            return { chat_id: cid, name: names[cid] || ('Chat ' + cid), sales: r.sales, revenue: r.revenue, net: r.net,
+                     talked, conv: talked ? Math.round(r.sales / talked * 1000) / 10 : null };
         });
         return res.json({ success: true, period, sources });
     } catch (err) {
