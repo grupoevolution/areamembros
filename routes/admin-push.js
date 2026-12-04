@@ -89,6 +89,21 @@ router.post('/send', requireAdmin, async (req, res) => {
     const { title, body, url, target_emails, icon } = req.body || {};
     if (!title || !body) return res.status(400).json({ success: false, error: 'title e body obrigatórios' });
 
+    // Sem e-mails = BROADCAST → fila do worker, ESPALHADO (padrão 60 min) e
+    // opcionalmente AGENDADO. Mandar pra todos de uma vez travava o app.
+    if (!(Array.isArray(target_emails) && target_emails.length)) {
+        const spread = Math.min(180, Math.max(5, parseInt(req.body.spread_min, 10) || 60));
+        const aud = ['all', 'buyers', 'leads'].includes(req.body.audience) ? req.body.audience : 'all';
+        let sendAt = req.body.send_at ? new Date(req.body.send_at) : new Date();
+        if (isNaN(sendAt.getTime())) return res.status(400).json({ success: false, error: 'Data/hora inválida' });
+        const { rows } = await db.query(`
+            INSERT INTO push_broadcasts (title, body, url, icon, audience, send_at, spread_min)
+            VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING id, send_at`,
+            [String(title).slice(0, 100), String(body).slice(0, 200), url || '/', icon ? String(icon).slice(0, 500) : null, aud, sendAt, spread]);
+        const { rows: c } = await db.query(`SELECT COUNT(*)::int n FROM push_subscriptions`);
+        return res.json({ success: true, queued: true, id: rows[0].id, send_at: rows[0].send_at, spread_min: spread, total: c[0].n });
+    }
+
     let query = 'SELECT id, endpoint, p256dh, auth FROM push_subscriptions';
     const params = [];
     const targeted = Array.isArray(target_emails) && target_emails.length > 0;
@@ -140,6 +155,21 @@ router.post('/send', requireAdmin, async (req, res) => {
         logger.error('push send falhou:', err);
         return res.status(500).json({ success: false, error: 'Erro interno ao enviar — tente de novo' });
     }
+});
+
+// Broadcasts agendados/em andamento/recentes + cancelar
+router.get('/broadcasts', requireAdmin, async (req, res) => {
+    try {
+        const { rows } = await db.query(`SELECT id, title, body, url, audience, send_at, spread_min, status, targets, sent, started_at, finished_at
+            FROM push_broadcasts WHERE status IN ('scheduled','sending') OR created_at > NOW() - INTERVAL '7 days' ORDER BY send_at DESC LIMIT 30`);
+        res.json({ success: true, broadcasts: rows });
+    } catch (err) { res.status(500).json({ success: false, error: err.message }); }
+});
+router.post('/broadcasts/:id/cancel', requireAdmin, async (req, res) => {
+    try {
+        const { rowCount } = await db.query(`UPDATE push_broadcasts SET status='canceled', finished_at=NOW() WHERE id=$1 AND status='scheduled'`, [parseInt(req.params.id, 10)]);
+        res.json({ success: rowCount > 0, error: rowCount ? undefined : 'Já começou ou não existe' });
+    } catch (err) { res.status(500).json({ success: false, error: err.message }); }
 });
 
 // =============================================================================

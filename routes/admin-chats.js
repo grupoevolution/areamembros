@@ -978,8 +978,8 @@ router.post('/:id/status', requireAdmin, async (req, res) => {
         // duração configurável: padrão 24h, aceita horas custom (1..168)
         const hours = Math.max(1, Math.min(168, parseInt(b.expires_hours, 10) || 24));
         const { rows } = await db.query(`
-            INSERT INTO chat_status (chat_id, type, media_url, caption, bg_color, reply_goto_key, is_vip, expires_at)
-            VALUES ($1,$2,$3,$4,$5,$6,$7, NOW() + make_interval(hours => $8)) RETURNING *
+            INSERT INTO chat_status (chat_id, type, media_url, caption, bg_color, reply_goto_key, is_vip, link_url, link_label, expires_at)
+            VALUES ($1,$2,$3,$4,$5,$6,$7,$9,$10, NOW() + make_interval(hours => $8)) RETURNING *
         `, [
             id, type, mediaUrl,
             (b.caption || '').trim().slice(0, 300) || null,
@@ -987,6 +987,7 @@ router.post('/:id/status', requireAdmin, async (req, res) => {
             (b.reply_goto_key || '').trim().slice(0, 40) || null,
             b.is_vip === true,
             hours,
+            cleanLink(b.link_url), (b.link_label || '').trim().slice(0, 40) || null,
         ]);
         return res.json({ success: true, status: rows[0] });
     } catch (err) {
@@ -1049,8 +1050,8 @@ router.post('/status-schedule', requireAdmin, async (req, res) => {
         const weekdays = cleanWeekdays(b.weekdays);
         if (!weekdays.length) return res.status(400).json({ success: false, error: 'Escolha pelo menos 1 dia da semana' });
         const { rows } = await db.query(`
-            INSERT INTO chat_status_schedule (chat_id, weekdays, post_time, type, media_url, caption, bg_color, reply_goto_key, expires_hours, active, is_vip)
-            VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING *
+            INSERT INTO chat_status_schedule (chat_id, weekdays, post_time, type, media_url, caption, bg_color, reply_goto_key, expires_hours, active, is_vip, link_url, link_label)
+            VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) RETURNING *
         `, [
             chatId, JSON.stringify(weekdays), cleanTime(b.post_time), type, mediaUrl,
             (b.caption || '').trim().slice(0, 300) || null,
@@ -1059,6 +1060,7 @@ router.post('/status-schedule', requireAdmin, async (req, res) => {
             Math.max(1, Math.min(168, parseInt(b.expires_hours, 10) || 24)),
             b.active !== false,
             b.is_vip === true,
+            cleanLink(b.link_url), (b.link_label || '').trim().slice(0, 40) || null,
         ]);
         return res.json({ success: true, schedule: rows[0] });
     } catch (err) {
@@ -1066,6 +1068,14 @@ router.post('/status-schedule', requireAdmin, async (req, res) => {
         return res.status(500).json({ success: false, error: err.message || 'Erro interno' });
     }
 });
+
+// link do botão do status: só http(s) ou caminho interno do app ("/?chat=5")
+function cleanLink(v) {
+    const t = String(v || '').trim().slice(0, 1000);
+    if (!t) return null;
+    if (/^https?:\/\//i.test(t) || t.startsWith('/')) return t;
+    return null;
+}
 
 router.put('/status-schedule/:sid', requireAdmin, async (req, res) => {
     const sid = parseInt(req.params.sid, 10);
@@ -1079,6 +1089,8 @@ router.put('/status-schedule/:sid', requireAdmin, async (req, res) => {
         if (b.caption !== undefined) set('caption', (b.caption || '').trim().slice(0, 300) || null);
         if (b.active !== undefined) set('active', !!b.active);
         if (b.is_vip !== undefined) set('is_vip', !!b.is_vip);
+        if (b.link_url !== undefined) set('link_url', cleanLink(b.link_url));
+        if (b.link_label !== undefined) set('link_label', (b.link_label || '').trim().slice(0, 40) || null);
         if (!updates.length) return res.status(400).json({ success: false, error: 'Nada pra atualizar' });
         values.push(sid);
         const { rows } = await db.query(`UPDATE chat_status_schedule SET ${updates.join(', ')} WHERE id = $${p} RETURNING *`, values);

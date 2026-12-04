@@ -673,6 +673,12 @@ GRUPOS 3–6, 8–12, 14 reimportados (525→588 blocos; legendas/apresentaçõe
 por linha; o mesmo lead cai sempre no mesmo número (`pickSupportWhats`). Sistema de WhatsApp novo do zero: ver
 docs/PLANO-DEZEMBRO-2026.md seção G.
 
+**03/12 (noite) — pronto pra deploy (testado local):** status com X visível no app instalado (ficava atrás da barra
+de notificação); status com BOTÃO DE LINK (`chat_status.link_url/link_label`, também na rotina de status; `/` = abre
+dentro do app, http = abre fora; evento `story_link_click`); BROADCAST do painel vai pra fila `push_broadcasts`
+(público todos/compradores/não compraram, agendar data/hora, espalhar 30–120 min, lista com cancelar; deploy no meio
+= 'interrupted', não reenvia). Push com e-mails específicos continua na hora. Sistema de WhatsApp = PROJETO SEPARADO.
+
 **Fila combinada:** ajustes da área de membros (dono vai listar); rotina de
 STATUS (7–8 modelos/dia); criar chats por padrão; IA no chat via API barata
 (Central IA em ~/Downloads/central-ia já pronta, falta deploy + integração);

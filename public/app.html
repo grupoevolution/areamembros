@@ -8370,6 +8370,8 @@ body:not(.enc-on) #libProf { display: none !important; }
 #caStory .scap { position: absolute; bottom: 0; left: 0; right: 0; padding: 16px; color: #fff; font-size: 15px; background: linear-gradient(transparent, rgba(0,0,0,.6)); text-align: center; }
 #caStory .snav { position: absolute; top: 0; bottom: 0; width: 35%; }
 #caStory .snav.left { left: 0; } #caStory .snav.right { right: 0; }
+#caStory .slink { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 8; background: #fff; color: #111; border: none; border-radius: 26px; padding: 13px 26px; font-size: 15px; font-weight: 800; box-shadow: 0 6px 22px rgba(0,0,0,.45); max-width: 86%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+#caStory .scap.haslink { bottom: 74px; background: none; }
 /* Paywall do STORY (design dourado da referência): coluna centrada, coroa com
    brilho, "de X por Y/mês" e CTA âmbar. NÃO usa o MVPaywall (o container do
    story é flex-row e quebrava o banner genérico em linha). */
@@ -10550,7 +10552,8 @@ window.ChatApp = (function() {
         else if (it.type === 'video') media = '<video id="caStoryVid"' + blurCls + ' src="' + esc(it.media_url || '') + '" autoplay playsinline' + (locked ? ' loop' : '') + '></video>';
         else if (it.type === 'text') media = '<div class="txtcard' + (locked ? ' vipblur' : '') + '" style="background:' + (it.bg_color ? esc(it.bg_color) : '#128C7E') + '">' + esc(it.caption || '') + '</div>';
         else media = '<img' + blurCls + ' src="' + esc(it.media_url || '') + '" alt="">';
-        const cap = (!locked && it.type !== 'text' && it.caption) ? '<div class="scap">' + esc(it.caption) + '</div>' : '';
+        const cap = (!locked && it.type !== 'text' && it.caption) ? '<div class="scap' + (it.link_url ? ' haslink' : '') + '">' + esc(it.caption) + '</div>' : '';
+        const slink = (!locked && it.link_url) ? '<button class="slink" onclick="ChatApp.storyLink()">' + esc(it.link_label || 'Clique aqui') + ' ›</button>' : '';
         const reply = locked ? '' : ('<div class="sreply"><input id="caStoryReply" type="text" placeholder="Responder ' + esc(g.name) + '..." autocomplete="off">'
             + '<button onclick="ChatApp.storyReply()" aria-label="Enviar"><svg viewBox="0 0 24 24" fill="#fff"><path d="M3.4 20.4l17.45-7.48a1 1 0 000-1.84L3.4 3.6a.993.993 0 00-1.39.91L2 9.12c0 .5.37.93.87.99L17 12 2.87 13.88c-.5.07-.87.5-.87 1l.01 4.61c0 .71.73 1.2 1.39.91z"/></svg></button></div>');
         const vipOv = locked ? '<div class="spay" id="caStoryVip"></div>' : '';
@@ -10558,7 +10561,7 @@ window.ChatApp = (function() {
             + '<div class="shead"><div class="av"' + avbg + '></div><div class="nm">' + esc(g.name) + '</div>'
             + '<button class="x" onclick="ChatApp.closeStory()" aria-label="Fechar">×</button></div>'
             + '<div class="smedia">' + media + cap
-            + (locked ? '' : '<div class="snav left" onclick="ChatApp.storyNav(-1)"></div><div class="snav right" onclick="ChatApp.storyNav(1)"></div>') + '</div>'
+            + (locked ? '' : '<div class="snav left" onclick="ChatApp.storyNav(-1)"></div><div class="snav right" onclick="ChatApp.storyNav(1)"></div>') + slink + '</div>'
             + reply + vipOv
             // setinhas discretas (funcionam também no story VIP travado — z acima do paywall)
             + '<div class="sgnav prev" onclick="ChatApp.storyNav(-1)">‹</div>'
@@ -10647,6 +10650,19 @@ window.ChatApp = (function() {
         STORY.timer = setTimeout(() => storyNav(1), dur);
     }
     function stopStoryTimer() { if (STORY && STORY.timer) { clearTimeout(STORY.timer); STORY.timer = null; } const b = STORY && document.getElementById('caStoryBar' + STORY.idx); if (b) { const w = getComputedStyle(b).width; b.style.transition = 'none'; b.style.width = w; } }
+    // Botão com link no status (afiliado, oferta, outro chat do app)
+    function storyLink() {
+        if (!STORY) return;
+        const it = STORY.group.items[STORY.idx];
+        const url = it && it.link_url;
+        if (!url) return;
+        try { window.TRACK && TRACK.event('story_link_click', { status_id: it.id, chat_id: STORY.group.chat_id }); } catch (_) {}
+        if (url.charAt(0) === '/') { closeStory(); location.href = url; return; }
+        let w = null;
+        try { w = window.open(url, '_blank', 'noopener'); } catch (_) {}
+        if (!w) location.href = url;
+    }
+
     function storyNav(dir) {
         if (!STORY) return;
         const next = STORY.idx + dir;
@@ -12244,7 +12260,7 @@ window.ChatApp = (function() {
     if (input) input.addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
 
     return { loadList, open, back, send, photo, sendPhoto, unlock, closeVonce, onCall, refreshUnreadDot, openProfile, closeProfile,
-             openStory, closeStory, storyNav, storyReply, openVipLocked, openPayBanner, liveBubble,
+             openStory, closeStory, storyNav, storyLink, storyReply, openVipLocked, openPayBanner, liveBubble,
              gateInstall, isStandalone, stop: stopPoll,
              curId: () => (CUR ? CUR.id : null) };
 })();

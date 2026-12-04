@@ -2810,7 +2810,7 @@ router.get('/chats/status', optionalUser, async (req, res) => {
     try {
         const ident = getIdentity(req);
         const { rows } = await db.query(`
-            SELECT s.id, s.chat_id, s.type, s.media_url, s.caption, s.bg_color, s.created_at,
+            SELECT s.id, s.chat_id, s.type, s.media_url, s.caption, s.bg_color, s.created_at, s.link_url, s.link_label,
                    COALESCE(s.is_vip, false) AS is_vip,
                    c.name, c.avatar_url, c.display_order,
                    c.story_vip_product_id, c.story_vip_checkout_url,
@@ -2849,7 +2849,7 @@ router.get('/chats/status', optionalUser, async (req, res) => {
             // modelo OU o global). Sem produto nenhum → degrada pra story normal.
             const vipLocked = r.is_vip === true && !!effStoryProd && !(await ownsStoryVip(effStoryProd));
             const stMeta = r.type === 'video' ? streamMediaMeta(r.media_url) : null;
-            g.items.push({ id: r.id, type: r.type, media_url: r.media_url, caption: r.caption, bg_color: r.bg_color, created_at: r.created_at, is_vip: r.is_vip === true, vip_locked: vipLocked, hls: stMeta ? stMeta.hls : undefined, thumb: stMeta ? stMeta.thumb : undefined });
+            g.items.push({ id: r.id, type: r.type, media_url: r.media_url, caption: r.caption, link_url: vipLocked ? null : (r.link_url || null), link_label: r.link_label || null, bg_color: r.bg_color, created_at: r.created_at, is_vip: r.is_vip === true, vip_locked: vipLocked, hls: stMeta ? stMeta.hls : undefined, thumb: stMeta ? stMeta.thumb : undefined });
             if (!r.seen && !vipLocked) g.has_unseen = true;
             if (vipLocked) g.has_vip_locked = true;
         }
@@ -3004,9 +3004,9 @@ async function postDueStatusSchedules() {
         if (String(s.post_time) > nowHM) continue; // ainda não deu o horário
         try {
             await db.query(
-                `INSERT INTO chat_status (chat_id, type, media_url, caption, bg_color, reply_goto_key, is_vip, expires_at)
-                 VALUES ($1,$2,$3,$4,$5,$6,$7, NOW() + make_interval(hours => $8))`,
-                [s.chat_id, s.type, s.media_url, s.caption, s.bg_color, s.reply_goto_key, s.is_vip === true, Math.max(1, Math.min(168, s.expires_hours || 24))]
+                `INSERT INTO chat_status (chat_id, type, media_url, caption, bg_color, reply_goto_key, is_vip, link_url, link_label, expires_at)
+                 VALUES ($1,$2,$3,$4,$5,$6,$7,$9,$10, NOW() + make_interval(hours => $8))`,
+                [s.chat_id, s.type, s.media_url, s.caption, s.bg_color, s.reply_goto_key, s.is_vip === true, Math.max(1, Math.min(168, s.expires_hours || 24)), s.link_url || null, s.link_label || null]
             );
             await db.query(`UPDATE chat_status_schedule SET last_posted_date = $2::date WHERE id = $1`, [s.id, today]);
             posted++;

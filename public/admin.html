@@ -5167,12 +5167,21 @@ a { color: inherit; text-decoration: none; }
                         <label class="form-label">Emails específicos (opcional, um por linha)</label>
                         <textarea class="form-textarea" id="pushTargets" style="min-height:60px;font-family:monospace;font-size:11px;" placeholder="Deixe vazio pra todos os subscribers"></textarea>
                     </div>
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px;">
+                        <div><label class="form-label">Público (broadcast)</label>
+                            <select class="form-input" id="pushAudience"><option value="all">Todos com o app</option><option value="buyers">Só compradores</option><option value="leads">Só quem não comprou</option></select></div>
+                        <div><label class="form-label">Quando (vazio = agora)</label>
+                            <input type="datetime-local" class="form-input" id="pushWhen"></div>
+                        <div><label class="form-label">Espalhar o envio em</label>
+                            <select class="form-input" id="pushSpread"><option value="30">30 min</option><option value="60" selected>60 min (recomendado)</option><option value="90">90 min</option><option value="120">2 horas</option></select></div>
+                    </div>
                     <div id="pushAlert" style="display:none;padding:10px;border-radius:8px;font-size:13px;margin-bottom:10px;"></div>
                     <div style="display:flex; gap:10px; flex-wrap:wrap;">
                         <button class="btn-primary" id="pushSendBtn" onclick="sendPushNotification()">Disparar push</button>
                         <button class="btn-secondary" id="pushBroadcastBtn" onclick="sendPushBroadcast()" style="font-weight:700;">📢 Broadcast — TODOS os PWAs</button>
                     </div>
-                    <div style="font-size:11.5px; color:rgba(255,255,255,.45); margin-top:8px;">"Broadcast" ignora os e-mails específicos e manda pra <b>todos os celulares com o app instalado</b>. "Disparar push" respeita os e-mails (vazio = todos também).</div>
+                    <div style="font-size:11.5px; color:rgba(255,255,255,.45); margin-top:8px;">"Broadcast" ignora os e-mails e manda pro público escolhido, <b>espalhado</b> no tempo escolhido (não trava o app) e no horário marcado. "Disparar push" com e-mails sai na hora só pra eles (vazio = vira broadcast).</div>
+                    <div style="margin-top:14px;"><div class="form-label" style="margin-bottom:6px;">Broadcasts agendados / recentes</div><div id="pushBcList" style="font-size:12.5px;color:var(--text-muted);">—</div></div>
                 </div>
 
                 <!-- ===== TESTE DA BARRA DE NOTIFICAÇÃO (A/B/C) ===== -->
@@ -6581,6 +6590,8 @@ a { color: inherit; text-decoration: none; }
                             </div>
                             <div id="srBgWrap" style="display:none;"><label style="display:block; font-size:12px; color:rgba(255,255,255,.7); margin-bottom:4px;">Cor de fundo</label><input class="form-control" type="text" id="srBg" placeholder="#e50914" style="width:140px;"/></div>
                             <div><label style="display:block; font-size:12px; color:rgba(255,255,255,.7); margin-bottom:4px;">Legenda / texto</label><input class="form-control" id="srCaption" maxlength="300" placeholder="bom dia amor 💋" style="width:100%;"/></div>
+                            <div><label style="display:block; font-size:12px; color:rgba(255,255,255,.7); margin-bottom:4px;">🔗 Botão com link (opcional) — ex: https://... ou /?chat=12</label><input class="form-control" id="srLinkUrl" placeholder="https://" style="width:100%;"/></div>
+                            <div><label style="display:block; font-size:12px; color:rgba(255,255,255,.7); margin-bottom:4px;">Texto do botão</label><input class="form-control" id="srLinkLabel" maxlength="40" placeholder="Clique aqui" style="width:100%;"/></div>
                             <div><label style="display:block; font-size:12px; color:rgba(255,255,255,.7); margin-bottom:4px;">Gatilho ao responder (rótulo do bloco) — opcional</label><input class="form-control" id="srReplyGoto" maxlength="40" placeholder="ex: reacao_story" style="width:100%;"/></div>
                             <label style="display:flex; align-items:center; gap:8px; font-size:13px; color:#fff; cursor:pointer; background:rgba(245,197,66,.06); border:1px solid rgba(245,197,66,.3); border-radius:10px; padding:10px;"><input type="checkbox" id="srIsVip" style="width:16px; height:16px;"> 👑 Postar como Story VIP (só quem comprou os Stories VIP da modelo)</label>
                             <button type="button" class="btn-primary" onclick="saveStatusSchedule()">Agendar status</button>
@@ -6974,7 +6985,9 @@ a { color: inherit; text-decoration: none; }
                         </div>
                         <div id="stBgWrap" style="display:none;"><label style="display:block; font-size:12px; color:rgba(255,255,255,.7); margin-bottom:4px;">Cor de fundo</label><input class="form-control" type="text" id="stBg" placeholder="#e50914" style="width:140px;"/></div>
                         <div><label style="display:block; font-size:12px; color:rgba(255,255,255,.7); margin-bottom:4px;">Legenda / texto</label><input class="form-control" id="stCaption" maxlength="300" placeholder="oi amor, viu meu story? 😏" style="width:100%;"/></div>
-                        <div><label style="display:block; font-size:12px; color:rgba(255,255,255,.7); margin-bottom:4px;">📞 Gatilho ao RESPONDER — pular pro bloco (rótulo)</label><input class="form-control" id="stReplyGoto" maxlength="40" placeholder="ex: reacao_story" style="width:100%;"/>
+                        <div><label style="display:block; font-size:12px; color:rgba(255,255,255,.7); margin-bottom:4px;">🔗 Botão com link (opcional) — ex: https://... ou /?chat=12</label><input class="form-control" id="stLinkUrl" placeholder="https://" style="width:100%;"/></div>
+                            <div><label style="display:block; font-size:12px; color:rgba(255,255,255,.7); margin-bottom:4px;">Texto do botão</label><input class="form-control" id="stLinkLabel" maxlength="40" placeholder="Clique aqui" style="width:100%;"/></div>
+                            <div><label style="display:block; font-size:12px; color:rgba(255,255,255,.7); margin-bottom:4px;">📞 Gatilho ao RESPONDER — pular pro bloco (rótulo)</label><input class="form-control" id="stReplyGoto" maxlength="40" placeholder="ex: reacao_story" style="width:100%;"/>
                             <div class="form-help" style="margin-top:4px;">Vazio = a resposta só cai na conversa. Com rótulo = a modelo reage pulando pro bloco.</div>
                         </div>
                         <div style="background:rgba(245,197,66,.06); border:1px solid rgba(245,197,66,.3); border-radius:10px; padding:10px;">
@@ -12892,6 +12905,7 @@ async function loadGrowth() {
     try { loadPushBarStats(); } catch (_) {}
     try { loadInstallSteps(); } catch (_) {}
     try { loadPushReport(); } catch (_) {}
+    try { loadPushBroadcasts(); } catch (_) {}
 }
 
 // ── RELATÓRIO DE NOTIFICAÇÕES (push_log) ────────────────────────────────────
@@ -13046,10 +13060,12 @@ async function sendPushNotification() {
             method: 'POST',
             credentials: 'include',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ title, body, url, icon, target_emails: target_emails.length ? target_emails : undefined }),
+            body: JSON.stringify(Object.assign({ title, body, url, icon, target_emails: target_emails.length ? target_emails : undefined }, _pushBcOpts())),
         }).then(safeJson);
         if (!r.success) {
             _alertModal('pushAlert', r.error || 'Erro', 'error');
+        } else if (r.queued) {
+            _alertModal('pushAlert', _pushBcMsg(r), 'success'); loadPushBroadcasts();
         } else {
             _alertModal('pushAlert', `✓ Enviado: ${r.sent} sucesso, ${r.failed} falha (de ${r.total})`, 'success');
             try { loadPushReport(); } catch (_) {}
@@ -13066,20 +13082,56 @@ async function sendPushBroadcast() {
     const title = get('pushTitle'), body = get('pushBody'), url = get('pushUrl') || '/', icon = get('pushIcon') || undefined;
     if (!title || !body) return _alertModal('pushAlert', 'Título e mensagem obrigatórios', 'error');
     const n = window.__pushSubscribers || 0;
-    if (!confirm('Enviar BROADCAST pra TODOS os ' + n + ' celular(es) com o app instalado?')) return;
+    const o = _pushBcOpts();
+    const audTxt = { all: 'TODOS os ' + n + ' celular(es) com o app', buyers: 'só COMPRADORES com o app', leads: 'só quem NÃO comprou' }[o.audience];
+    if (!confirm('Broadcast pra ' + audTxt + ', ' + (o.send_at ? 'em ' + new Date(o.send_at).toLocaleString('pt-BR') : 'começando AGORA') + ', espalhado em ' + o.spread_min + ' min. Confirmar?')) return;
     const btn = document.getElementById('pushBroadcastBtn');
     btn.disabled = true; const t0 = btn.textContent; btn.textContent = 'Enviando...';
     try {
         const r = await fetch('/api/admin/push/send', {
             method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ title, body, url, icon }), // sem target_emails = todos
-        }).then(async resp => { try { return await resp.json(); } catch (_) { return { success: false, error: 'O servidor demorou pra responder — o envio provavelmente CONTINUOU. Confira no Relatório de notificações.' }; } });
+            body: JSON.stringify(Object.assign({ title, body, url, icon }, o)), // sem target_emails = broadcast
+        }).then(async resp => { try { return await resp.json(); } catch (_) { return { success: false, error: 'O servidor demorou pra responder. Confira a lista de broadcasts.' }; } });
         if (!r.success) _alertModal('pushAlert', r.error || 'Erro', 'error');
-        else _alertModal('pushAlert', `📢 Broadcast: ${r.sent} entregue(s), ${r.failed} falha (de ${r.total})`, 'success');
+        else { _alertModal('pushAlert', _pushBcMsg(r), 'success'); loadPushBroadcasts(); }
     } catch (err) { _alertModal('pushAlert', err.message || 'Erro de rede', 'error'); }
     btn.disabled = false; btn.textContent = t0;
 }
 window.sendPushBroadcast = sendPushBroadcast;
+
+function _pushBcOpts() {
+    const g = id => document.getElementById(id)?.value || '';
+    const when = g('pushWhen');
+    return { audience: g('pushAudience') || 'all', spread_min: parseInt(g('pushSpread'), 10) || 60, send_at: when ? new Date(when).toISOString() : undefined };
+}
+function _pushBcMsg(r) {
+    const quando = new Date(r.send_at) > new Date(Date.now() + 60000) ? 'começa ' + new Date(r.send_at).toLocaleString('pt-BR') : 'começa em até 1 min';
+    return '📢 Broadcast na fila: ' + quando + ', espalhado em ' + r.spread_min + ' min. Acompanhe na lista abaixo.';
+}
+async function loadPushBroadcasts() {
+    const box = document.getElementById('pushBcList'); if (!box) return;
+    try {
+        const r = await fetch('/api/admin/push/broadcasts', { credentials: 'include' }).then(x => x.json());
+        const list = (r && r.broadcasts) || [];
+        if (!list.length) { box.textContent = 'Nenhum nos últimos 7 dias.'; return; }
+        const st = { scheduled: '🕒 agendado', sending: '📤 enviando', done: '✅ enviado', canceled: '✖ cancelado', failed: '⚠️ falhou', interrupted: '⚠️ interrompido (servidor reiniciou)' };
+        const aud = { all: 'todos', buyers: 'compradores', leads: 'não compraram' };
+        const esc = t => String(t || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+        box.innerHTML = list.map(b => '<div style="display:flex;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.06);">'
+            + '<div style="flex:1;min-width:0;"><b style="color:#fff;">' + esc(b.title) + '</b> <span style="opacity:.6;">→ ' + esc(b.url) + '</span><br>'
+            + new Date(b.send_at).toLocaleString('pt-BR') + ' · ' + aud[b.audience] + ' · ' + b.spread_min + ' min · ' + (st[b.status] || b.status)
+            + (b.status === 'done' ? ' · ' + b.sent + '/' + b.targets : '') + '</div>'
+            + (b.status === 'scheduled' ? '<button class="btn-secondary" style="padding:5px 10px;font-size:12px;" onclick="cancelPushBroadcast(' + b.id + ')">Cancelar</button>' : '')
+            + '</div>').join('');
+    } catch (_) { box.textContent = 'Não carregou.'; }
+}
+window.loadPushBroadcasts = loadPushBroadcasts;
+async function cancelPushBroadcast(id) {
+    if (!confirm('Cancelar este broadcast?')) return;
+    await fetch('/api/admin/push/broadcasts/' + id + '/cancel', { method: 'POST', credentials: 'include' }).catch(() => {});
+    loadPushBroadcasts();
+}
+window.cancelPushBroadcast = cancelPushBroadcast;
 
 // QR code preview "Ver no celular"
 async function showPreviewQR() {
@@ -18475,6 +18527,7 @@ function openChatStatus() {
     document.getElementById('stBg').value = '';
     document.getElementById('stCaption').value = '';
     document.getElementById('stReplyGoto').value = '';
+    document.getElementById('stLinkUrl').value = ''; document.getElementById('stLinkLabel').value = '';
     document.getElementById('stIsVip').checked = false;
     updateStatusFields();
     document.getElementById('chatStatusBackdrop').style.display = 'flex';
@@ -18491,7 +18544,7 @@ async function loadChatStatus() {
             const icon = s.type === 'video' ? '🎬' : s.type === 'text' ? '📝' : '📷';
             const exp = s.expired ? '<span style="color:#FF3B30;">expirado</span>' : ('expira '+new Date(s.expires_at).toLocaleString('pt-BR').slice(0,16));
             const vip = s.is_vip ? ' <span style="color:#f5c542;font-weight:700;">👑 VIP</span>' : '';
-            const trig = s.reply_goto_key ? ' · ↪ '+escHtmlAdmin(s.reply_goto_key) : '';
+            const trig = (s.reply_goto_key ? ' · ↪ '+escHtmlAdmin(s.reply_goto_key) : '') + (s.link_url ? ' · 🔗 '+escHtmlAdmin(s.link_label || 'link') : '');
             return '<div style="display:flex; align-items:center; gap:10px; padding:9px 10px; background:rgba(0,0,0,.3); border-radius:8px;">'
                 + '<div style="flex:1; min-width:0;"><div style="font-size:12.5px; font-weight:700; color:#fff;">'+icon+' '+escHtmlAdmin(s.caption || '(sem legenda)')+vip+'</div>'
                 + '<div style="font-size:10.5px; color:rgba(255,255,255,.5);">'+exp+' · 👁 '+s.views+trig+'</div></div>'
@@ -18507,6 +18560,8 @@ async function saveChatStatus() {
         bg_color: document.getElementById('stBg').value.trim() || null,
         caption: document.getElementById('stCaption').value.trim() || null,
         reply_goto_key: document.getElementById('stReplyGoto').value.trim() || null,
+        link_url: document.getElementById('stLinkUrl').value.trim() || null,
+        link_label: document.getElementById('stLinkLabel').value.trim() || null,
         is_vip: document.getElementById('stIsVip').checked,
         expires_hours: parseInt(document.getElementById('stHours').value, 10) || 24,
     };
@@ -18590,6 +18645,8 @@ async function saveStatusSchedule() {
         bg_color: document.getElementById('srBg').value.trim() || null,
         caption: document.getElementById('srCaption').value.trim() || null,
         reply_goto_key: document.getElementById('srReplyGoto').value.trim() || null,
+        link_url: document.getElementById('srLinkUrl').value.trim() || null,
+        link_label: document.getElementById('srLinkLabel').value.trim() || null,
         expires_hours: parseInt(document.getElementById('srHours').value, 10) || 24,
         is_vip: document.getElementById('srIsVip').checked,
     };
