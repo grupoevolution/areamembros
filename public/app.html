@@ -10910,7 +10910,8 @@ window.ChatApp = (function() {
     // conversa (ex.: tocar na notificação do suporte com a Eliene rolando)
     // fazia as mensagens dela continuarem caindo na tela do suporte.
     let GEN = 0;
-    function stopPoll() { if (POLL_TIMER) { clearInterval(POLL_TIMER); POLL_TIMER = null; } }
+    let POLL_IDLE = 0, POLL_RUN = 0;
+    function stopPoll() { POLL_RUN++; if (POLL_TIMER) { clearInterval(POLL_TIMER); clearTimeout(POLL_TIMER); POLL_TIMER = null; } }
     // Uma consulta avulsa: busca o que o servidor mandou desde a última msg.
     // Usado pelo poll periódico E ao voltar o foco (app minimizado → reaberto).
     async function pollOnce() {
@@ -10936,20 +10937,29 @@ window.ChatApp = (function() {
             return data;
         } catch (_) {}
     }
+    // Ritmo ADAPTATIVO (04/12): 2s enquanto a conversa está andando (mensagem
+    // chegando, roteiro com espera marcada, lead acabou de mandar); depois de
+    // ~10s sem nada acontecer, passa a 5s. Qualquer mensagem volta pra 2s.
+    window.MV_chatPollFast = function () { POLL_IDLE = 0; };
+    function stopPollT() { if (POLL_TIMER) { clearTimeout(POLL_TIMER); POLL_TIMER = null; } }
     function startPoll() {
-        stopPoll();
-        POLL_TIMER = setInterval(async () => {
-            if (!CUR) { stopPoll(); return; }
+        stopPoll(); stopPollT();
+        POLL_IDLE = 0;
+        const g0 = GEN, run = ++POLL_RUN;
+        const dead = () => !CUR || g0 !== GEN || run !== POLL_RUN;
+        const loop = async () => {
+            if (dead()) return;
             // App em segundo plano: não consulta (a notificação avisa; ao voltar,
             // o visibilitychange abaixo consulta na hora).
-            if (document.hidden) return;
-            const data = await pollOnce();
-            // mantém o poll vivo enquanto houver delay pendente; senão, espaça
-            // pra um "heartbeat" leve (capta auto-start/continuações server-side).
-            if (data && data.awaiting !== 'delay' && (!data.messages || !data.messages.length)) {
-                // não para de vez: continua num ritmo lento pra ficar em sincronia
+            if (!document.hidden) {
+                const data = await pollOnce();
+                const moving = data && ((data.messages && data.messages.length) || data.awaiting === 'delay' || data.awaiting === 'resuming' || data.awaiting === 'call');
+                if (moving) POLL_IDLE = 0; else POLL_IDLE++;
             }
-        }, 2000); // 2s: com pacing no servidor, as mensagens dripam ~no tempo de digitar
+            if (dead()) return;
+            POLL_TIMER = setTimeout(loop, POLL_IDLE >= 5 ? 5000 : 2000);
+        };
+        POLL_TIMER = setTimeout(loop, 2000); // 2s: com pacing no servidor, as mensagens dripam ~no tempo de digitar
     }
     // Conversa aberta + app volta do background → consulta na hora (sem esperar 4s).
     document.addEventListener('visibilitychange', () => {
@@ -11073,6 +11083,7 @@ window.ChatApp = (function() {
     }
 
     function handleAdvance(data, isFresh) {
+        POLL_IDLE = 0;
         for (const m of data.messages || []) {
             if (m.type === 'buttons' && m.meta && Array.isArray(m.meta.buttons) && !m.meta.answered) {
                 lastButtons = m.meta.buttons;
@@ -13254,7 +13265,7 @@ window.GroupApp = (function () {
                     if (stick) scrollBottom();
                 }
             } catch (_) {}
-        }, 2500);
+        }, 4000); // 4s (era 2,5s): grupo é canal agendado; metade das consultas no pico
     }
 
     async function open(id) {

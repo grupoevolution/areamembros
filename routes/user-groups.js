@@ -1253,14 +1253,24 @@ router.post('/groups/:id/open', optionalUser, async (req, res) => {
 
 // GET /api/user/groups/:id/poll?after=ISO — cursor por TIMESTAMP (a timeline
 // compartilhada é computada; ids numéricos não existem mais nela)
+// Linha do grupo guardada 30s pro POLL (cada lead com o grupo aberto pedia ao
+// banco a mesma linha a cada 2,5s — no pico são centenas por minuto).
+const _groupRowCache = new Map();
+async function groupRowCached(groupId) {
+    const c = _groupRowCache.get(groupId);
+    if (c && Date.now() - c.at < 30000) return c.row;
+    const { rows } = await db.query(`SELECT * FROM groups WHERE id = $1 AND active = true`, [groupId]);
+    _groupRowCache.set(groupId, { at: Date.now(), row: rows[0] || null });
+    return rows[0] || null;
+}
+
 router.get('/groups/:id/poll', optionalUser, async (req, res) => {
     const groupId = parseInt(req.params.id, 10);
     if (!groupId) return res.json({ success: false });
     try {
         const ident = getIdentity(req);
-        const { rows: gr } = await db.query(`SELECT * FROM groups WHERE id = $1 AND active = true`, [groupId]);
-        if (!gr.length) return res.json({ success: false });
-        const group = gr[0];
+        const group = await groupRowCached(groupId);
+        if (!group) return res.json({ success: false });
         // SEM hydrateGroupMedia aqui: o poll (2,5s por lead) não usa as pastas —
         // a fita cacheada já tem as mídias carimbadas (buildFita hidrata sozinho
         // quando reassa). Hidratar em todo poll era o maior custo de CPU do grupo.

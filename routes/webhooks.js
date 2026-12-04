@@ -322,6 +322,19 @@ router.post('/stripe', webhookLimiter, async (req, res) => {
         }
         const orphan = orphanSaleError(summary);
         if (orphan) logger.warn(`Webhook Stripe com venda órfã: ${orphan}`);
+        // PIXEL: compra NOVA aprovada na Stripe → Purchase pro Facebook pelo
+        // servidor (a Stripe não tem o pixel da Kirvano). Sem esperar.
+        if (normalized.data.event === 'approved' && summary && (summary.granted_product_ids || []).length) {
+            (async () => {
+                let name = null;
+                try { const { rows: [p] } = await db.query(`SELECT name FROM products WHERE id = $1`, [summary.granted_product_ids[0]]); name = p && p.name; } catch (_) {}
+                const ok = await require('../lib/meta-pixel').sendServerPurchase({
+                    email: normalized.data.customer.email, saleId: normalized.data.sale_id,
+                    value: normalized.data.sale_amount, currency: 'BRL', contentName: name, gateway: 'stripe',
+                });
+                logger.info(`[stripe] Purchase pro Facebook ${ok ? 'enviado' : 'NÃO enviado (pixel/token desligado?)'}: ${normalized.data.sale_id}`);
+            })().catch(() => {});
+        }
         await logWebhookProcessed(logId, { processed: !orphan, error: orphan, summary });
         return res.status(200).json({ success: true, summary });
     } catch (err) {

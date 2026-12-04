@@ -798,9 +798,51 @@ async function chatListSize() {
 }
 function brtDay() { return new Date(Date.now() - 3 * 3600000).toISOString().slice(0, 10); }
 
+// ── CACHE CURTO DA LISTA POR LEAD (04/12) ───────────────────────────────────
+// A lista é a rota mais pesada do app (média 1,7–3s nos alarmes). O app pede
+// a mesma lista várias vezes seguidas (abrir, voltar, bolinha, aviso de msg
+// nova). Agora a resposta fica guardada por lead: lista completa 10s, leve 4s.
+// Qualquer ação do lead numa conversa (abrir, responder, revelar…) apaga o
+// guardado dele na hora — a lista nunca fica "atrasada" depois de um toque.
+const _listCache = new Map(); // chave → { at, ttl, body }
+const _listBust = new Map();  // identidade → momento da última ação
+function _identKey(ident) { return (ident.email || '') + '|' + (ident.visitor || ''); }
+function bustChatList(ident) {
+    try {
+        const now = Date.now();
+        if (ident.email) _listBust.set('e:' + ident.email, now);
+        if (ident.visitor) _listBust.set('v:' + ident.visitor, now);
+    } catch (_) {}
+}
+function _bustedAfter(ident, at) {
+    const a = ident.email ? (_listBust.get('e:' + ident.email) || 0) : 0;
+    const b = ident.visitor ? (_listBust.get('v:' + ident.visitor) || 0) : 0;
+    return Math.max(a, b) >= at;
+}
+setInterval(() => {
+    const now = Date.now();
+    for (const [k, v] of _listCache) if (now - v.at > v.ttl) _listCache.delete(k);
+    for (const [k, t] of _listBust) if (now - t > 60000) _listBust.delete(k);
+}, 60000).unref();
+// toda ação POST numa conversa apaga a lista guardada daquele lead
+router.post('/chats/:id/*', optionalUser, (req, res, next) => { bustChatList(getIdentity(req)); next(); });
+
 router.get('/chats', optionalUser, async (req, res) => {
     try {
         const ident = getIdentity(req);
+        const _ck = _identKey(ident) + '|' + (req.query.light === '1' ? 'L' : 'F') + '|'
+            + String(req.query.funnel || '').toLowerCase().slice(0, 80);
+        if (ident.email || ident.visitor) {
+            const hit = _listCache.get(_ck);
+            if (hit && Date.now() - hit.at < hit.ttl && !_bustedAfter(ident, hit.at)) return res.json(hit.body);
+        }
+        const _origJson = res.json.bind(res);
+        res.json = (body) => {
+            if (body && body.success && (ident.email || ident.visitor) && _listCache.size < 50000) {
+                _listCache.set(_ck, { at: Date.now(), ttl: req.query.light === '1' ? 4000 : 10000, body });
+            }
+            return _origJson(body);
+        };
         // FUNIL com conversas restritas: lead ANÔNIMO (ainda sem e-mail) que
         // entrou por um funil com visible_chat_ids vê SÓ essas conversas.
         // Depois do e-mail a lista volta ao normal.

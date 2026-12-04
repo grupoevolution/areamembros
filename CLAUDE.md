@@ -685,6 +685,15 @@ Suspeito corrigido: fita do grupo vencia (30 min) e TODO lead que abria o grupo 
 montagem por grupo, quem chega no meio usa a antiga, validade sorteada 25–35 min; log "[grupos] fita ... montada em
 Xms" se >300ms (conferir em produção). 2º mais pesado: lista de conversas (/api/user/chats, média 1,7–3s no alarme).
 
+**04/12 — pronto pra deploy (testado local):**
+- App mais leve: lista de conversas guardada POR LEAD (completa 10s, leve 4s; qualquer ação do lead numa
+  conversa apaga o guardado dele na hora); conversa aberta consulta a cada 2s enquanto anda e 5s parada;
+  grupo consulta a cada 4s (era 2,5s) e a linha do grupo fica 30s em memória no poll.
+- STRIPE: venda aprovada manda Purchase pro Facebook PELO SERVIDOR (`sendServerPurchase` em lib/meta-pixel.js,
+  event_id `stripe_<pagamento>`, só compra NOVA; usa fbp/fbc/IP guardados do lead). Kirvano segue com o pixel dela.
+  Precisa do pixel LIGADO + token CAPI no painel. Webhook: `https://m.membrosvips.com/webhook/stripe`, eventos
+  checkout.session.completed, checkout.session.async_payment_succeeded, charge.refunded, charge.dispute.created.
+
 **Fila combinada:** ajustes da área de membros (dono vai listar); rotina de
 STATUS (7–8 modelos/dia); criar chats por padrão; IA no chat via API barata
 (Central IA em ~/Downloads/central-ia já pronta, falta deploy + integração);
