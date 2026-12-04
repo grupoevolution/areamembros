@@ -21402,7 +21402,12 @@ window.MV_gwRoute = function (url, email) {
     if (!links || !links.length) return null;
     const m = String(url).match(/^https?:\/\/pay\.kirvano\.com\/([0-9a-f-]{36})/i);
     if (!m) return null;
-    const link = links.find(l => l.k === m[1].toLowerCase());
+    const utmRaw = (String(url).match(/[?&]utm_content=([^&#]*)/) || [])[1];
+    let utmVal = '';
+    try { utmVal = utmRaw ? decodeURIComponent(utmRaw) : ''; } catch (_) { utmVal = utmRaw || ''; }
+    // par com carimbo obrigatório (ex.: desconto universal só do grupo 3) vence o par genérico
+    const link = links.find(l => l.k === m[1].toLowerCase() && l.r && l.r === utmVal)
+        || links.find(l => l.k === m[1].toLowerCase() && !l.r);
     if (!link) return null;
     let vid = '';
     try { vid = localStorage.getItem('mv_chat_visitor') || ''; } catch (_) {}

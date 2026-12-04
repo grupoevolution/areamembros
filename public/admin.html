@@ -20209,7 +20209,7 @@ async function importProductsJSON(ev) {
 
 <script>
 window.StripeSplit = (function () {
-    const PCTS = [10, 30, 50, 70, 80, 100];
+    const PCTS = [10, 20, 30, 50, 70, 80, 100];
     const MODES = [['kirvano', 'Tudo na Kirvano'], ['split', 'Dividir pela %'], ['stripe', 'Tudo na Stripe']];
     let cfg = { mode: 'kirvano', links: [] };
     const esc = v => String(v == null ? '' : v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -20228,6 +20228,7 @@ window.StripeSplit = (function () {
             + '<input class="form-input" data-f="kirvano_id" placeholder="Link da Kirvano desse produto" value="' + esc(l.kirvano_id) + '">'
             + '<input class="form-input" data-f="stripe_url" placeholder="Link de pagamento da Stripe (https://buy.stripe.com/...)" value="' + esc(l.stripe_url) + '">'
             + '<input class="form-input" data-f="payment_link_id" placeholder="ID do link na Stripe (plink_...)" value="' + esc(l.payment_link_id) + '">'
+            + '<input class="form-input" data-f="only_ref" placeholder="Só quando o carimbo for (opcional, ex.: group_3 pro desconto universal só do Clube)" value="' + esc(l.only_ref || '') + '">'
             + '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;"><span style="font-size:13px;">Vão para a Stripe:</span>'
             + PCTS.map(p => '<button class="' + (+l.pct === p ? 'btn-primary' : 'btn-secondary') + '" onclick="StripeSplit.pct(' + i + ',' + p + ')">' + p + '%</button>').join('')
             + '<button class="btn-secondary" style="margin-left:auto;" onclick="StripeSplit.del(' + i + ')">Remover</button></div></div>').join('')
