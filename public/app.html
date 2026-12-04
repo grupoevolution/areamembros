@@ -22124,7 +22124,8 @@ document.addEventListener('keydown', function(e) {
         if (pendingCheckout && netFails >= 2) {
             const pc = pendingCheckout;
             try { TRACK.event('email_gate_bypass_offline', {}); } catch (_) {}
-            window.location.href = pc;
+            // passa pelo mesmo desvio dos outros botões (produto exclusivo da Stripe vai pra Stripe)
+            try { window.location.href = window.MV_withEmail ? window.MV_withEmail(pc) : pc; } catch (_) { window.location.href = pc; }
             return;
         }
         errEl.textContent = 'Erro de conexão. Tenta de novo.';
