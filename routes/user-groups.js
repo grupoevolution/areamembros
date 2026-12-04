@@ -522,12 +522,30 @@ async function buildFita(group) {
 // Cache da fita por grupo. Reassa quando a agenda é editada (invalidateAgenda)
 // ou a cada 30 min (pega foto nova na pasta sem precisar re-importar).
 const _fitaCache = new Map(); // groupId -> { at, fita }
+// 03/12: montar a fita é pesado (CPU). Antes, quando vencia, TODO lead que
+// abria o grupo naquele instante montava a fita de novo ao mesmo tempo →
+// servidor congelava 1–2s e a fila do banco enchia (alarmes da hora cheia).
+// Agora: 1 montagem por grupo por vez; quem chega no meio usa a fita antiga;
+// validade com sorteio (25–35 min) pra os grupos não vencerem juntos.
+const _fitaBuilding = new Map(); // groupId -> Promise
+function _fitaTtl() { return (25 + Math.random() * 10) * 60000; }
+function _rebuildFita(group) {
+    if (_fitaBuilding.has(group.id)) return _fitaBuilding.get(group.id);
+    const t0 = Date.now();
+    const p = buildFita(group).then(fita => {
+        _fitaCache.set(group.id, { at: Date.now(), ttl: _fitaTtl(), fita });
+        const ms = Date.now() - t0;
+        if (ms > 300) logger.info(`[grupos] fita do grupo ${group.id} montada em ${ms}ms (${fita.length} itens)`);
+        return fita;
+    }).finally(() => _fitaBuilding.delete(group.id));
+    _fitaBuilding.set(group.id, p);
+    return p;
+}
 async function getFita(group) {
     const c = _fitaCache.get(group.id);
-    if (c && Date.now() - c.at < 30 * 60000) return c.fita;
-    const fita = await buildFita(group);
-    _fitaCache.set(group.id, { at: Date.now(), fita });
-    return fita;
+    if (c && Date.now() - c.at < (c.ttl || 30 * 60000)) return c.fita;
+    if (c) { _rebuildFita(group).catch(() => {}); return c.fita; } // vencida: serve a antiga e remonta em 2º plano
+    return _rebuildFita(group);
 }
 
 // Corta a fita pela janela [fromMs, toMs] — só data + cópia rasa, ZERO render.

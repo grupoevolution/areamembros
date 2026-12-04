@@ -679,6 +679,12 @@ dentro do app, http = abre fora; evento `story_link_click`); BROADCAST do painel
 (público todos/compradores/não compraram, agendar data/hora, espalhar 30–120 min, lista com cancelar; deploy no meio
 = 'interrupted', não reenvia). Push com e-mails específicos continua na hora. Sistema de WhatsApp = PROJETO SEPARADO.
 
+**03/12 — análise dos alarmes (25–28/11, raio-x):** no minuto ruim o BANCO estava quase parado (1 consulta ativa,
+54 esperando conexão) e o servidor do app CONGELADO (atraso 0,8–2,2s) → o peso é CPU dentro do app, não o banco.
+Suspeito corrigido: fita do grupo vencia (30 min) e TODO lead que abria o grupo remontava ao mesmo tempo. Agora 1
+montagem por grupo, quem chega no meio usa a antiga, validade sorteada 25–35 min; log "[grupos] fita ... montada em
+Xms" se >300ms (conferir em produção). 2º mais pesado: lista de conversas (/api/user/chats, média 1,7–3s no alarme).
+
 **Fila combinada:** ajustes da área de membros (dono vai listar); rotina de
 STATUS (7–8 modelos/dia); criar chats por padrão; IA no chat via API barata
 (Central IA em ~/Downloads/central-ia já pronta, falta deploy + integração);
