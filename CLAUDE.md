@@ -694,6 +694,15 @@ Xms" se >300ms (conferir em produção). 2º mais pesado: lista de conversas (/a
   Precisa do pixel LIGADO + token CAPI no painel. Webhook: `https://m.membrosvips.com/webhook/stripe`, eventos
   checkout.session.completed, checkout.session.async_payment_succeeded, charge.refunded, charge.dispute.created.
 
+**04/12 (madrugada) — STRIPE LIGADA em produção só no CLUBE DAS CASADAS (produto 11):** modo "Tudo na Stripe"
+com 2 pares (só esses vão pra Stripe; resto 100% Kirvano): MENSAL 19,90 Kirvano ffda4021… ↔ "Clube Cs"
+plink_1UiodELKWCpzsdIQluspIvGn · VITALÍCIO 29,90 Kirvano a20e7b88… ↔ "Clube Cs vip" plink_1UioeaLKWCpzsdIQ9mXvN2lg.
+Promo 9,90 (link universal dos grupos) FICA na Kirvano (decisão do dono). Webhook Stripe "Area de membros"
+(we_1Uiol7…) com 4 eventos; chave salva no painel pelo dono. Links voltam pra /?go=compras. Dono NÃO compra pra
+testar: se não liberar, dá acesso manual. Teste de 2 dias (conversão, saque, liberação) → depois links em todos
+os produtos → só então % por clique (testar MUITO). Desfazer = painel Gateways → "Tudo na Kirvano".
+Pixel aparecia DESLIGADO no painel (sem ID) → Purchase da Stripe não chega ao Facebook até ligar.
+
 **Fila combinada:** ajustes da área de membros (dono vai listar); rotina de
 STATUS (7–8 modelos/dia); criar chats por padrão; IA no chat via API barata
 (Central IA em ~/Downloads/central-ia já pronta, falta deploy + integração);
