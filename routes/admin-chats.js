@@ -978,8 +978,8 @@ router.post('/:id/status', requireAdmin, async (req, res) => {
         // duração configurável: padrão 24h, aceita horas custom (1..168)
         const hours = Math.max(1, Math.min(168, parseInt(b.expires_hours, 10) || 24));
         const { rows } = await db.query(`
-            INSERT INTO chat_status (chat_id, type, media_url, caption, bg_color, reply_goto_key, is_vip, link_url, link_label, expires_at)
-            VALUES ($1,$2,$3,$4,$5,$6,$7,$9,$10, NOW() + make_interval(hours => $8)) RETURNING *
+            INSERT INTO chat_status (chat_id, type, media_url, caption, bg_color, reply_goto_key, is_vip, link_url, link_label, pinned, expires_at)
+            VALUES ($1,$2,$3,$4,$5,$6,$7,$9,$10,$11, NOW() + make_interval(hours => $8)) RETURNING *
         `, [
             id, type, mediaUrl,
             (b.caption || '').trim().slice(0, 300) || null,
@@ -988,11 +988,25 @@ router.post('/:id/status', requireAdmin, async (req, res) => {
             b.is_vip === true,
             hours,
             cleanLink(b.link_url), (b.link_label || '').trim().slice(0, 40) || null,
+            b.pinned === true,
         ]);
         return res.json({ success: true, status: rows[0] });
     } catch (err) {
         logger.error('Erro criando status:', err);
         return res.status(500).json({ success: false, error: err.message || 'Erro interno' });
+    }
+});
+
+// Fixar / desafixar um status (fica em 1º na fileira até vencer)
+router.post('/:id/status/:sid/pin', requireAdmin, async (req, res) => {
+    const id = parseInt(req.params.id, 10), sid = parseInt(req.params.sid, 10);
+    if (!id || !sid) return res.status(400).json({ success: false, error: 'ID inválido' });
+    try {
+        const { rowCount } = await db.query(`UPDATE chat_status SET pinned = $3 WHERE id = $2 AND chat_id = $1`, [id, sid, req.body && req.body.pinned === true]);
+        return res.json({ success: rowCount > 0 });
+    } catch (err) {
+        logger.error('Erro fixando status:', err);
+        return res.status(500).json({ success: false, error: 'Erro interno' });
     }
 });
 

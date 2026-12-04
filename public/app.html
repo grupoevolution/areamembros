@@ -8370,8 +8370,14 @@ body:not(.enc-on) #libProf { display: none !important; }
 #caStory .scap { position: absolute; bottom: 0; left: 0; right: 0; padding: 16px; color: #fff; font-size: 15px; background: linear-gradient(transparent, rgba(0,0,0,.6)); text-align: center; }
 #caStory .snav { position: absolute; top: 0; bottom: 0; width: 35%; }
 #caStory .snav.left { left: 0; } #caStory .snav.right { right: 0; }
-#caStory .slink { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 8; background: #fff; color: #111; border: none; border-radius: 26px; padding: 13px 26px; font-size: 15px; font-weight: 800; box-shadow: 0 6px 22px rgba(0,0,0,.45); max-width: 86%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
-#caStory .scap.haslink { bottom: 74px; background: none; }
+/* Botão do status (04/12): MAIOR, mais ALTO (fora do cantinho de baixo) e pulsando leve */
+#caStory .slink { position: absolute; left: 50%; bottom: 16%; transform: translateX(-50%); z-index: 8; background: #25d366; color: #fff; border: 2px solid rgba(255,255,255,.9); border-radius: 34px; padding: 17px 30px; width: 84%; font-size: 18px; font-weight: 900; letter-spacing: .2px; text-shadow: 0 1px 2px rgba(0,0,0,.25); box-shadow: 0 8px 26px rgba(0,0,0,.5), 0 0 0 0 rgba(37,211,102,.7); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; animation: slinkPulse 1.6s ease-in-out infinite; }
+@keyframes slinkPulse {
+  0%   { transform: translateX(-50%) scale(1);    box-shadow: 0 8px 26px rgba(0,0,0,.5), 0 0 0 0 rgba(37,211,102,.65); }
+  50%  { transform: translateX(-50%) scale(1.05); box-shadow: 0 8px 26px rgba(0,0,0,.5), 0 0 0 14px rgba(37,211,102,0); }
+  100% { transform: translateX(-50%) scale(1);    box-shadow: 0 8px 26px rgba(0,0,0,.5), 0 0 0 0 rgba(37,211,102,0); }
+}
+#caStory .scap.haslink { bottom: calc(16% + 70px); background: none; }
 /* Paywall do STORY (design dourado da referência): coluna centrada, coroa com
    brilho, "de X por Y/mês" e CTA âmbar. NÃO usa o MVPaywall (o container do
    story é flex-row e quebrava o banner genérico em linha). */

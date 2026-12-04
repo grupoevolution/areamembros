@@ -6992,6 +6992,7 @@ a { color: inherit; text-decoration: none; }
                         </div>
                         <div style="background:rgba(245,197,66,.06); border:1px solid rgba(245,197,66,.3); border-radius:10px; padding:10px;">
                             <label style="display:flex; align-items:center; gap:8px; font-size:13px; color:#fff; cursor:pointer;"><input type="checkbox" id="stIsVip" style="width:16px; height:16px;"> 👑 Story VIP (só quem comprou os Stories VIP desta modelo)</label>
+                            <label style="display:flex; align-items:center; gap:8px; font-size:13px; color:#fff; cursor:pointer; margin-top:6px;"><input type="checkbox" id="stPinned" style="width:16px; height:16px;"> 📌 Fixar em 1º lugar (logo depois das lives, até vencer)</label>
                             <div class="form-help" style="margin-top:6px;">Quem não tiver o produto de Stories VIP (configurado no chat) vê este story borrado, com o áudio rodando, e um aviso pra assinar.</div>
                         </div>
                         <button type="button" class="btn-primary" onclick="saveChatStatus()">+ Publicar status</button>
@@ -18529,6 +18530,7 @@ function openChatStatus() {
     document.getElementById('stReplyGoto').value = '';
     document.getElementById('stLinkUrl').value = ''; document.getElementById('stLinkLabel').value = '';
     document.getElementById('stIsVip').checked = false;
+    { const p = document.getElementById('stPinned'); if (p) p.checked = false; }
     updateStatusFields();
     document.getElementById('chatStatusBackdrop').style.display = 'flex';
     loadChatStatus();
@@ -18543,11 +18545,12 @@ async function loadChatStatus() {
         list.innerHTML = data.status.map(s => {
             const icon = s.type === 'video' ? '🎬' : s.type === 'text' ? '📝' : '📷';
             const exp = s.expired ? '<span style="color:#FF3B30;">expirado</span>' : ('expira '+new Date(s.expires_at).toLocaleString('pt-BR').slice(0,16));
-            const vip = s.is_vip ? ' <span style="color:#f5c542;font-weight:700;">👑 VIP</span>' : '';
+            const vip = (s.is_vip ? ' <span style="color:#f5c542;font-weight:700;">👑 VIP</span>' : '') + (s.pinned ? ' <span style="color:#25d366;font-weight:700;">📌 FIXADO</span>' : '');
             const trig = (s.reply_goto_key ? ' · ↪ '+escHtmlAdmin(s.reply_goto_key) : '') + (s.link_url ? ' · 🔗 '+escHtmlAdmin(s.link_label || 'link') : '');
             return '<div style="display:flex; align-items:center; gap:10px; padding:9px 10px; background:rgba(0,0,0,.3); border-radius:8px;">'
                 + '<div style="flex:1; min-width:0;"><div style="font-size:12.5px; font-weight:700; color:#fff;">'+icon+' '+escHtmlAdmin(s.caption || '(sem legenda)')+vip+'</div>'
                 + '<div style="font-size:10.5px; color:rgba(255,255,255,.5);">'+exp+' · 👁 '+s.views+trig+'</div></div>'
+                + (s.expired ? '' : '<button type="button" onclick="pinChatStatus('+s.id+','+(!s.pinned)+')" class="btn-secondary" style="font-size:11px; padding:4px 10px;">'+(s.pinned ? 'Desafixar' : '📌 Fixar')+'</button>')
                 + '<button type="button" onclick="deleteChatStatus('+s.id+')" class="btn-danger" style="font-size:11px; padding:4px 10px;">×</button></div>';
         }).join('');
     } catch(e) { list.innerHTML = '<div style="color:#f55">Erro: '+e.message+'</div>'; }
@@ -18563,6 +18566,7 @@ async function saveChatStatus() {
         link_url: document.getElementById('stLinkUrl').value.trim() || null,
         link_label: document.getElementById('stLinkLabel').value.trim() || null,
         is_vip: document.getElementById('stIsVip').checked,
+        pinned: !!(document.getElementById('stPinned') && document.getElementById('stPinned').checked),
         expires_hours: parseInt(document.getElementById('stHours').value, 10) || 24,
     };
     if ((type === 'image' || type === 'video') && !payload.media_url) { alert('Informe a URL da mídia.'); return; }
@@ -18574,6 +18578,10 @@ async function saveChatStatus() {
         document.getElementById('stCaption').value = '';
         loadChatStatus();
     } catch(e) { alert('Erro: '+e.message); }
+}
+async function pinChatStatus(id, pinned) {
+    await fetch('/api/admin/chats/'+_curChatId+'/status/'+id+'/pin', { method:'POST', headers:{'Content-Type':'application/json'}, credentials:'include', body: JSON.stringify({ pinned }) });
+    loadChatStatus();
 }
 async function deleteChatStatus(id) {
     if (!confirm('Excluir este status?')) return;

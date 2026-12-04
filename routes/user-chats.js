@@ -2853,6 +2853,7 @@ router.get('/chats/status', optionalUser, async (req, res) => {
         const ident = getIdentity(req);
         const { rows } = await db.query(`
             SELECT s.id, s.chat_id, s.type, s.media_url, s.caption, s.bg_color, s.created_at, s.link_url, s.link_label,
+                   COALESCE(s.pinned, false) AS pinned,
                    COALESCE(s.is_vip, false) AS is_vip,
                    c.name, c.avatar_url, c.display_order,
                    c.story_vip_product_id, c.story_vip_checkout_url,
@@ -2861,7 +2862,7 @@ router.get('/chats/status', optionalUser, async (req, res) => {
             FROM chat_status s
             JOIN chats c ON c.id = s.chat_id
             WHERE s.active = true AND s.expires_at > NOW() AND c.active = true
-            ORDER BY c.display_order, c.id, s.created_at
+            ORDER BY c.display_order, c.id, COALESCE(s.pinned, false) DESC, s.created_at
         `, [ident.email || '', ident.visitor || '']);
         // Resolve, 1x por modelo, se o cliente JÁ pagou os stories VIP dela.
         const ownsVipCache = new Map();
@@ -2880,7 +2881,7 @@ router.get('/chats/status', optionalUser, async (req, res) => {
             if (!map.has(r.chat_id)) {
                 map.set(r.chat_id, {
                     chat_id: r.chat_id, name: r.name, avatar_url: r.avatar_url,
-                    has_unseen: false, has_vip_locked: false, vip_unlock: null,
+                    has_unseen: false, has_vip_locked: false, vip_unlock: null, pinned: false,
                     story_vip_product_id: effStoryProd,
                     story_vip_checkout_url: r.story_vip_checkout_url || null,
                     items: [],
@@ -2893,6 +2894,7 @@ router.get('/chats/status', optionalUser, async (req, res) => {
             const stMeta = r.type === 'video' ? streamMediaMeta(r.media_url) : null;
             g.items.push({ id: r.id, type: r.type, media_url: r.media_url, caption: r.caption, link_url: vipLocked ? null : (r.link_url || null), link_label: r.link_label || null, bg_color: r.bg_color, created_at: r.created_at, is_vip: r.is_vip === true, vip_locked: vipLocked, hls: stMeta ? stMeta.hls : undefined, thumb: stMeta ? stMeta.thumb : undefined });
             if (!r.seen && !vipLocked) g.has_unseen = true;
+            if (r.pinned) g.pinned = true;
             if (vipLocked) g.has_vip_locked = true;
         }
         // Anexa a info de desbloqueio (produto/planos) nos grupos com story VIP travado
@@ -2902,7 +2904,8 @@ router.get('/chats/status', optionalUser, async (req, res) => {
             }
         }
         // não-vistos primeiro (anel verde acende), igual WhatsApp
-        const stories = Array.from(map.values()).sort((a, b) => (b.has_unseen - a.has_unseen));
+        // FIXADO vem antes de tudo (logo depois das lives); depois os não-vistos
+        const stories = Array.from(map.values()).sort((a, b) => (b.pinned - a.pinned) || (b.has_unseen - a.has_unseen));
         return res.json({ success: true, stories });
     } catch (err) {
         logger.error('Erro no feed de status:', err);

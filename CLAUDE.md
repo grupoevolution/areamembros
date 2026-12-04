@@ -703,6 +703,12 @@ testar: se não liberar, dá acesso manual. Teste de 2 dias (conversão, saque, 
 os produtos → só então % por clique (testar MUITO). Desfazer = painel Gateways → "Tudo na Kirvano".
 Pixel aparecia DESLIGADO no painel (sem ID) → Purchase da Stripe não chega ao Facebook até ligar.
 
+**04/12 — pronto pra deploy:** STATUS FIXADO (`chat_status.pinned`; painel: checkbox "📌 Fixar" ao publicar +
+botão Fixar/Desafixar na lista) → a modelo aparece em 1º na fileira (depois das lives) até o status vencer.
+Botão de link do status maior, verde, mais alto (16% do fundo) e pulsando. Chat 392 "Sheila" (apostas, escondido,
+só a 1ª parte; falta 3ª imagem + link; alertei sobre criativo sensual em propaganda de aposta).
+Stripe: Pix GERADO não avisa o app (só o pago) — pra ter, precisa de chave restrita da Stripe (adiado).
+
 **Fila combinada:** ajustes da área de membros (dono vai listar); rotina de
 STATUS (7–8 modelos/dia); criar chats por padrão; IA no chat via API barata
 (Central IA em ~/Downloads/central-ia já pronta, falta deploy + integração);
