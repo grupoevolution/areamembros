@@ -21479,6 +21479,7 @@ window.MV_go = function (url, email) {
 #mvPix .ph i:nth-child(1){left:calc(50% - 150px);top:24px;transform:rotate(-9deg)}
 #mvPix .ph i:nth-child(2){left:calc(50% - 54px);top:12px;z-index:2;animation-delay:.5s}
 #mvPix .ph i:nth-child(3){left:calc(50% + 42px);top:24px;transform:rotate(9deg);animation-delay:1s}
+#mvPix .ph.one i{left:calc(50% - 60px);top:10px;width:120px;height:150px;transform:none}
 @keyframes mvpFl{50%{margin-top:-8px}}
 #mvPix .ph:after{content:'';position:absolute;left:0;right:0;bottom:0;height:60px;background:linear-gradient(transparent,#141414)}
 #mvPix .tg{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);z-index:3;background:#e50914;font-size:11px;font-weight:900;padding:5px 12px;border-radius:20px;white-space:nowrap}
@@ -21545,9 +21546,10 @@ window.MV_go = function (url, email) {
     function screenOffer() {
         const x = st.link.x;
         const ph = (x.ph || []).filter(Boolean);
+        const one = ph.length === 1;
         const perks = (x.pk && x.pk.length) ? x.pk : ['Fotos e vídeos novos todo dia', 'Discreto: ninguém fica sabendo', 'Libera na hora, aqui no app'];
         ov().innerHTML = '<div class="pm"><button class="px" data-a="close" aria-label="Fechar">✕</button>'
-            + (ph.length ? '<div class="ph">' + ph.slice(0, 3).map(u => '<i style="background-image:url(\'' + esc(u) + '\')"></i>').join('')
+            + (ph.length ? '<div class="ph' + (one ? ' one' : '') + '">' + ph.slice(0, 3).map(u => '<i style="background-image:url(\'' + esc(u) + '\')"></i>').join('')
                 + (x.tag ? '<div class="tg">' + esc(x.tag) + '</div>' : '') + '</div>' : '<div style="height:26px"></div>')
             + '<div class="pb"><h3>' + esc(x.t || 'Acesso') + '</h3>'
             + '<div class="sb">' + esc(x.st || 'Libera na hora, direto aqui no app') + '</div>'
@@ -21667,6 +21669,27 @@ window.MV_go = function (url, email) {
                 screenPix(false); startPoll(); bind(); return;
             }
         } catch (_) {}
+        const gm = String(ref || '').match(/^group_(\d+)$/);
+        if (link.x && link.x.g && gm) {
+            // link universal do desconto: monta o popup com o grupo do carimbo
+            ov().innerHTML = '<div class="pm" style="padding:40px 20px;text-align:center;color:#999">Carregando…</div>';
+            bind();
+            fetch('/api/user/groups/' + gm[1] + '/offer', { credentials: 'include' }).then(r => r.json()).then(d => {
+                if (!st || st.link !== link) return;
+                const g = (d && d.success && d.group) || {};
+                const x = Object.assign({}, link.x);
+                if (g.name) x.t = g.name;
+                if (g.avatar_url) x.ph = [g.avatar_url];
+                if (g.members_count) x.st = Number(g.members_count).toLocaleString('pt-BR') + ' membros · libera na hora';
+                if (g.online_count && !x.tag) x.tag = '🔥 ' + g.online_count + ' online agora';
+                if (!x.o && d && d.plan && Number(d.plan.price) > Number(x.a)) x.o = Number(d.plan.price);
+                if (!x.pk) x.pk = ['Fotos e vídeos novos todo dia', 'Discreto: ninguém fica sabendo', 'Libera na hora, aqui no app'];
+                x.e = x.e || ('/?group=' + gm[1]);
+                st.link = Object.assign({}, link, { x });
+                screenOffer();
+            }).catch(() => { if (st && st.link === link) screenOffer(); });
+            return;
+        }
         screenOffer();
         bind();
     };
