@@ -723,3 +723,8 @@ do ENTRAR) + campo "Chave do Pix" (rk_live_, só PaymentIntents: gravação, don
 no app. Pix gerado vira pendente (suporte + modelo chamam); app consulta a cada 4s e libera na hora; webhook
 `payment_intent.succeeded` (metadata src=app_pix) libera também — PRECISA adicionar esse evento no webhook da Stripe.
 Falhou gerar → vai pro link da Stripe. Eventos: pix_app_open/generated/copy/paid/card.
+- Produção 04/12 (noite): Pix no app LIGADO nos 2 pares do Clube (19,90 riscado 39,90; 29,90 riscado 59,90; 3 fotos do
+  dono; ENTRAR → /?group=3). Webhook Stripe "Area de membros" agora com 5 eventos (+ payment_intent.succeeded). Dono
+  testou: Pix gerado no app funcionou. PRÓXIMO (após deploy do commit 2c5d71e): par do DESCONTO UNIVERSAL dos grupos
+  (link Kirvano de `exit_discount` group.url ↔ Stripe "Clube Cs Promo" https://buy.stripe.com/4gMfZi0EV0yL2uO9recMM0c,
+  plink_1UiofMLKWCpzsdIQNdyx2Zt7), Pix ligado R$ 9,90, SEM título (popup puxa o grupo do carimbo group_<id>).
