@@ -738,3 +738,9 @@ Falhou gerar → vai pro link da Stripe. Eventos: pix_app_open/generated/copy/pa
   NÃO mudou). sale_id = `stripe_<pi>`; `commission` = líquido REAL (balance_transaction; chave App Pix ganhou leitura
   de Charges + Balance), senão estimativa (system_settings.andromeda_forward: pix_pct 1,19 / card_pct 3,99 + 0,39).
   Duplicado não repassa. Testado contra uma cópia local da Andrômeda.
+
+**CHECKLIST PENDENTE (05/12):** Stripe: conferir 1ª venda na Andrômeda (após deploy do 39c1953), conversão do Pix,
+saque dia 8, depois migração 1-clique + comparativo. Dono: liberar 5 chats (386–391 menos 389) + áudios; fábrica (Vizinha
++ variação Raquel); reescrever convites Tainá/Bruna/Paty/Lívia; Sheila (3ª imagem, link, .bet.br); 4 respostas da
+ROTINA-10-DIAS; conversa pro disparo de notificação. Eu: lista de conversas 5x→1 + teste de carga; conferir relatório
+conversaram×compraram; teste real do gatilho Pix→modelo. Adiados: quiz, IA, 8 núcleos, rodízio por venda, Europa.
