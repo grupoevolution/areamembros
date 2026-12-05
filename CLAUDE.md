@@ -733,3 +733,8 @@ Falhou gerar → vai pro link da Stripe. Eventos: pix_app_open/generated/copy/pa
   Depois: migração "1 clique por produto" (painel cria o Payment Link via API — chave precisa de Products/Prices/
   Payment Links: gravação) + comparativo Stripe×Kirvano (Pix gerado×pago por produto/dia). Risco lembrado ao dono: ToS
   da Stripe proíbe adulto.
+- 05/12: STRIPE → ANDRÔMEDA (`lib/andromeda-forward.js`): Pix gerado / aprovada / reembolso / contestação da Stripe
+  são repassados pra https://iago-andromeda.jq3pgw.easypanel.host/webhook/kirvano no formato da Kirvano (Andrômeda
+  NÃO mudou). sale_id = `stripe_<pi>`; `commission` = líquido REAL (balance_transaction; chave App Pix ganhou leitura
+  de Charges + Balance), senão estimativa (system_settings.andromeda_forward: pix_pct 1,19 / card_pct 3,99 + 0,39).
+  Duplicado não repassa. Testado contra uma cópia local da Andrômeda.

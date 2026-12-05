@@ -17,6 +17,7 @@ async function pixApprove(pi) {
     if (!sale) return null;
     const { processSale } = require('../lib/sales-processor');
     const summary = await processSale(sale);
+    try { require('../lib/andromeda-forward').forward(sale, summary); } catch (_) {}
     if (summary && (summary.granted_product_ids || []).length) {
         (async () => {
             let name = null;
@@ -52,7 +53,9 @@ router.post('/stripe-pix', optionalUser, async (req, res) => {
         // Pix PENDENTE: suporte avisa + modelo chama se não pagar (igual Kirvano)
         if (r.pi.status === 'requires_action') {
             const sale = sp.saleFromPI(r.pi, 'pending');
-            if (sale) require('../lib/sales-processor').processSale(sale).catch(e => logger.warn('[stripe-pix] pendente: ' + e.message));
+            if (sale) require('../lib/sales-processor').processSale(sale)
+                .then(sum => { try { require('../lib/andromeda-forward').forward(sale, sum); } catch (_) {} })
+                .catch(e => logger.warn('[stripe-pix] pendente: ' + e.message));
         }
         logger.info(`[stripe-pix] Pix gerado ${r.pi.id} R$${link.amount} → ${email}`);
         return res.json({ success: true, id: r.pi.id, code: r.code, expires_at: r.expires_at, qr: r.qr_png, amount: link.amount });

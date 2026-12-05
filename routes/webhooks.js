@@ -314,6 +314,8 @@ router.post('/stripe', webhookLimiter, async (req, res) => {
             return res.status(200).json({ success: true, message: 'Ignorado', reason: normalized.reason });
         }
         const summary = await processSale(normalized.data);
+        // Andrômeda (análise do dono): mesmo formato da Kirvano, em 2º plano
+        try { require('../lib/andromeda-forward').forward(normalized.data, summary); } catch (_) {}
         const failure = itemFailureError(summary);
         if (failure) {
             logger.error(`Webhook Stripe com falha de entrega: ${failure}`);
