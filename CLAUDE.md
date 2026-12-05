@@ -728,3 +728,8 @@ Falhou gerar → vai pro link da Stripe. Eventos: pix_app_open/generated/copy/pa
   testou: Pix gerado no app funcionou. PRÓXIMO (após deploy do commit 2c5d71e): par do DESCONTO UNIVERSAL dos grupos
   (link Kirvano de `exit_discount` group.url ↔ Stripe "Clube Cs Promo" https://buy.stripe.com/4gMfZi0EV0yL2uO9recMM0c,
   plink_1UiofMLKWCpzsdIQNdyx2Zt7), Pix ligado R$ 9,90, SEM título (popup puxa o grupo do carimbo group_<id>).
+- DECISÃO DO DONO (04/12): Stripe vai virar a plataforma PRINCIPAL; Kirvano fica de RESERVA (troca em 1 clique, nunca
+  desligar). 1º dia: 7 Pix gerados, 4 pagos (~57%). Até o 1º saque (dia 8) só acompanhar Clube + desconto dos grupos.
+  Depois: migração "1 clique por produto" (painel cria o Payment Link via API — chave precisa de Products/Prices/
+  Payment Links: gravação) + comparativo Stripe×Kirvano (Pix gerado×pago por produto/dia). Risco lembrado ao dono: ToS
+  da Stripe proíbe adulto.
