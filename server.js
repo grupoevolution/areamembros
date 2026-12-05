@@ -306,6 +306,7 @@ app.get('/api/user/gateway-links', async (_req, res) => {
     try { res.json({ links: await require('./lib/gateway-split').publicLinks() }); }
     catch (_) { res.json({ links: [] }); }
 });
+app.use('/api/user', require('./routes/user-stripe-pix'));
 app.use('/api/user', require('./routes/user-chats'));
 app.use('/api/user', require('./routes/user-groups'));
 app.use('/api/user', require('./routes/user'));

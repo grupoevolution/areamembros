@@ -21404,6 +21404,7 @@ window.MV_gwLinks = [];
         .then(d => { if (d && Array.isArray(d.links)) window.MV_gwLinks = d.links; }).catch(() => {});
 })();
 window.MV_gwRoute = function (url, email) {
+    window._gwPick = null;
     const links = window.MV_gwLinks;
     if (!links || !links.length) return null;
     const m = String(url).match(/^https?:\/\/pay\.kirvano\.com\/([0-9a-f-]{36})/i);
@@ -21422,6 +21423,7 @@ window.MV_gwRoute = function (url, email) {
     for (let i = 0; i < seed.length; i++) { h ^= seed.charCodeAt(i); h = Math.imul(h, 16777619); }
     h ^= h >>> 13; h = Math.imul(h, 1540483477); h ^= h >>> 15;
     if ((h >>> 0) % 100 >= link.p) return null;
+    window._gwPick = { link: link, ref: utmVal };
     const qs = [];
     if (email && email.indexOf('@') > 0 && !/@preview\.local$/i.test(email)) qs.push('prefilled_email=' + encodeURIComponent(email));
     const utm = (String(url).match(/[?&]utm_content=([^&#]*)/) || [])[1];
@@ -21446,6 +21448,245 @@ window.MV_withEmail = function (url, email) {
         return url + (url.indexOf('?') === -1 ? '?' : '&') + 'customer.email=' + encodeURIComponent(email) + hash;
     } catch (_) { return url; }
 };
+// ═══════════════ PIX DA STRIPE DENTRO DO APP (popup) ═══════════════
+// O par Kirvano→Stripe com "Pix dentro do app" (x) abre este popup em vez da
+// página da Stripe. "Prefiro cartão" → link da Stripe (cardUrl). Pagou → libera.
+window.MV_go = function (url, email) {
+    const dest = window.MV_withEmail(url, email);
+    const pick = window._gwPick;
+    if (pick && pick.link && pick.link.x && String(dest).indexOf(pick.link.s) === 0) {
+        try { window.MV_pixOpen(pick.link, dest, pick.ref, email); return; } catch (_) {}
+    }
+    window.location.href = dest;
+};
+(function () {
+    const PIX_SVG = '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l4.2 4.2-4.2 4.2-4.2-4.2zM6.2 7.8L10.4 12l-4.2 4.2L2 12zm11.6 0L22 12l-4.2 4.2-4.2-4.2zM12 13.6l4.2 4.2L12 22l-4.2-4.2z"/></svg>';
+    const CHECK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="#3ee07f"><path d="M9 16.2l-4.2-4.2L3.4 13.4 9 19 21 7l-1.4-1.4z"/></svg>';
+    const esc = v => String(v == null ? '' : v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const brl = n => 'R$ ' + Number(n || 0).toFixed(2).replace('.', ',');
+    let st = null; // { link, cardUrl, ref, email, id, code, poll, tick, exp }
+    function css() {
+        if (document.getElementById('mvPixCss')) return;
+        const s = document.createElement('style');
+        s.id = 'mvPixCss';
+        s.textContent = `
+#mvPix{position:fixed;inset:0;z-index:2147483600;background:rgba(0,0,0,.78);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:14px;overflow-y:auto}
+#mvPix .pm{position:relative;width:100%;max-width:360px;max-height:calc(100% - 8px);overflow-y:auto;background:#141414;border-radius:24px;border:1px solid rgba(229,9,20,.35);box-shadow:0 0 60px rgba(229,9,20,.3);animation:mvpPop .45s cubic-bezier(.2,1.4,.4,1);color:#fff;font-family:inherit}
+@keyframes mvpPop{from{transform:scale(.8);opacity:0}}
+#mvPix .px{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.55);border:0;color:#fff;font-size:18px;z-index:4;display:flex;align-items:center;justify-content:center}
+#mvPix .ph{height:170px;position:relative;overflow:hidden}
+#mvPix .ph i{position:absolute;width:108px;height:146px;border-radius:14px;background-size:cover;background-position:center;border:2px solid rgba(255,255,255,.85);box-shadow:0 8px 24px rgba(0,0,0,.6);animation:mvpFl 3s ease-in-out infinite}
+#mvPix .ph i:nth-child(1){left:calc(50% - 150px);top:24px;transform:rotate(-9deg)}
+#mvPix .ph i:nth-child(2){left:calc(50% - 54px);top:12px;z-index:2;animation-delay:.5s}
+#mvPix .ph i:nth-child(3){left:calc(50% + 42px);top:24px;transform:rotate(9deg);animation-delay:1s}
+@keyframes mvpFl{50%{margin-top:-8px}}
+#mvPix .ph:after{content:'';position:absolute;left:0;right:0;bottom:0;height:60px;background:linear-gradient(transparent,#141414)}
+#mvPix .tg{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);z-index:3;background:#e50914;font-size:11px;font-weight:900;padding:5px 12px;border-radius:20px;white-space:nowrap}
+#mvPix .pb{padding:10px 20px 20px;text-align:center}
+#mvPix h3{font-size:21px;font-weight:900;margin:0}
+#mvPix .sb{color:#999;font-size:13.5px;margin:4px 0 12px}
+#mvPix .pr{display:flex;align-items:baseline;justify-content:center;gap:10px}
+#mvPix .pr s{color:#777;font-size:15px}#mvPix .pr b{font-size:32px;font-weight:900;color:#3ee07f}
+#mvPix .of{display:inline-block;background:rgba(62,224,127,.14);color:#3ee07f;font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:8px;margin-top:6px}
+#mvPix .pk{text-align:left;margin:12px 0 2px;font-size:13.5px;color:#ddd}
+#mvPix .pk div{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+#mvPix .bt{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;border:0;border-radius:16px;padding:17px;font-size:18px;font-weight:900;color:#fff;background:linear-gradient(90deg,#1fc767,#3ee07f);margin-top:12px;box-shadow:0 6px 24px rgba(62,224,127,.35);animation:mvpP 1.6s infinite;font-family:inherit}
+#mvPix .bt[disabled]{opacity:.7;animation:none}
+#mvPix .bt.cp{background:linear-gradient(90deg,#e50914,#ff3840);box-shadow:0 6px 24px rgba(229,9,20,.4);animation:none}
+@keyframes mvpP{50%{transform:scale(1.035)}}
+#mvPix .ml{font-size:12px;color:#777;margin-top:10px;word-break:break-all}
+#mvPix .ln{display:block;background:none;border:0;color:#999;font-size:13px;margin:10px auto 0;text-decoration:underline;font-family:inherit}
+#mvPix .er{color:#ff6b6b;font-size:13px;margin-top:10px}
+#mvPix .rg{width:62px;height:62px;margin:24px auto 10px;border-radius:50%;background:rgba(62,224,127,.15);color:#3ee07f;display:flex;align-items:center;justify-content:center;animation:mvpRing 1.6s infinite}
+@keyframes mvpRing{0%{box-shadow:0 0 0 0 rgba(62,224,127,.5)}100%{box-shadow:0 0 0 18px rgba(62,224,127,0)}}
+#mvPix .cb{margin:12px 0 0;background:#000;border:1px dashed #444;border-radius:12px;padding:10px 12px;font-family:monospace;font-size:11px;color:#888;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+#mvPix .ss{text-align:left;margin:14px 0 0}
+#mvPix .s1{display:flex;gap:12px;align-items:flex-start;margin-bottom:11px}
+#mvPix .n{flex:0 0 28px;height:28px;border-radius:50%;background:#e50914;font-weight:900;font-size:14px;display:flex;align-items:center;justify-content:center}
+#mvPix .n.ok{background:#3ee07f}
+#mvPix .s1 b{display:block;font-size:14.5px}#mvPix .s1 span{font-size:12.5px;color:#999}
+#mvPix .wn{display:flex;gap:10px;text-align:left;background:rgba(245,208,103,.1);border:1px solid rgba(245,208,103,.35);border-radius:12px;padding:10px 12px;font-size:12.5px;color:#eee}
+#mvPix .bk{background:#000;border:1px solid #2a2a2a;border-radius:14px;padding:10px;margin-top:10px;text-align:left}
+#mvPix .bk small{display:block;font-size:11px;color:#777;margin-bottom:6px}
+#mvPix .bo{display:flex;justify-content:space-between;font-size:13px;color:#555;padding:8px 10px;border-radius:9px;margin-bottom:4px;background:#0e0e0e}
+#mvPix .bo em{color:#662222;font-weight:900;font-style:normal}
+#mvPix .bo.ok{color:#fff;background:rgba(62,224,127,.12);border:1.5px solid #3ee07f;font-weight:800;animation:mvpP 1.4s infinite}
+#mvPix .bo.ok em{color:#3ee07f}
+#mvPix .tm{display:flex;justify-content:center;gap:6px;align-items:center;font-size:13px;color:#f5d067;margin-top:8px}
+#mvPix .wt{display:flex;align-items:center;gap:8px;justify-content:center;color:#999;font-size:12.5px;margin-top:8px}
+#mvPix .dt{width:8px;height:8px;border-radius:50%;background:#3ee07f;animation:mvpBk 1s infinite}@keyframes mvpBk{50%{opacity:.2}}
+#mvPix .qr img{width:170px;height:170px;background:#fff;border-radius:10px;margin-top:10px}
+#mvPix .cf{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#mvPix .cf i{position:absolute;top:-10px;width:8px;height:14px;border-radius:2px;animation:mvpFall 2.4s linear infinite}
+@keyframes mvpFall{to{transform:translateY(560px) rotate(540deg)}}
+#mvPix .okc{width:88px;height:88px;border-radius:50%;background:#3ee07f;margin:30px auto 14px;display:flex;align-items:center;justify-content:center;animation:mvpPop .5s cubic-bezier(.2,1.6,.4,1)}`;
+        document.head.appendChild(s);
+    }
+    function ov() {
+        let o = document.getElementById('mvPix');
+        if (!o) {
+            o = document.createElement('div');
+            o.id = 'mvPix';
+            o.setAttribute('data-mv-own-flow', '1');
+            document.body.appendChild(o);
+        }
+        return o;
+    }
+    function close() {
+        if (st) { clearInterval(st.poll); clearInterval(st.tick); }
+        st = null;
+        const o = document.getElementById('mvPix');
+        if (o) o.remove();
+    }
+    function maskMail(e) {
+        const m = String(e || '').match(/^([^@]{0,4})[^@]*(@.*)$/);
+        return m ? m[1] + '•••' + m[2] : '';
+    }
+    function screenOffer() {
+        const x = st.link.x;
+        const ph = (x.ph || []).filter(Boolean);
+        const perks = (x.pk && x.pk.length) ? x.pk : ['Fotos e vídeos novos todo dia', 'Discreto: ninguém fica sabendo', 'Libera na hora, aqui no app'];
+        ov().innerHTML = '<div class="pm"><button class="px" data-a="close" aria-label="Fechar">✕</button>'
+            + (ph.length ? '<div class="ph">' + ph.slice(0, 3).map(u => '<i style="background-image:url(\'' + esc(u) + '\')"></i>').join('')
+                + (x.tag ? '<div class="tg">' + esc(x.tag) + '</div>' : '') + '</div>' : '<div style="height:26px"></div>')
+            + '<div class="pb"><h3>' + esc(x.t || 'Acesso') + '</h3>'
+            + '<div class="sb">' + esc(x.st || 'Libera na hora, direto aqui no app') + '</div>'
+            + '<div class="pr">' + (x.o && x.o > x.a ? '<s>' + brl(x.o) + '</s>' : '') + '<b>' + brl(x.a) + '</b></div>'
+            + (x.b ? '<div class="of">' + esc(x.b) + '</div>' : '')
+            + '<div class="pk">' + perks.map(p => '<div>' + CHECK + esc(p) + '</div>').join('') + '</div>'
+            + '<button class="bt" data-a="gen">' + PIX_SVG + 'PAGAR COM PIX</button>'
+            + (st.email ? '<div class="ml">Acesso vai pro e-mail ' + esc(maskMail(st.email)) + '</div>' : '')
+            + '<div class="er" id="mvPixErr" style="display:none"></div>'
+            + '<button class="ln" data-a="card">Prefiro pagar no cartão</button></div></div>';
+        try { window.TRACK && TRACK.event('pix_app_open', { k: st.link.k }); } catch (_) {}
+    }
+    function screenPix(copied) {
+        const x = st.link.x;
+        const step1 = copied
+            ? '<div class="s1" style="opacity:.5"><div class="n ok">✓</div><div><b>Código copiado</b></div></div>'
+            : '<div class="s1"><div class="n">1</div><div><b>Toque em copiar</b><span>o código fica guardado no seu celular</span></div></div>';
+        ov().innerHTML = '<div class="pm"><button class="px" data-a="close" aria-label="Fechar">✕</button>'
+            + '<div class="rg">' + (copied ? '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#3ee07f" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg>' : PIX_SVG) + '</div>'
+            + '<div class="pb" style="padding-top:0"><h3>' + (copied ? 'Código copiado!' : 'Seu Pix está pronto!') + '</h3>'
+            + '<div class="sb" style="margin-bottom:0">' + (copied ? 'Agora abra o app do seu banco' : brl(x.a) + ' · ' + esc(x.t || '')) + '</div>'
+            + '<div class="cb">' + esc(st.code) + '</div>'
+            + '<button class="bt' + (copied ? ' cp' : '') + '" data-a="copy">' + (copied ? 'COPIADO ✓ · COPIAR DE NOVO' : 'COPIAR CÓDIGO PIX') + '</button>'
+            + '<div class="ss">' + step1
+            + '<div class="s1"><div class="n">2</div><div><b>Abra o app do seu banco</b><span>entre em Pix e escolha <b style="color:#fff;display:inline">PIX COPIA E COLA</b></span></div></div></div>'
+            + '<div class="wn"><svg width="18" height="18" viewBox="0 0 24 24" fill="#f5d067" style="flex:0 0 18px"><path d="M12 2L1 21h22zM11 9h2v6h-2zm0 8h2v2h-2z"/></svg><div><b>Não é chave Pix!</b> Não use "Pagar com chave" nem "Transferir". Use a opção <b>Copia e Cola</b>.</div></div>'
+            + '<div class="bk"><small>Seu banco › Pix</small><div class="bo">Transferir / Chave Pix<em>✕</em></div><div class="bo">Ler QR Code<em>✕</em></div><div class="bo ok">Pix Copia e Cola<em>👆 AQUI</em></div></div>'
+            + '<div class="ss" style="margin-top:12px"><div class="s1"><div class="n">3</div><div><b>Cole o código e pague</b><span>depois volte pra cá: libera sozinho em segundos</span></div></div></div>'
+            + '<div class="tm" id="mvPixTm"></div>'
+            + '<div class="wt"><span class="dt"></span>Esperando seu pagamento…</div>'
+            + (st.qr ? '<button class="ln" style="font-size:11.5px" data-a="qr">Pagar por outro aparelho (QR code)</button><div class="qr" id="mvPixQr" style="display:none"><img alt="QR code" src="' + esc(st.qr) + '"></div>' : '')
+            + '</div></div>';
+        tickTimer();
+    }
+    function screenPaid() {
+        const x = st.link.x;
+        const cols = ['#e50914', '#3ee07f', '#f5d067'];
+        ov().innerHTML = '<div class="pm" style="text-align:center"><div class="cf">'
+            + [10, 25, 40, 55, 70, 85].map((l, i) => '<i style="left:' + l + '%;background:' + cols[i % 3] + ';animation-delay:' + (i * .35) + 's"></i>').join('') + '</div>'
+            + '<div class="okc"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg></div>'
+            + '<div class="pb"><h3>Pagamento aprovado!</h3><div class="sb">Seu acesso a ' + esc(x.t || 'você comprou') + ' já está liberado.</div>'
+            + '<button class="bt" style="animation:none" data-a="enter">ENTRAR AGORA</button></div></div>';
+    }
+    function tickTimer() {
+        const el = document.getElementById('mvPixTm');
+        if (!el || !st || !st.exp) { if (el) el.style.display = 'none'; return; }
+        const left = Math.max(0, st.exp - Math.floor(Date.now() / 1000));
+        el.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#f5d067" stroke-width="2.5"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>'
+            + (left > 0 ? 'Valor reservado por ' + Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0') : 'Código venceu: feche e gere outro');
+    }
+    async function gen(btn) {
+        btn.disabled = true;
+        btn.innerHTML = 'Gerando seu Pix…';
+        const err = document.getElementById('mvPixErr');
+        try {
+            const r = await fetch('/api/user/stripe-pix', {
+                method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ k: st.link.k, ref: st.ref || '', email: st.email || '' }),
+            }).then(r => r.json());
+            if (!r || !r.success || !r.code) throw new Error((r && r.error) || 'x');
+            Object.assign(st, { id: r.id, code: r.code, exp: r.expires_at, qr: r.qr });
+            try { localStorage.setItem('mv_pix_open', JSON.stringify({ id: r.id, code: r.code, exp: r.expires_at, k: st.link.k, at: Date.now() })); } catch (_) {}
+            try { window.TRACK && TRACK.event('pix_app_generated', { k: st.link.k }); } catch (_) {}
+            screenPix(false);
+            startPoll();
+        } catch (e) {
+            // falhou gerar: não perde a venda, vai pro checkout da Stripe
+            if (err) { err.style.display = 'block'; err.textContent = 'Não deu pra gerar aqui. Abrindo o pagamento…'; }
+            const u = st.cardUrl;
+            setTimeout(() => { close(); window.location.href = u; }, 1200);
+        }
+    }
+    function startPoll() {
+        clearInterval(st.poll); clearInterval(st.tick);
+        st.tick = setInterval(tickTimer, 1000);
+        const check = async () => {
+            if (!st || !st.id || document.hidden) return;
+            try {
+                const r = await fetch('/api/user/stripe-pix/' + encodeURIComponent(st.id), { credentials: 'include' }).then(r => r.json());
+                if (r && r.status === 'paid' && st) {
+                    clearInterval(st.poll); clearInterval(st.tick);
+                    try { localStorage.removeItem('mv_pix_open'); } catch (_) {}
+                    try { window.TRACK && TRACK.event('pix_app_paid', { k: st.link.k }); } catch (_) {}
+                    screenPaid();
+                }
+            } catch (_) {}
+        };
+        st.poll = setInterval(check, 4000);
+        st.check = check;
+    }
+    // voltou do app do banco → confere na hora
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && st && st.check) st.check(); });
+    async function copy() {
+        let ok = false;
+        try { await navigator.clipboard.writeText(st.code); ok = true; } catch (_) {}
+        if (!ok) {
+            try {
+                const t = document.createElement('textarea');
+                t.value = st.code; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+                document.body.appendChild(t); t.select(); t.setSelectionRange(0, 99999);
+                ok = document.execCommand('copy'); t.remove();
+            } catch (_) {}
+        }
+        try { window.TRACK && TRACK.event('pix_app_copy', { k: st.link.k }); } catch (_) {}
+        screenPix(true);
+    }
+    window.MV_pixOpen = function (link, cardUrl, ref, email) {
+        css();
+        close();
+        email = String(email || window.currentUserEmail || (window.AppState && AppState.user && AppState.user.email) || '').trim();
+        if (/@preview\.local$/i.test(email)) email = '';
+        st = { link, cardUrl, ref, email };
+        // Pix desse mesmo produto gerado há pouco (fechou e voltou) → mostra o mesmo código
+        try {
+            const p = JSON.parse(localStorage.getItem('mv_pix_open') || 'null');
+            if (p && p.k === link.k && p.exp && p.exp - Date.now() / 1000 > 120 && Date.now() - p.at < 1800000) {
+                Object.assign(st, { id: p.id, code: p.code, exp: p.exp });
+                screenPix(false); startPoll(); bind(); return;
+            }
+        } catch (_) {}
+        screenOffer();
+        bind();
+    };
+    function bind() {
+        const o = ov();
+        o.onclick = (e) => {
+            const a = e.target.closest('[data-a]');
+            if (!a) { if (e.target === o && st && !st.id) close(); return; }
+            const act = a.dataset.a;
+            if (act === 'close') close();
+            else if (act === 'gen') gen(a);
+            else if (act === 'copy') copy();
+            else if (act === 'qr') { const q = document.getElementById('mvPixQr'); if (q) q.style.display = q.style.display === 'none' ? 'block' : 'none'; }
+            else if (act === 'card') { const u = st.cardUrl; try { window.TRACK && TRACK.event('pix_app_card', { k: st.link.k }); } catch (_) {} close(); window.location.href = u; }
+            else if (act === 'enter') { const to = (st.link.x && st.link.x.e) || '/?go=compras'; close(); window.location.href = to; }
+        };
+    }
+})();
+
 window.MV_buy = function (url, src) {
     if (!url) return;
     url = window.MV_stampUtm(url, src);
@@ -21458,7 +21699,7 @@ window.MV_buy = function (url, src) {
     // MESMA guia (decisão do dono): lead leigo se perde em aba nova ("não
     // consigo voltar"); na mesma guia o botão VOLTAR devolve pro app — e o
     // histórico/login sobrevivem porque a sessão já está amarrada ao e-mail.
-    window.location.href = window.MV_withEmail(url);
+    window.MV_go(url);
 };
 
 // ═══════════════ DESTINO DE ENTRADA DO FUNIL ═══════════════
@@ -22002,7 +22243,7 @@ document.addEventListener('keydown', function(e) {
             // Identificado (ramo raro, corrida do estado): mesmo caminho do
             // MV_buy — registra a intenção e abre NA MESMA guia.
             try { if (window.MV_intent) window.MV_intent(url, src); } catch (_) {}
-            window.location.href = window.MV_withEmail(url);
+            window.MV_go(url);
             return;
         }
         pendingCheckout = url;
@@ -22090,7 +22331,7 @@ document.addEventListener('keydown', function(e) {
             // pro app, e o histórico/login sobrevivem porque a sessão acabou
             // de ser amarrada ao e-mail no promote. Aba nova confundia o lead
             // leigo ("fiquei preso no checkout, não consigo voltar").
-            window.location.href = window.MV_withEmail(pc, data.email);
+            window.MV_go(pc, data.email);
             return;
         }
         // Dispara sequência do funíl (cascata pós-e-mail)
@@ -22136,7 +22377,7 @@ document.addEventListener('keydown', function(e) {
             const pc = pendingCheckout;
             try { TRACK.event('email_gate_bypass_offline', {}); } catch (_) {}
             // passa pelo mesmo desvio dos outros botões (produto exclusivo da Stripe vai pra Stripe)
-            try { window.location.href = window.MV_withEmail ? window.MV_withEmail(pc) : pc; } catch (_) { window.location.href = pc; }
+            try { window.MV_go(pc); } catch (_) { window.location.href = pc; }
             return;
         }
         errEl.textContent = 'Erro de conexão. Tenta de novo.';

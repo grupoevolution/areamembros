@@ -4888,6 +4888,11 @@ a { color: inherit; text-decoration: none; }
                         <label class="form-label">Chave do webhook <span id="stSecretState" class="form-hint-inline"></span></label>
                         <input type="password" class="form-input" id="stSecret" placeholder="whsec_..." autocomplete="off">
                     </div>
+                    <div class="form-group">
+                        <label class="form-label">Chave do Pix no app (chave restrita rk_live_…) <span id="stPixState" class="form-hint-inline"></span></label>
+                        <input type="password" class="form-input" id="stPixKey" placeholder="rk_live_..." autocomplete="off">
+                        <div style="font-size:12px;color:var(--text-muted);margin-top:4px;">Com a chave salva, o produto com "Pix dentro do app" ligado abre o popup de Pix no app; "prefiro cartão" vai pro link da Stripe acima.</div>
+                    </div>
                     <button class="btn-primary" onclick="StripeSplit.save()">Salvar Stripe</button>
                     <span id="stMsg" style="margin-left:10px;font-size:13px;"></span>
                 </div>
@@ -20234,7 +20239,7 @@ window.StripeSplit = (function () {
     function read() {
         document.querySelectorAll('[data-st-row]').forEach(r => {
             const l = cfg.links[+r.dataset.stRow];
-            r.querySelectorAll('[data-f]').forEach(i => { l[i.dataset.f] = i.value; });
+            r.querySelectorAll('[data-f]').forEach(i => { l[i.dataset.f] = i.type === 'checkbox' ? i.checked : i.value; });
         });
     }
     function render() {
@@ -20247,6 +20252,22 @@ window.StripeSplit = (function () {
             + '<input class="form-input" data-f="stripe_url" placeholder="Link de pagamento da Stripe (https://buy.stripe.com/...)" value="' + esc(l.stripe_url) + '">'
             + '<input class="form-input" data-f="payment_link_id" placeholder="ID do link na Stripe (plink_...)" value="' + esc(l.payment_link_id) + '">'
             + '<input class="form-input" data-f="only_ref" placeholder="Só quando o carimbo for (opcional, ex.: group_3 pro desconto universal só do Clube)" value="' + esc(l.only_ref || '') + '">'
+            + '<div style="border:1px dashed rgba(62,224,127,.4);border-radius:10px;padding:10px;display:grid;gap:8px;">'
+            +   '<label style="display:flex;gap:8px;align-items:center;font-weight:700;font-size:13px;"><input type="checkbox" data-f="pix_app"' + (l.pix_app ? ' checked' : '') + '> Pix dentro do app (popup)</label>'
+            +   '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">'
+            +     '<input class="form-input" data-f="amount" placeholder="Preço do Pix (ex.: 19,90)" value="' + esc(l.amount || '') + '">'
+            +     '<input class="form-input" data-f="old_price" placeholder="Preço riscado (opcional, ex.: 39,90)" value="' + esc(l.old_price || '') + '">'
+            +   '</div>'
+            +   '<input class="form-input" data-f="title" placeholder="Título do popup (vazio = nome acima)" value="' + esc(l.title || '') + '">'
+            +   '<input class="form-input" data-f="subtitle" placeholder="Frase embaixo do título (vazio = Libera na hora, direto aqui no app)" value="' + esc(l.subtitle || '') + '">'
+            +   '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">'
+            +     '<input class="form-input" data-f="tag" placeholder="Etiqueta nas fotos (ex.: 🔥 Casadas online agora)" value="' + esc(l.tag || '') + '">'
+            +     '<input class="form-input" data-f="badge" placeholder="Selo do preço (ex.: 50% OFF SÓ HOJE)" value="' + esc(l.badge || '') + '">'
+            +   '</div>'
+            +   '<textarea class="form-input" data-f="perks" rows="3" placeholder="Vantagens, 1 por linha (vazio = padrão: fotos e vídeos novos / discreto / libera na hora)">' + esc(l.perks || '') + '</textarea>'
+            +   '<textarea class="form-input" data-f="photos" rows="3" placeholder="3 fotos do topo, 1 link por linha (https://...)">' + esc(l.photos || '') + '</textarea>'
+            +   '<input class="form-input" data-f="enter_url" placeholder="Botão ENTRAR AGORA leva pra (ex.: /?group=3; vazio = Minhas Compras)" value="' + esc(l.enter_url || '') + '">'
+            + '</div>'
             + '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;"><span style="font-size:13px;">Vão para a Stripe:</span>'
             + PCTS.map(p => '<button class="' + (+l.pct === p ? 'btn-primary' : 'btn-secondary') + '" onclick="StripeSplit.pct(' + i + ',' + p + ')">' + p + '%</button>').join('')
             + '<button class="btn-secondary" style="margin-left:auto;" onclick="StripeSplit.del(' + i + ')">Remover</button></div></div>').join('')
@@ -20258,6 +20279,7 @@ window.StripeSplit = (function () {
         cfg = d.config;
         document.getElementById('stHook').value = location.origin + '/webhook/stripe';
         document.getElementById('stSecretState').textContent = d.secret_set ? '(salva)' : '(ainda não salva)';
+        document.getElementById('stPixState').textContent = d.pix_key_set ? '(salva)' : '(ainda não salva)';
         render();
     }
     return {
@@ -20270,11 +20292,13 @@ window.StripeSplit = (function () {
             read();
             const typed = cfg.links.length;
             const secret = document.getElementById('stSecret').value.trim();
-            const d = await fetch('/api/admin/settings/stripe', { method: 'PUT', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ config: cfg, secret }) }).then(r => r.json());
+            const pix_key = document.getElementById('stPixKey').value.trim();
+            const d = await fetch('/api/admin/settings/stripe', { method: 'PUT', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ config: cfg, secret, pix_key }) }).then(r => r.json());
             const msg = document.getElementById('stMsg');
             if (!d.success) { msg.textContent = d.error || 'Erro ao salvar'; return; }
             cfg = d.config;
             document.getElementById('stSecret').value = '';
+            document.getElementById('stPixKey').value = '';
             msg.textContent = cfg.links.length < typed ? 'Salvo, mas um produto ficou de fora: confira os links.' : 'Salvo';
             await load();
         },

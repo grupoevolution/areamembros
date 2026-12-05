@@ -713,3 +713,13 @@ Stripe: Pix GERADO não avisa o app (só o pago) — pra ter, precisa de chave r
 STATUS (7–8 modelos/dia); criar chats por padrão; IA no chat via API barata
 (Central IA em ~/Downloads/central-ia já pronta, falta deploy + integração);
 depois app duplicado pra Europa (idiomas, Stripe).
+
+**04/12 (noite) — PIX DA STRIPE DENTRO DO APP pronto pra deploy (testado local, Stripe simulada):** popup no centro
+(fotos do produto, preço riscado, vantagens, PAGAR COM PIX) → código copia-e-cola SEM QR grande + aviso "Não é chave
+Pix" + desenho do banco → pagou = confete + ENTRAR AGORA. "Prefiro cartão" = link da Stripe de sempre. Config por par
+em Gateways → Stripe (checkbox "Pix dentro do app", preço, riscado, título, etiqueta, selo, vantagens, 3 fotos, destino
+do ENTRAR) + campo "Chave do Pix" (rk_live_, só PaymentIntents: gravação, dono criou "App Pix"). Arquivos:
+`lib/stripe-pix.js`, `routes/user-stripe-pix.js` (POST /api/user/stripe-pix, GET /:id status), `MV_go`/`MV_pixOpen`
+no app. Pix gerado vira pendente (suporte + modelo chamam); app consulta a cada 4s e libera na hora; webhook
+`payment_intent.succeeded` (metadata src=app_pix) libera também — PRECISA adicionar esse evento no webhook da Stripe.
+Falhou gerar → vai pro link da Stripe. Eventos: pix_app_open/generated/copy/paid/card.

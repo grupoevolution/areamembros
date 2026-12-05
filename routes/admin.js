@@ -413,7 +413,8 @@ router.get('/settings/stripe', requireAdmin, async (req, res) => {
     try {
         const split = require('../lib/gateway-split');
         const { getSecret } = require('../lib/gateway-secrets');
-        return res.json({ success: true, config: await split.getConfig(), secret_set: !!(await getSecret('stripe')) });
+        return res.json({ success: true, config: await split.getConfig(), secret_set: !!(await getSecret('stripe')),
+                          pix_key_set: !!(await require('../lib/stripe-pix').getKey()) });
     } catch (err) {
         logger.error('Erro lendo config Stripe:', err);
         return res.status(500).json({ success: false, error: 'Erro interno' });
@@ -433,6 +434,11 @@ router.put('/settings/stripe', requireAdmin, async (req, res) => {
                  ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_by = EXCLUDED.updated_by, updated_at = NOW()`,
                 [JSON.stringify(secret), req.admin?.username || 'admin']);
             invalidateCache();
+        }
+        const pixKey = String((req.body || {}).pix_key || '').trim();
+        if (pixKey) {
+            if (!/^(rk|sk)_(live|test)_[A-Za-z0-9]+$/.test(pixKey)) return res.status(400).json({ success: false, error: 'A chave do Pix começa com rk_live_' });
+            await require('../lib/stripe-pix').saveKey(pixKey, req.admin?.username);
         }
         const config = await saveConfig(req.body.config, req.admin?.username);
         return res.json({ success: true, config });
