@@ -204,6 +204,27 @@ Detalhes completos e histórico: memória `projeto-ia-chat.md`.
 
 ---
 
+## CRIATIVOS DE TRÁFEGO — receita do dono (atualizada 08/12/2026)
+
+Eu (Claude) faço os criativos; o dono sobe as campanhas. Regras completas: memória
+`feedback-criativos-argos.md` + `~/Downloads/brain/areas/criativos-receita.md`. O essencial:
+- **Esquema por campanha = 3 criativos de TIPOS diferentes:** (1) ChatGPT "app" (ex.: "O app que
+  todo mundo tá usando"), (2) "Conversas com mulheres 40+", (3) base nos CAMPEÕES antigos.
+  Pastas `~/Downloads/criativos-DD-MM/CAMPANHA N - BM xx CONTA yy (R$...)`.
+- **Base = o que JÁ VENDE.** Antes de criar, olhar os campeões (Laboratório/`criativos-05-12`) e
+  copiar as HEADLINES deles, MISTURANDO entre as campanhas: "Lari, 22" + ENVIAR MENSAGEM;
+  "Online agora" + "Mulheres online querendo conversar"; "VAMOS CONVERSAR? / Rafa, 25"; 40+ florido/
+  óculos/morena. NUNCA a mesma headline em todas (erro de 08/12: "Vamos conversar" nas 5).
+- **Modelo BONITA** sempre (dono reprovou mulher "feia" do ChatGPT e fotos aleatórias do banco).
+  Usar fotos dos criativos campeões ou as fotos GPT aprovadas (`criativos-05-12/_fotos`).
+- **ChatGPT com FOTO DE REFERÊNCIA** (anexar a foto de uma modelo campeã e pedir "use esta mulher como
+  referência, mesmo rosto…") = o caminho que deu certo (08/12, aprovado "perfeito"). Sem referência
+  o rosto sai feio. Roupa sem decote, app com ícone M vermelho, texto no topo, botão verde embaixo.
+  Baixar pelo `<a download>` na própria aba do ChatGPT (dono autorizou baixar pra ~/Downloads).
+- **Texto nunca cobre o rosto.** Idade do texto bate com a cara (erro 08/12: "Carol, 27" numa
+  mulher visivelmente mais velha).
+- Todo criativo vai pro Laboratório do Argos (NÃO VALIDADO) e reprovado vira status "morreu".
+
 ## ESTADO ATUAL (atualizado em 26/10/2026) — leia antes de mexer
 
 **Números (set/2026):** ~R$93k faturamento/mês, ~R$50k lucro, ROI ~1,56–1,58,
