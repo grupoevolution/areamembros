@@ -417,7 +417,7 @@ router.get('/settings/bm-pixels', requireAdmin, async (req, res) => {
         let map = null, err = null;
         try { map = await mp.getPixelMap(req.query.fresh === '1'); } catch (e) { err = e.message; }
         const bms = (map && map.bms || []).map(b => ({
-            name: b.name,
+            id: b.id, name: b.name, chosen: String(cfg.choice[b.id] || (b.pixels[0] && b.pixels[0].id) || ''),
             campaigns: Object.values(map.campaigns).filter(x => x === b.id).length,
             pixels: (b.pixels || []).map(p => ({ id: p.id, name: p.name, token_set: !!cfg.tokens[p.id] })),
         }));
@@ -426,12 +426,20 @@ router.get('/settings/bm-pixels', requireAdmin, async (req, res) => {
             extra_tokens: Object.keys(cfg.tokens), recent: mp.recentSends() });
     } catch (e) { logger.error('bm-pixels get:', e); return res.status(500).json({ success: false, error: 'Erro interno' }); }
 });
+router.post('/settings/bm-pixels/test', requireAdmin, async (req, res) => {
+    try { return res.json({ success: true, ...(await require('../lib/meta-pixel').argosPixelTest()) }); }
+    catch (e) { return res.json({ success: false, error: e.message }); }
+});
 router.put('/settings/bm-pixels', requireAdmin, async (req, res) => {
     try {
         const b = req.body || {};
         const mp = require('../lib/meta-pixel');
         const cur = await mp.loadBmConfig();
-        const next = { argos_url: cur.argos_url, argos_key: cur.argos_key, tokens: { ...cur.tokens }, default_pixel_id: cur.default_pixel_id };
+        const next = { argos_url: cur.argos_url, argos_key: cur.argos_key, tokens: { ...cur.tokens }, default_pixel_id: cur.default_pixel_id, choice: { ...cur.choice } };
+        for (const [bid, pid] of Object.entries(b.choice || {})) {
+            const k = String(parseInt(bid, 10)); const v = String(pid).replace(/\D/g, '').slice(0, 32);
+            if (k !== 'NaN' && v) next.choice[k] = v;
+        }
         if (typeof b.argos_url === 'string') {
             const u = b.argos_url.trim().replace(/\/+$/, '');
             if (u && !/^https?:\/\/[^\s]+$/.test(u)) return res.status(400).json({ success: false, error: 'Endereço do Argos inválido' });

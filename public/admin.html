@@ -4901,7 +4901,7 @@ a { color: inherit; text-decoration: none; }
                 <div class="form-card" style="padding:20px;margin-bottom:18px;">
                     <div class="form-card-head" style="margin-bottom:14px;">
                         <div class="form-card-title">Pixel por BM (vendas da Stripe)</div>
-                        <div class="form-card-sub">A venda e o "Pix gerado" da Stripe vão pro pixel da BM de onde o lead veio. O Argos diz de qual BM é cada campanha (link com utm_campaign={{campaign.id}}). Você só cola o token de cada pixel.</div>
+                        <div class="form-card-sub">A venda e o "Pix gerado" da Stripe vão pro pixel da BM de onde o lead veio. O Argos diz de qual BM é cada campanha (link com utm_campaign={{campaign.id}}). Marque o pixel certo de cada BM. O Argos envia com a chave da BM; token só se o teste falhar.</div>
                     </div>
                     <div class="form-group">
                         <label class="form-label">Endereço do Argos</label>
@@ -4919,6 +4919,7 @@ a { color: inherit; text-decoration: none; }
                     </div>
                     <button class="btn-primary" onclick="BmPixels.save()">Salvar pixels</button>
                     <button class="btn-secondary" onclick="BmPixels.load(true)" style="margin-left:6px;">Atualizar do Argos</button>
+                    <button class="btn-secondary" onclick="BmPixels.test()" style="margin-left:6px;">Testar pixels</button>
                     <span id="bpMsg" style="margin-left:10px;font-size:13px;"></span>
                     <div id="bpRecent" style="margin-top:14px;font-size:12px;"></div>
                 </div>
@@ -20345,8 +20346,8 @@ window.BmPixels = (() => {
         document.getElementById('bpBms').innerHTML = d.bms.map(b => '<div style="border:1px solid var(--border,#333);border-radius:10px;padding:10px 12px;margin-bottom:8px;">'
             + '<div style="font-weight:700;margin-bottom:6px;">' + esc(b.name) + ' <span style="font-weight:400;color:var(--text-muted);font-size:12px;">' + b.campaigns + ' campanhas</span></div>'
             + (b.pixels.length ? b.pixels.map(p => '<div style="display:flex;gap:8px;align-items:center;margin:4px 0;flex-wrap:wrap;">'
-                + '<div style="min-width:180px;font-size:12px;">' + esc(p.name || 'Pixel') + '<br><span style="font-family:monospace;color:var(--text-muted)">' + esc(p.id) + '</span></div>'
-                + '<input type="password" class="form-input bp-tok" data-px="' + esc(p.id) + '" autocomplete="off" style="flex:1;min-width:200px;" placeholder="' + (p.token_set ? 'token salvo ✓ (cole outro pra trocar)' : 'cole o token deste pixel') + '">'
+                + '<label style="min-width:200px;font-size:12px;display:flex;gap:6px;align-items:center;cursor:pointer;"><input type="radio" name="bpc' + b.id + '" class="bp-choice" data-bm="' + b.id + '" value="' + esc(p.id) + '"' + (b.chosen === p.id ? ' checked' : '') + '><span>' + esc(p.name || 'Pixel') + '<br><span style="font-family:monospace;color:var(--text-muted)">' + esc(p.id) + '</span></span></label>'
+                + '<input type="password" class="form-input bp-tok" data-px="' + esc(p.id) + '" autocomplete="off" style="flex:1;min-width:200px;" placeholder="' + (p.token_set ? 'token salvo ✓ (cole outro pra trocar)' : 'token (só se o teste falhar)') + '">'
                 + (p.token_set ? '<span style="color:#22c55e;font-size:12px;">✓</span>' : '') + '</div>').join('')
               : '<div style="font-size:12px;color:var(--text-muted)">Nenhum pixel encontrado nas contas desta BM.</div>')
             + '</div>').join('');
@@ -20358,7 +20359,9 @@ window.BmPixels = (() => {
     async function save() {
         const tokens = {};
         document.querySelectorAll('.bp-tok').forEach(i => { if (i.value.trim()) tokens[i.dataset.px] = i.value.trim(); });
-        const body = { argos_url: document.getElementById('bpUrl').value.trim(), argos_key: document.getElementById('bpKey').value.trim(),
+        const choice = {};
+        document.querySelectorAll('.bp-choice:checked').forEach(i => { choice[i.dataset.bm] = i.value; });
+        const body = { choice, argos_url: document.getElementById('bpUrl').value.trim(), argos_key: document.getElementById('bpKey').value.trim(),
                        default_pixel_id: document.getElementById('bpDefault').value.trim(), tokens };
         const d = await fetch('/api/admin/settings/bm-pixels', { method: 'PUT', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(r => r.json()).catch(() => null);
         const msg = document.getElementById('bpMsg');
@@ -20367,7 +20370,15 @@ window.BmPixels = (() => {
         msg.textContent = 'Salvo';
         await load(true);
     }
-    return { load, save };
+    async function test() {
+        const box = document.getElementById('bpRecent');
+        box.innerHTML = 'Testando cada pixel com a chave da BM (evento de TESTE, não conta como venda)…';
+        const d = await fetch('/api/admin/settings/bm-pixels/test', { method: 'POST', credentials: 'include' }).then(r => r.json()).catch(() => null);
+        if (!d || !d.success) { box.textContent = 'Teste falhou: ' + ((d && d.error) || 'sem resposta'); return; }
+        box.innerHTML = '<div style="font-weight:700;margin-bottom:4px;">Teste (código ' + esc(d.code) + ' em "Eventos de teste")</div>'
+            + d.results.map(r => '<div>' + (r.ok ? '✅' : '❌') + ' ' + esc(r.bm) + ' · ' + esc(r.name || '') + ' ' + esc(r.pixel || '') + (r.ok ? '' : ' — ' + esc(r.error)) + '</div>').join('');
+    }
+    return { load, save, test };
 })();
 document.addEventListener('click', e => {
     if (e.target.closest && e.target.closest('[data-screen="gateways"],[onclick*="gateways"]')) setTimeout(() => window.BmPixels.load(), 150);
