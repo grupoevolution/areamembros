@@ -778,4 +778,11 @@ Chamada de vídeo (próprio) · Presentes. Texto do e-mail vira "Acesse usando o
 ARGOS agora conta vendas/reembolsos da STRIPE (antes ignorava: formato diferente + centavos): sessão paga do link ou
 Pix do app (metadata.src=app_pix), 1 por payment_intent, líquido estimado 98,81%. Refaz 45 dias 1x no boot
 (`app_sales_resync_v3`). Pixel por BM: testar se a chave da BM do Argos consegue mandar evento (aí dispensa token por pixel).
+**11/12 — PLANO DA MIGRAÇÃO PRA STRIPE (decisão do dono: NADA migra antes de tudo pronto e testado):**
+1) deploy pixel por BM + Argos contando Stripe → dono conecta Argos/pixels → conferir envios na BM certa;
+2) prévias dos popups de checkout por categoria + order bumps → aprovação → deploy;
+3) dono cria os links/valores na Stripe + bumps; 4) testar tudo (Facebook recebendo, Argos recebendo);
+5) só então 100% Stripe (Kirvano reserva a 1 clique, % por produto). Antes x depois (28/11–03/12 × 05–10/12):
+vendas +75%, conversão 1,57%→1,84%, Clube 22→84, desconto grupos 4→17. Painel mostra líquido R$0 nas vendas
+Stripe (lê só formato Kirvano) — corrigir junto.
 
