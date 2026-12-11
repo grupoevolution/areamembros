@@ -775,4 +775,7 @@ pixel antigo (meta_pixel, se ligado). Painel mostra "Últimos envios" (BM/pixel/
 endereço do Argos + CLAUDE_API_KEY + token de cada pixel. Próximo: checkouts por categoria (prévias) + order bump.
 Categorias: Chats VIP/Premium · Grupos (mantém + bump) · Encontros · Vídeos/Lives (mesmo) · Catálogo (conteúdos) ·
 Chamada de vídeo (próprio) · Presentes. Texto do e-mail vira "Acesse usando o seu e-mail…".
+ARGOS agora conta vendas/reembolsos da STRIPE (antes ignorava: formato diferente + centavos): sessão paga do link ou
+Pix do app (metadata.src=app_pix), 1 por payment_intent, líquido estimado 98,81%. Refaz 45 dias 1x no boot
+(`app_sales_resync_v3`). Pixel por BM: testar se a chave da BM do Argos consegue mandar evento (aí dispensa token por pixel).
 
