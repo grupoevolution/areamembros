@@ -4897,6 +4897,32 @@ a { color: inherit; text-decoration: none; }
                     <span id="stMsg" style="margin-left:10px;font-size:13px;"></span>
                 </div>
 
+                <!-- Pixel por BM (11/12) -->
+                <div class="form-card" style="padding:20px;margin-bottom:18px;">
+                    <div class="form-card-head" style="margin-bottom:14px;">
+                        <div class="form-card-title">Pixel por BM (vendas da Stripe)</div>
+                        <div class="form-card-sub">A venda e o "Pix gerado" da Stripe vão pro pixel da BM de onde o lead veio. O Argos diz de qual BM é cada campanha (link com utm_campaign={{campaign.id}}). Você só cola o token de cada pixel.</div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Endereço do Argos</label>
+                        <input class="form-input" id="bpUrl" placeholder="https://...easypanel.host">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Chave do Argos (CLAUDE_API_KEY) <span id="bpKeyState" class="form-hint-inline"></span></label>
+                        <input type="password" class="form-input" id="bpKey" autocomplete="off" placeholder="cole aqui">
+                    </div>
+                    <div id="bpStatus" style="font-size:13px;margin:6px 0 10px;"></div>
+                    <div id="bpBms"></div>
+                    <div class="form-group" style="margin-top:12px;">
+                        <label class="form-label">Pixel padrão (lead sem campanha conhecida) <span class="form-hint-inline">opcional, precisa ter token acima</span></label>
+                        <input class="form-input" id="bpDefault" placeholder="ID do pixel">
+                    </div>
+                    <button class="btn-primary" onclick="BmPixels.save()">Salvar pixels</button>
+                    <button class="btn-secondary" onclick="BmPixels.load(true)" style="margin-left:6px;">Atualizar do Argos</button>
+                    <span id="bpMsg" style="margin-left:10px;font-size:13px;"></span>
+                    <div id="bpRecent" style="margin-top:14px;font-size:12px;"></div>
+                </div>
+
                 <!-- Trava de reembolso -->
                 <div class="form-card" style="padding:20px;margin-bottom:18px;">
                     <div class="form-card-head" style="margin-bottom:12px;">
@@ -20304,6 +20330,48 @@ window.StripeSplit = (function () {
         },
     };
 })();
+window.BmPixels = (() => {
+    const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    async function load(fresh) {
+        const st = document.getElementById('bpStatus'); if (!st) return;
+        st.textContent = 'Carregando…';
+        const d = await fetch('/api/admin/settings/bm-pixels' + (fresh ? '?fresh=1' : ''), { credentials: 'include' }).then(r => r.json()).catch(() => null);
+        if (!d || !d.success) { st.textContent = 'Erro ao carregar'; return; }
+        document.getElementById('bpUrl').value = d.argos_url || '';
+        document.getElementById('bpKeyState').textContent = d.argos_key_set ? '(salva)' : '(ainda não salva)';
+        document.getElementById('bpDefault').value = d.default_pixel_id || '';
+        st.innerHTML = d.connected ? '<span style="color:#22c55e">● Ligado ao Argos</span> · ' + d.bms.length + ' BMs'
+            : (d.argos_url && d.argos_key_set ? '<span style="color:#ef4444">● Não consegui falar com o Argos</span> (confira endereço/chave)' : 'Preencha o endereço e a chave do Argos e salve.');
+        document.getElementById('bpBms').innerHTML = d.bms.map(b => '<div style="border:1px solid var(--border,#333);border-radius:10px;padding:10px 12px;margin-bottom:8px;">'
+            + '<div style="font-weight:700;margin-bottom:6px;">' + esc(b.name) + ' <span style="font-weight:400;color:var(--text-muted);font-size:12px;">' + b.campaigns + ' campanhas</span></div>'
+            + (b.pixels.length ? b.pixels.map(p => '<div style="display:flex;gap:8px;align-items:center;margin:4px 0;flex-wrap:wrap;">'
+                + '<div style="min-width:180px;font-size:12px;">' + esc(p.name || 'Pixel') + '<br><span style="font-family:monospace;color:var(--text-muted)">' + esc(p.id) + '</span></div>'
+                + '<input type="password" class="form-input bp-tok" data-px="' + esc(p.id) + '" autocomplete="off" style="flex:1;min-width:200px;" placeholder="' + (p.token_set ? 'token salvo ✓ (cole outro pra trocar)' : 'cole o token deste pixel') + '">'
+                + (p.token_set ? '<span style="color:#22c55e;font-size:12px;">✓</span>' : '') + '</div>').join('')
+              : '<div style="font-size:12px;color:var(--text-muted)">Nenhum pixel encontrado nas contas desta BM.</div>')
+            + '</div>').join('');
+        const r = d.recent || [];
+        document.getElementById('bpRecent').innerHTML = r.length ? '<div style="font-weight:700;margin-bottom:4px;">Últimos envios</div>' + r.slice(0, 12).map(x =>
+            '<div>' + esc(new Date(x.at).toLocaleString('pt-BR')) + ' · ' + esc(x.event) + ' R$' + (x.value || 0).toFixed(2) + ' → '
+            + (x.pixel ? esc(x.bm || x.how) + ' (' + esc(x.pixel) + ')' : 'sem pixel') + (x.ok ? ' ✓' : ' ✗') + '</div>').join('') : '';
+    }
+    async function save() {
+        const tokens = {};
+        document.querySelectorAll('.bp-tok').forEach(i => { if (i.value.trim()) tokens[i.dataset.px] = i.value.trim(); });
+        const body = { argos_url: document.getElementById('bpUrl').value.trim(), argos_key: document.getElementById('bpKey').value.trim(),
+                       default_pixel_id: document.getElementById('bpDefault').value.trim(), tokens };
+        const d = await fetch('/api/admin/settings/bm-pixels', { method: 'PUT', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(r => r.json()).catch(() => null);
+        const msg = document.getElementById('bpMsg');
+        if (!d || !d.success) { msg.textContent = (d && d.error) || 'Erro ao salvar'; return; }
+        document.getElementById('bpKey').value = '';
+        msg.textContent = 'Salvo';
+        await load(true);
+    }
+    return { load, save };
+})();
+document.addEventListener('click', e => {
+    if (e.target.closest && e.target.closest('[data-screen="gateways"],[onclick*="gateways"]')) setTimeout(() => window.BmPixels.load(), 150);
+});
 document.addEventListener('click', e => {
     if (e.target.closest && e.target.closest('[data-screen="gateways"],[onclick*="gateways"]')) setTimeout(() => window.StripeSplit.load(), 100);
 });

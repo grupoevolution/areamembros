@@ -57,6 +57,9 @@ router.post('/stripe-pix', optionalUser, async (req, res) => {
                 .then(sum => { try { require('../lib/andromeda-forward').forward(sale, sum); } catch (_) {} })
                 .catch(e => logger.warn('[stripe-pix] pendente: ' + e.message));
         }
+        // PIXEL: "Pix gerado" = InitiateCheckout pro pixel da BM do lead (sem esperar)
+        require('../lib/meta-pixel').sendServerEvent({ eventName: 'InitiateCheckout', email, eventId: 'pixgen_' + r.pi.id,
+            value: link.amount, currency: 'BRL', contentName: link.title || null }).catch(() => {});
         logger.info(`[stripe-pix] Pix gerado ${r.pi.id} R$${link.amount} → ${email}`);
         return res.json({ success: true, id: r.pi.id, code: r.code, expires_at: r.expires_at, qr: r.qr_png, amount: link.amount });
     } catch (err) {

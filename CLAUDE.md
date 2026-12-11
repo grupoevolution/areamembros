@@ -765,3 +765,14 @@ saque dia 8, depois migração 1-clique + comparativo. Dono: liberar 5 chats (38
 + variação Raquel); reescrever convites Tainá/Bruna/Paty/Lívia; Sheila (3ª imagem, link, .bet.br); 4 respostas da
 ROTINA-10-DIAS; conversa pro disparo de notificação. Eu: lista de conversas 5x→1 + teste de carga; conferir relatório
 conversaram×compraram; teste real do gatilho Pix→modelo. Adiados: quiz, IA, 8 núcleos, rodízio por venda, Europa.
+
+**11/12 — PIXEL POR BM pronto pra deploy (app + Argos, testado local):** venda e "Pix gerado" (InitiateCheckout)
+da Stripe vão pelo servidor pro pixel da BM de onde o lead veio. Caminho: utm_campaign={{campaign.id}} do link (o
+mesmo link de sempre, sem mudança) → Argos `GET /api/claude/pixel-map` (Bearer CLAUDE_API_KEY; campanha→BM +
+pixels de cada conta pelo Face, 6h em memória) → token do pixel colado pelo dono no painel (Gateways → "Pixel por
+BM", system_settings `meta_bm_pixels`; tokens nunca voltam pro painel). Sem campanha/sem token → pixel padrão →
+pixel antigo (meta_pixel, se ligado). Painel mostra "Últimos envios" (BM/pixel/ok). APÓS O DEPLOY: dono preenche
+endereço do Argos + CLAUDE_API_KEY + token de cada pixel. Próximo: checkouts por categoria (prévias) + order bump.
+Categorias: Chats VIP/Premium · Grupos (mantém + bump) · Encontros · Vídeos/Lives (mesmo) · Catálogo (conteúdos) ·
+Chamada de vídeo (próprio) · Presentes. Texto do e-mail vira "Acesse usando o seu e-mail…".
+

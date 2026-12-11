@@ -408,6 +408,56 @@ router.post('/refund-guard/block', requireAdmin, async (req, res) => {
     } catch (err) { logger.error('refund-guard block:', err); return res.status(500).json({ success: false, error: 'Erro interno' }); }
 });
 
+// PIXEL POR BM (11/12): ligação com o Argos + token de cada pixel.
+// Os tokens NUNCA voltam pro painel (só "salvo").
+router.get('/settings/bm-pixels', requireAdmin, async (req, res) => {
+    try {
+        const mp = require('../lib/meta-pixel');
+        const cfg = await mp.loadBmConfig();
+        let map = null, err = null;
+        try { map = await mp.getPixelMap(req.query.fresh === '1'); } catch (e) { err = e.message; }
+        const bms = (map && map.bms || []).map(b => ({
+            name: b.name,
+            campaigns: Object.values(map.campaigns).filter(x => x === b.id).length,
+            pixels: (b.pixels || []).map(p => ({ id: p.id, name: p.name, token_set: !!cfg.tokens[p.id] })),
+        }));
+        return res.json({ success: true, argos_url: cfg.argos_url, argos_key_set: !!cfg.argos_key,
+            default_pixel_id: cfg.default_pixel_id, connected: !!map, error: err, bms,
+            extra_tokens: Object.keys(cfg.tokens), recent: mp.recentSends() });
+    } catch (e) { logger.error('bm-pixels get:', e); return res.status(500).json({ success: false, error: 'Erro interno' }); }
+});
+router.put('/settings/bm-pixels', requireAdmin, async (req, res) => {
+    try {
+        const b = req.body || {};
+        const mp = require('../lib/meta-pixel');
+        const cur = await mp.loadBmConfig();
+        const next = { argos_url: cur.argos_url, argos_key: cur.argos_key, tokens: { ...cur.tokens }, default_pixel_id: cur.default_pixel_id };
+        if (typeof b.argos_url === 'string') {
+            const u = b.argos_url.trim().replace(/\/+$/, '');
+            if (u && !/^https?:\/\/[^\s]+$/.test(u)) return res.status(400).json({ success: false, error: 'Endereço do Argos inválido' });
+            next.argos_url = u;
+        }
+        if (typeof b.argos_key === 'string' && b.argos_key.trim()) next.argos_key = b.argos_key.trim().slice(0, 300);
+        if (typeof b.default_pixel_id === 'string') next.default_pixel_id = b.default_pixel_id.replace(/\D/g, '').slice(0, 32);
+        for (const [id, t] of Object.entries(b.tokens || {})) {
+            const pid = String(id).replace(/\D/g, '').slice(0, 32);
+            if (!pid) continue;
+            if (t === null) delete next.tokens[pid];
+            else if (typeof t === 'string' && t.trim()) {
+                if (!/^[A-Za-z0-9_-]{30,600}$/.test(t.trim())) return res.status(400).json({ success: false, error: 'Token do pixel ' + pid + ' parece errado' });
+                next.tokens[pid] = t.trim();
+            }
+        }
+        await db.query(
+            `INSERT INTO system_settings (key, value, description, updated_by, updated_at)
+             VALUES ('meta_bm_pixels', $1::jsonb, 'Pixel por BM (Argos + tokens CAPI)', $2, NOW())
+             ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_by = EXCLUDED.updated_by, updated_at = NOW()`,
+            [JSON.stringify(next), req.admin?.username || 'admin']);
+        mp.invalidateBmConfig();
+        return res.json({ success: true });
+    } catch (e) { logger.error('bm-pixels put:', e); return res.status(500).json({ success: false, error: 'Erro interno' }); }
+});
+
 // Stripe: chave do webhook + pares de link + divisão de vendas
 router.get('/settings/stripe', requireAdmin, async (req, res) => {
     try {
