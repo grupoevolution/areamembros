@@ -785,4 +785,7 @@ Pix do app (metadata.src=app_pix), 1 por payment_intent, líquido estimado 98,81
 5) só então 100% Stripe (Kirvano reserva a 1 clique, % por produto). Antes x depois (28/11–03/12 × 05–10/12):
 vendas +75%, conversão 1,57%→1,84%, Clube 22→84, desconto grupos 4→17. Painel mostra líquido R$0 nas vendas
 Stripe (lê só formato Kirvano) — corrigir junto.
+11/12 (noite): PIXEL POR BM NO AR e testado pelo dono (todos ✅). Sem token por pixel: o app manda o evento pro Argos
+(`POST /api/claude/capi`) e ele envia com a chave da BM; pixel escolhido por BM no painel (`meta_bm_pixels.choice`);
+botão "Testar pixels" (evento de teste). Token colado só se algum pixel falhar. Próximo: prévias dos checkouts.
 
