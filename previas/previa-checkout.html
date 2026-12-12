@@ -146,6 +146,8 @@ h2{font-size:21px;font-weight:900;line-height:1.15}
 .px .ic{display:flex;justify-content:center;gap:7px}
 .px .ic span{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#1f1f1f;font-size:14px}
 .px .ic span.off{opacity:.25}
+.px .fc{display:flex;justify-content:center;align-items:center;margin:2px 0 6px}.px .fc i{width:30px;height:30px;border-radius:50%;background-size:cover;background-position:center;border:2px solid #141414;margin-left:-9px}.px .fc i:first-child{margin-left:0}.px .fc b{margin-left:4px;font-size:11px;color:#f5d067}
+.px .lb2{font-size:12px;font-weight:800;color:#fff;margin-bottom:4px}.px .ok2{font-size:11px;color:#f5d067;display:flex;gap:4px;justify-content:center;align-items:center}.px .ok2.no{color:#555;text-decoration:line-through}
 .px .lb{font-size:11px;color:#aaa;margin-top:6px}
 .tabs2{display:flex;background:#0e0e0e;border-radius:14px;padding:4px;margin-top:10px}
 .tabs2 div{flex:1;padding:10px;border-radius:11px;font-weight:900;font-size:14px;color:#888}
@@ -156,7 +158,7 @@ h2{font-size:21px;font-weight:900;line-height:1.15}
 .icons3 div.off{opacity:.28}
 </style></head><body>
 <div class="menu" id="menu"></div>
-<div class="opts"><div class="seg" id="segM"><button data-m="A" onclick="setM('A')">A: 2 caixinhas</button><button data-m="B" onclick="setM('B')">B: oferta antes</button></div><div class="seg" id="segV"><button data-v="1" onclick="setV(1)">Visual 1</button><button data-v="2" onclick="setV(2)">Visual 2</button></div><button onclick="go()">↺</button></div>
+<div class="opts"><div class="seg" id="segM"><button data-m="A" onclick="setM('A')">A: 2 caixinhas</button><button data-m="B" onclick="setM('B')">B: oferta antes</button></div><button onclick="go()">↺</button></div>
 <div class="stage"><div class="bg" id="bg"></div><div id="m"></div></div>
 <div class="note" id="note"></div>
 
@@ -189,8 +191,12 @@ const C={
   html:()=>VIS===1?`<div class="hero fade" style="height:170px"><div class="ph a" style="background-image:url(${P2})"></div><div class="ph b" style="background-image:url(${P1})"></div><div class="ph c" style="background-image:url(${P3})"></div><div class="tag">📍 38 PERTO DE VOCÊ ONLINE</div></div>
   <div class="body" style="padding-top:2px"><h2>Continue com a Laiane<br><span style="color:#f5d067">e com todas as outras</span></h2>
   <div class="plx">
-   <div class="px pr ${S.plan==='prem'?'sel':''}" onclick="plan('prem')"><div class="rib">👑 MAIS ESCOLHIDO</div><div class="nm">PREMIUM</div><div class="vv">49,90</div><div class="ic"><span>💬</span><span>📹</span><span>🔥</span></div><div class="lb">Todas + chamadas + vídeos</div></div>
-   <div class="px ${S.plan==='vip'?'sel':''}" onclick="plan('vip')"><div class="nm">VIP</div><div class="vv">24,90</div><div class="ic"><span>💬</span><span class="off">📹</span><span class="off">🔥</span></div><div class="lb">Só a Laiane</div></div>
+   <div class="px pr ${S.plan==='prem'?'sel':''}" onclick="plan('prem')"><div class="rib">👑 MAIS ESCOLHIDO</div><div class="nm">PREMIUM</div><div class="vv">49,90</div>
+    <div class="fc">${[P1,P2,P3,P2].map(u=>`<i style="background-image:url(${u})"></i>`).join('')}<b>+214</b></div>
+    <div class="lb2">Ela + todas as mulheres</div><div class="ok2"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.2l-4.2-4.2L3.4 13.4 9 19 21 7l-1.4-1.4z"/></svg> Chamadas de vídeo</div><div class="ok2"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.2l-4.2-4.2L3.4 13.4 9 19 21 7l-1.4-1.4z"/></svg> Vídeos e lives</div></div>
+   <div class="px ${S.plan==='vip'?'sel':''}" onclick="plan('vip')"><div class="nm">VIP</div><div class="vv">24,90</div>
+    <div class="fc"><i style="background-image:url(${P1})"></i></div>
+    <div class="lb2">Só a Laiane</div><div class="ok2 no">Sem chamadas</div><div class="ok2 no">Sem vídeos</div></div>
   </div>${BUMP()}<div class="total">Total: <b id="tot"></b></div><div class="btn ${S.plan==='prem'?'goldb':''}" onclick="pay()">CONTINUAR · PIX</div>${MAIL}</div>`
   :`<div class="vid fade" style="height:230px"><div class="f" style="background-image:url(${P1})"></div><div class="f" style="background-image:url(${P2})"></div><div class="f" style="background-image:url(${P3})"></div><div class="live"><i></i> 214 ONLINE</div></div>
   <div class="body" style="padding-top:0"><h2>${S.plan==='prem'?'Todas elas só pra você':'Continue com a Laiane'}</h2>
@@ -244,7 +250,7 @@ function setM(m){MODE=m;go()}
 function setV(v){VIS=v;go()}
 function pay(){const c=C[cat];if(c.pre&&MODE==='B'&&!S.vit){S.step='pre'}else S.step='pix';S.at=Date.now();draw()}
 function vit(y){S.vit=y;S.step='pix';S.at=Date.now();draw()}
-function menu(){document.querySelectorAll('#segM button').forEach(b=>b.classList.toggle('on',b.dataset.m===MODE));document.querySelectorAll('#segV button').forEach(b=>b.classList.toggle('on',+b.dataset.v===VIS));document.getElementById('segV').style.display=(cat==='passe'||cat==='chats')?'flex':'none';document.getElementById('menu').innerHTML=Object.keys(C).map(k=>`<button class="${k===cat?'on':''}" onclick="go('${k}')">${C[k].nome}</button>`).join('')}
+function menu(){document.querySelectorAll('#segM button').forEach(b=>b.classList.toggle('on',b.dataset.m===MODE));document.getElementById('menu').innerHTML=Object.keys(C).map(k=>`<button class="${k===cat?'on':''}" onclick="go('${k}')">${C[k].nome}</button>`).join('')}
 let tmr;
 function draw(){const c=C[cat],m=document.getElementById('m');document.getElementById('bg').style.backgroundImage=`url(${c.bg})`;document.getElementById('note').textContent=NOTES[cat];clearInterval(tmr);
  if(S.step==='offer'){m.innerHTML=`<div class="modal ${c.gold?'gold':''}">${X}${c.html()}</div>`;upd();return}
