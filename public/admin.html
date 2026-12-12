@@ -4924,6 +4924,11 @@ a { color: inherit; text-decoration: none; }
                     <div style="font-weight:700;margin:6px 0 8px;">Caixinhas por categoria</div>
                     <div class="form-card-sub" style="margin-bottom:8px;">Vitalício = valor A MAIS que ele paga pra nunca vencer (só aparece onde o plano vence). Caixinha de oferta = outro produto junto; não aparece se ele já tem. Use {nome} (modelo) e {cidade} no texto.</div>
                     <div id="acCats"></div>
+                    <div class="form-group" style="margin-top:6px;">
+                        <label class="form-label">Fotos por produto (vence a da categoria) <span class="form-hint-inline">uma linha por produto: <b>id | link link link</b></span></label>
+                        <textarea class="form-input" id="acPhotosProd" rows="3" placeholder="11 | https://...jpg https://...jpg https://...jpg"></textarea>
+                        <div class="form-card-sub" style="margin-top:4px;">Automático: Grupo = capa + 2 fotos do próprio roteiro · Passe = grupo clicado + 2 maiores · VIP/Premium = modelo da conversa + 2 modelos · Vídeos = capas do feed · Chamada/Presente = foto da modelo · Catálogo = banner do produto.</div>
+                    </div>
                     <button class="btn-primary" onclick="AppCheckout.save()">Salvar checkout</button>
                     <span id="acMsg" style="margin-left:10px;font-size:13px;"></span>
                     <div style="font-weight:700;margin:20px 0 6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">Resultado do teste
@@ -20452,8 +20457,11 @@ window.AppCheckout = (() => {
                 + '<input class="form-input ac-brb" style="padding:4px 8px;" placeholder="selo (ex.: SÓ NESTA TELA)" value="' + esc(b.rb) + '">'
                 + '<input class="form-input ac-bimg" style="padding:4px 8px;" placeholder="foto https://…" value="' + esc(b.img) + '">'
                 + '<input class="form-input ac-bs" style="padding:4px 8px;grid-column:1/-1;" placeholder="texto curto (ex.: Mulheres daqui perto)" value="' + esc(b.sub) + '">'
-                + '</div></div>';
+                + '</div><div style="font-size:12px;margin-top:6px;">Fotos do topo <span style="color:var(--text-muted)">(até 3 links https, separados por espaço; vazio = automático)</span>'
+                + '<input class="form-input ac-ph" style="padding:4px 8px;margin-top:3px;" placeholder="automático" value="' + esc((c.photos || []).join(' ')) + '"></div></div>';
         }).join('');
+        const pbp = cfg.photos_by_product || {};
+        document.getElementById('acPhotosProd').value = Object.keys(pbp).map(k => k + ' | ' + pbp[k].join(' ')).join('\n');
     }
     async function load() {
         const box = document.getElementById('acCats'); if (!box) return;
@@ -20472,11 +20480,12 @@ window.AppCheckout = (() => {
         document.querySelectorAll('.ac-cat').forEach(el => {
             const v = s => { const i = el.querySelector(s); return i ? i.value.trim() : ''; };
             cats[el.dataset.k] = { off: el.querySelector('.ac-off').checked, vit: v('.ac-vit'), vit_vip: v('.ac-vitv'),
-                bump: { offer: v('.ac-bo'), price: v('.ac-bp'), old: v('.ac-bold'), title: v('.ac-bt'), sub: v('.ac-bs'), img: v('.ac-bimg'), rb: v('.ac-brb') } };
+                photos: v('.ac-ph'), bump: { offer: v('.ac-bo'), price: v('.ac-bp'), old: v('.ac-bold'), title: v('.ac-bt'), sub: v('.ac-bs'), img: v('.ac-bimg'), rb: v('.ac-brb') } };
         });
         const mode = (document.querySelector('input[name=acMode]:checked') || {}).value || 'off';
         const ab = (document.querySelector('input[name=acAb]:checked') || {}).value || 'split';
-        const body = { mode, ab, pct: document.getElementById('acPct').value, exclude: document.getElementById('acExclude').value, cats };
+        const body = { mode, ab, pct: document.getElementById('acPct').value, exclude: document.getElementById('acExclude').value, cats,
+                       photos_by_product: document.getElementById('acPhotosProd').value };
         const msg = document.getElementById('acMsg');
         const d = await fetch('/api/admin/settings/app-checkout', { method: 'PUT', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(r => r.json()).catch(() => null);
         if (!d || !d.success) { msg.textContent = (d && d.error) || 'Erro ao salvar'; return; }

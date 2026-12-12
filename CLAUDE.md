@@ -801,6 +801,7 @@ também "Prefiro pagar só …" (`/?ck=<uuid>&r=<carimbo>` reabre limpo, sem ofe
 Modo: Tudo Kirvano (padrão) / % / Tudo Stripe; produtos excluídos por id; categoria "fica na Kirvano". Categoria por
 produto: gift → presentes; video_call → chamada; is_chat_plan (planos VIP+PREMIUM) → chats; is_group_pass → passe;
 grupo com o produto → grupos; nome com "encontro" → encontros; "vídeo/live" → vídeos; resto → catálogo.
+FOTOS DO TOPO: automático = Grupo: capa + 2 fotos do PRÓPRIO roteiro (pastas Bunny via hydrateGroupMedia, 10 min em memória) · Passe: grupo clicado no meio + 2 maiores · VIP/Premium: modelo da conversa + 2 modelos · Vídeos: capas do feed (explore_videos) · Chamada/Presente: foto da modelo · Catálogo: banner. Painel troca na mão: campo por categoria (até 3 links) e "Fotos por produto" (`id | link link link`, vence a categoria).
 APÓS O DEPLOY (dono): escolher as caixinhas de cada categoria no painel, testar com Pix pequeno, depois "Tudo na
 Stripe". Produto 41 "Vídeos" tem link Kirvano errado (TikPrivy) — no checkout novo o Pix libera o produto certo, mas
 "Prefiro cartão" ainda cai no TikPrivy. Teste local: `.claude/launch.json` "checkout-teste" (preload que simula a
