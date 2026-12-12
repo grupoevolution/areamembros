@@ -20443,21 +20443,24 @@ window.AppCheckout = (() => {
         const opt = sel => '<option value="">— sem caixinha —</option>' + offers.map(o => '<option value="' + o.id + '"' + (String(sel) === String(o.id) ? ' selected' : '') + '>'
             + esc(o.product_name) + ' · ' + esc(o.offer_name || ('oferta ' + o.id)) + (o.duration_days ? ' (' + o.duration_days + 'd)' : '') + '</option>').join('');
         document.getElementById('acCats').innerHTML = cats.map(k => {
-            const c = (cfg.cats || {})[k] || {}, b = c.bump || {};
+            const c = (cfg.cats || {})[k] || {}, b = c.bump || {}, b2 = c.bump2 || {};
+            const bumpRow = (x, sfx, lbl) => '<div style="font-size:12px;margin:8px 0 3px;font-weight:700;">' + lbl + '</div><div style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:6px;font-size:12px;">'
+                + '<select class="form-input ac-bo' + sfx + '" style="padding:4px 8px;">' + opt(x.offer) + '</select>'
+                + '<input class="form-input ac-bp' + sfx + '" style="padding:4px 8px;" placeholder="preço +R$" value="' + (x.price || '') + '">'
+                + '<input class="form-input ac-bold' + sfx + '" style="padding:4px 8px;" placeholder="de R$ (riscado)" value="' + (x.old || '') + '">'
+                + '<input class="form-input ac-bt' + sfx + '" style="padding:4px 8px;grid-column:1/2;" placeholder="título (ex.: + Grupinho de {cidade})" value="' + esc(x.title) + '">'
+                + '<input class="form-input ac-brb' + sfx + '" style="padding:4px 8px;" placeholder="selo (ex.: SÓ NESTA TELA)" value="' + esc(x.rb) + '">'
+                + '<input class="form-input ac-bimg' + sfx + '" style="padding:4px 8px;" placeholder="foto https://…" value="' + esc(x.img) + '">'
+                + '<input class="form-input ac-bs' + sfx + '" style="padding:4px 8px;grid-column:1/-1;" placeholder="texto curto (ex.: Mulheres daqui perto)" value="' + esc(x.sub) + '">'
+                + '</div>';
             return '<div class="ac-cat" data-k="' + k + '" style="border:1px solid var(--border,#333);border-radius:10px;padding:10px 12px;margin-bottom:8px;">'
                 + '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><b>' + NAMES[k] + '</b>'
                 + '<label style="font-size:12px;"><input type="checkbox" class="ac-off"' + (c.off ? ' checked' : '') + '> fica na Kirvano</label></div>'
                 + (NOVIT[k] ? '' : '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px;font-size:12px;align-items:center;">Vitalício +R$ <input class="form-input ac-vit" style="width:90px;padding:4px 8px;" value="' + (c.vit || '') + '">'
                     + (k === 'chats' ? ' (Premium) · VIP +R$ <input class="form-input ac-vitv" style="width:90px;padding:4px 8px;" value="' + (c.vit_vip || '') + '">' : '') + ' <span style="color:var(--text-muted)">vazio = sem vitalício</span></div>')
-                + '<div style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:6px;font-size:12px;">'
-                + '<select class="form-input ac-bo" style="padding:4px 8px;">' + opt(b.offer) + '</select>'
-                + '<input class="form-input ac-bp" style="padding:4px 8px;" placeholder="preço +R$" value="' + (b.price || '') + '">'
-                + '<input class="form-input ac-bold" style="padding:4px 8px;" placeholder="de R$ (riscado)" value="' + (b.old || '') + '">'
-                + '<input class="form-input ac-bt" style="padding:4px 8px;grid-column:1/2;" placeholder="título (ex.: + Grupinho de {cidade})" value="' + esc(b.title) + '">'
-                + '<input class="form-input ac-brb" style="padding:4px 8px;" placeholder="selo (ex.: SÓ NESTA TELA)" value="' + esc(b.rb) + '">'
-                + '<input class="form-input ac-bimg" style="padding:4px 8px;" placeholder="foto https://…" value="' + esc(b.img) + '">'
-                + '<input class="form-input ac-bs" style="padding:4px 8px;grid-column:1/-1;" placeholder="texto curto (ex.: Mulheres daqui perto)" value="' + esc(b.sub) + '">'
-                + '</div><div style="font-size:12px;margin-top:6px;">Fotos do topo <span style="color:var(--text-muted)">(até 3 links https, separados por espaço; vazio = automático)</span>'
+                + bumpRow(b, '', 'Caixinha de oferta')
+                + bumpRow(b2, '2', 'Caixinha reserva <span style="font-weight:400;color:var(--text-muted)">(aparece quando ele está comprando o produto da 1ª, ou já tem)</span>')
+                + '<div style="font-size:12px;margin-top:6px;">Fotos do topo <span style="color:var(--text-muted)">(até 3 links https, separados por espaço; vazio = automático)</span>'
                 + '<input class="form-input ac-ph" style="padding:4px 8px;margin-top:3px;" placeholder="automático" value="' + esc((c.photos || []).join(' ')) + '"></div></div>';
         }).join('');
         const pbp = cfg.photos_by_product || {};
@@ -20480,7 +20483,8 @@ window.AppCheckout = (() => {
         document.querySelectorAll('.ac-cat').forEach(el => {
             const v = s => { const i = el.querySelector(s); return i ? i.value.trim() : ''; };
             cats[el.dataset.k] = { off: el.querySelector('.ac-off').checked, vit: v('.ac-vit'), vit_vip: v('.ac-vitv'),
-                photos: v('.ac-ph'), bump: { offer: v('.ac-bo'), price: v('.ac-bp'), old: v('.ac-bold'), title: v('.ac-bt'), sub: v('.ac-bs'), img: v('.ac-bimg'), rb: v('.ac-brb') } };
+                photos: v('.ac-ph'), bump: { offer: v('.ac-bo'), price: v('.ac-bp'), old: v('.ac-bold'), title: v('.ac-bt'), sub: v('.ac-bs'), img: v('.ac-bimg'), rb: v('.ac-brb') },
+                bump2: { offer: v('.ac-bo2'), price: v('.ac-bp2'), old: v('.ac-bold2'), title: v('.ac-bt2'), sub: v('.ac-bs2'), img: v('.ac-bimg2'), rb: v('.ac-brb2') } };
         });
         const mode = (document.querySelector('input[name=acMode]:checked') || {}).value || 'off';
         const ab = (document.querySelector('input[name=acAb]:checked') || {}).value || 'split';
