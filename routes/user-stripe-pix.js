@@ -13,6 +13,7 @@ const _pixRate = new Map();
 
 async function pixApprove(pi) {
     const sp = require('../lib/stripe-pix');
+    if ((pi.metadata || {}).v === '2') require('../lib/app-checkout').logPaid(pi.id).catch(() => {});
     const sale = sp.saleFromPI(pi, 'approved');
     if (!sale) return null;
     const { processSale } = require('../lib/sales-processor');
@@ -66,6 +67,97 @@ router.post('/stripe-pix', optionalUser, async (req, res) => {
         logger.warn('[stripe-pix] gerar: ' + err.message);
         return res.status(502).json({ success: false, error: 'Não deu pra gerar o Pix agora.' });
     }
+});
+
+// ═══════════ CHECKOUT NO APP POR CATEGORIA (lib/app-checkout.js) ═══════════
+function leadEmail(req, bodyEmail) {
+    let email = (req.user?.email || '').toLowerCase().trim();
+    if (!email || email.endsWith('@preview.local')) {
+        const b = String(bodyEmail || '').toLowerCase().trim();
+        email = /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(b) && !b.endsWith('@preview.local') ? b : '';
+    }
+    return email;
+}
+function leadCity(req) {
+    try { return require('../lib/geo').resolveCity((req.headers['x-forwarded-for'] || req.socket?.remoteAddress || '').toString()) || ''; }
+    catch (_) { return ''; }
+}
+// O que o app pode ver (sem ids de oferta)
+function publicView(r) {
+    const v = {
+        cat: r.cat, product_id: r.product_id, price: r.price, old: r.old, title: r.title, sub: r.sub, tag: r.tag,
+        badge: r.badge, photos: r.photos, faces: r.faces, enter: r.enter, model: r.model, likes: r.likes,
+        sel: r.sel, vit: r.vit, variant: r.variant,
+    };
+    if (r.plans) v.plans = { vip: { price: r.plans.vip.price, old: r.plans.vip.old }, prem: { price: r.plans.prem.price, old: r.plans.prem.old } };
+    if (r.bump) v.bump = { price: r.bump.price, old: r.bump.old, title: r.bump.title, sub: r.bump.sub, img: r.bump.img, rb: r.bump.rb, name: r.bump.name };
+    return v;
+}
+
+router.get('/checkout', optionalUser, async (req, res) => {
+    try {
+        const r = await require('../lib/app-checkout').resolve({
+            url: req.query.u, ref: req.query.ref, vid: req.query.vid,
+            email: leadEmail(req, req.query.e), city: leadCity(req),
+        });
+        if (!r) return res.json({ success: true, on: false });
+        return res.json({ success: true, on: true, ck: publicView(r) });
+    } catch (err) {
+        logger.warn('[checkout] montar: ' + err.message);
+        return res.json({ success: true, on: false });
+    }
+});
+
+router.post('/checkout/pix', optionalUser, async (req, res) => {
+    try {
+        const b = req.body || {};
+        const email = leadEmail(req, b.email);
+        if (!email) return res.status(400).json({ success: false, error: 'email' });
+        const now = Date.now();
+        const hits = (_pixRate.get(email) || []).filter(t => now - t < 600000);
+        if (hits.length >= 6) return res.status(429).json({ success: false, error: 'Muitas tentativas. Espere uns minutos.' });
+        hits.push(now); _pixRate.set(email, hits);
+        if (_pixRate.size > 20000) _pixRate.clear();
+        const ck = require('../lib/app-checkout');
+        const ref = String(b.ref || '').slice(0, 60);
+        const r = await ck.resolve({ url: b.u, ref, vid: b.vid, email, city: leadCity(req) });
+        if (!r) return res.status(404).json({ success: false, error: 'off' });
+        const { items, total } = ck.buildItems(r, { plan: b.plan, bump: b.bump === true, vit: b.vit === true });
+        const utm = ref.replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 120);
+        const sp = require('../lib/stripe-pix');
+        const out = await sp.createPixItems({
+            items, total, email, utm, description: items.map(i => i.name).join(' + '),
+            extra: { cat: r.cat, var: r.variant },
+        });
+        ck.logEvent({ vid: b.vid, email, cat: r.cat, variant: r.variant, product_id: r.product_id, step: 'pix',
+                      amount: total, bump: items.length > 1, vit: items[0].lifetime === true, pi: out.pi.id });
+        if (out.pi.status === 'requires_action') {
+            const sale = sp.saleFromPI(out.pi, 'pending');
+            if (sale) require('../lib/sales-processor').processSale(sale)
+                .then(sum => { try { require('../lib/andromeda-forward').forward(sale, sum); } catch (_) {} })
+                .catch(e => logger.warn('[checkout] pendente: ' + e.message));
+        }
+        require('../lib/meta-pixel').sendServerEvent({ eventName: 'InitiateCheckout', email, eventId: 'pixgen_' + out.pi.id,
+            value: total, currency: 'BRL', contentName: items[0].name }).catch(() => {});
+        logger.info(`[checkout] Pix ${out.pi.id} ${r.cat}/${r.variant} R$${total} (${items.length} itens) → ${email}`);
+        return res.json({ success: true, id: out.pi.id, code: out.code, expires_at: out.expires_at, qr: out.qr_png, total,
+                          items: [].concat(...items.map(i => i.lifetime && i.vit_extra
+                              ? [{ name: i.name.replace(/ VITALÍCIO$/, ''), amount: Math.round((i.amount - i.vit_extra) * 100) / 100 }, { name: '♾️ Vitalício (nunca vence)', amount: i.vit_extra }]
+                              : [{ name: i.name, amount: i.amount }])) });
+    } catch (err) {
+        logger.warn('[checkout] gerar: ' + err.message);
+        return res.status(502).json({ success: false, error: 'Não deu pra gerar o Pix agora.' });
+    }
+});
+
+// Passos do lead (sendBeacon): open / pre_yes / pre_no / card
+router.post('/checkout/event', optionalUser, async (req, res) => {
+    const b = req.body || {};
+    if (['open', 'pre_yes', 'pre_no', 'card'].includes(b.step)) {
+        require('../lib/app-checkout').logEvent({ vid: b.vid, email: leadEmail(req, b.email), cat: b.cat, variant: b.variant,
+            product_id: b.product_id, step: b.step, amount: b.amount, bump: b.bump === true, vit: b.vit === true });
+    }
+    res.json({ success: true });
 });
 
 router.get('/stripe-pix/:id', async (req, res) => {

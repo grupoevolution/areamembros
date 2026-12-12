@@ -4897,6 +4897,43 @@ a { color: inherit; text-decoration: none; }
                     <span id="stMsg" style="margin-left:10px;font-size:13px;"></span>
                 </div>
 
+                <!-- Checkout no app (12/12) -->
+                <div class="form-card" style="padding:20px;margin-bottom:18px;">
+                    <div class="form-card-head" style="margin-bottom:14px;">
+                        <div class="form-card-title">Checkout no app (Pix da Stripe)</div>
+                        <div class="form-card-sub">Cada botão de compra abre o popup da categoria dentro do app, com as caixinhas e o Pix da Stripe. "Prefiro cartão" vai pra Kirvano. Produto sem preço ou com erro vai pra Kirvano sozinho. <b>Tudo na Kirvano</b> = desliga na hora.</div>
+                    </div>
+                    <div id="acKey" style="font-size:13px;margin-bottom:10px;"></div>
+                    <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:14px;">
+                        <label><input type="radio" name="acMode" value="off"> Tudo na Kirvano</label>
+                        <label><input type="radio" name="acMode" value="pct"> Parte na Stripe:
+                            <select id="acPct" class="form-input" style="width:auto;display:inline-block;padding:4px 8px;">
+                                <option>10</option><option>20</option><option selected>30</option><option>50</option><option>70</option><option>80</option></select>%</label>
+                        <label><input type="radio" name="acMode" value="all"> Tudo na Stripe</label>
+                    </div>
+                    <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:14px;">
+                        <b>Teste A/B:</b>
+                        <label><input type="radio" name="acAb" value="split"> 50% A · 50% B</label>
+                        <label><input type="radio" name="acAb" value="A"> Só A (2 caixinhas)</label>
+                        <label><input type="radio" name="acAb" value="B"> Só B (oferta antes de pagar)</label>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Produtos que NÃO usam (ficam na Kirvano) <span class="form-hint-inline">ids separados por vírgula</span></label>
+                        <input class="form-input" id="acExclude" placeholder="ex.: 41, 23">
+                    </div>
+                    <div style="font-weight:700;margin:6px 0 8px;">Caixinhas por categoria</div>
+                    <div class="form-card-sub" style="margin-bottom:8px;">Vitalício = valor A MAIS que ele paga pra nunca vencer (só aparece onde o plano vence). Caixinha de oferta = outro produto junto; não aparece se ele já tem. Use {nome} (modelo) e {cidade} no texto.</div>
+                    <div id="acCats"></div>
+                    <button class="btn-primary" onclick="AppCheckout.save()">Salvar checkout</button>
+                    <span id="acMsg" style="margin-left:10px;font-size:13px;"></span>
+                    <div style="font-weight:700;margin:20px 0 6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">Resultado do teste
+                        <input type="date" id="acFrom" class="form-input" style="width:auto;padding:4px 8px;"> até
+                        <input type="date" id="acTo" class="form-input" style="width:auto;padding:4px 8px;">
+                        <button class="btn-secondary" onclick="AppCheckout.report()">Ver</button></div>
+                    <div class="form-card-sub" style="margin-bottom:6px;">O vencedor é quem tem mais <b>R$ por quem abriu</b> (junta conversão e ticket). Espere umas 100 aberturas por lado antes de decidir.</div>
+                    <div id="acReport" style="font-size:13px;overflow-x:auto;"></div>
+                </div>
+
                 <!-- Pixel por BM (11/12) -->
                 <div class="form-card" style="padding:20px;margin-bottom:18px;">
                     <div class="form-card-head" style="margin-bottom:14px;">
@@ -20387,6 +20424,88 @@ document.addEventListener('click', e => {
     if (e.target.closest && e.target.closest('[data-screen="gateways"],[onclick*="gateways"]')) setTimeout(() => window.StripeSplit.load(), 100);
 });
 document.addEventListener('DOMContentLoaded', () => { if (document.getElementById('stMode')) window.StripeSplit.load().catch(() => {}); });
+window.AppCheckout = (() => {
+    const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const NAMES = { grupos: 'Grupos', passe: 'Passe (todos os grupos)', chats: 'Chats VIP / Premium', chamada: 'Chamada de vídeo', encontros: 'Encontros', videos: 'Vídeos e lives', catalogo: 'Catálogo / conteúdos', presentes: 'Presentes' };
+    const NOVIT = { chamada: 1, catalogo: 1, presentes: 1 };
+    const brl = n => 'R$ ' + Number(n || 0).toFixed(2).replace('.', ',');
+    let offers = [];
+    function fill(cfg, cats) {
+        document.querySelectorAll('input[name=acMode]').forEach(i => { i.checked = i.value === cfg.mode; });
+        document.querySelectorAll('input[name=acAb]').forEach(i => { i.checked = i.value === cfg.ab; });
+        const pct = document.getElementById('acPct'); if (pct) pct.value = String(cfg.pct || 30);
+        document.getElementById('acExclude').value = (cfg.exclude || []).join(', ');
+        const opt = sel => '<option value="">— sem caixinha —</option>' + offers.map(o => '<option value="' + o.id + '"' + (String(sel) === String(o.id) ? ' selected' : '') + '>'
+            + esc(o.product_name) + ' · ' + esc(o.offer_name || ('oferta ' + o.id)) + (o.duration_days ? ' (' + o.duration_days + 'd)' : '') + '</option>').join('');
+        document.getElementById('acCats').innerHTML = cats.map(k => {
+            const c = (cfg.cats || {})[k] || {}, b = c.bump || {};
+            return '<div class="ac-cat" data-k="' + k + '" style="border:1px solid var(--border,#333);border-radius:10px;padding:10px 12px;margin-bottom:8px;">'
+                + '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><b>' + NAMES[k] + '</b>'
+                + '<label style="font-size:12px;"><input type="checkbox" class="ac-off"' + (c.off ? ' checked' : '') + '> fica na Kirvano</label></div>'
+                + (NOVIT[k] ? '' : '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px;font-size:12px;align-items:center;">Vitalício +R$ <input class="form-input ac-vit" style="width:90px;padding:4px 8px;" value="' + (c.vit || '') + '">'
+                    + (k === 'chats' ? ' (Premium) · VIP +R$ <input class="form-input ac-vitv" style="width:90px;padding:4px 8px;" value="' + (c.vit_vip || '') + '">' : '') + ' <span style="color:var(--text-muted)">vazio = sem vitalício</span></div>')
+                + '<div style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:6px;font-size:12px;">'
+                + '<select class="form-input ac-bo" style="padding:4px 8px;">' + opt(b.offer) + '</select>'
+                + '<input class="form-input ac-bp" style="padding:4px 8px;" placeholder="preço +R$" value="' + (b.price || '') + '">'
+                + '<input class="form-input ac-bold" style="padding:4px 8px;" placeholder="de R$ (riscado)" value="' + (b.old || '') + '">'
+                + '<input class="form-input ac-bt" style="padding:4px 8px;grid-column:1/2;" placeholder="título (ex.: + Grupinho de {cidade})" value="' + esc(b.title) + '">'
+                + '<input class="form-input ac-brb" style="padding:4px 8px;" placeholder="selo (ex.: SÓ NESTA TELA)" value="' + esc(b.rb) + '">'
+                + '<input class="form-input ac-bimg" style="padding:4px 8px;" placeholder="foto https://…" value="' + esc(b.img) + '">'
+                + '<input class="form-input ac-bs" style="padding:4px 8px;grid-column:1/-1;" placeholder="texto curto (ex.: Mulheres daqui perto)" value="' + esc(b.sub) + '">'
+                + '</div></div>';
+        }).join('');
+    }
+    async function load() {
+        const box = document.getElementById('acCats'); if (!box) return;
+        const d = await fetch('/api/admin/settings/app-checkout', { credentials: 'include' }).then(r => r.json()).catch(() => null);
+        if (!d || !d.success) { box.textContent = 'Erro ao carregar'; return; }
+        offers = d.offers || [];
+        document.getElementById('acKey').innerHTML = d.pix_key_set ? '<span style="color:#22c55e">● Chave do Pix da Stripe salva</span>'
+            : '<span style="color:#ef4444">● Falta a "Chave do Pix" (card da Stripe acima): sem ela tudo continua na Kirvano</span>';
+        fill(d.config, d.cats);
+        const to = document.getElementById('acTo'), fr = document.getElementById('acFrom');
+        if (!to.value) { const t = new Date(Date.now() - 3 * 3600000); to.value = t.toISOString().slice(0, 10); fr.value = new Date(t - 6 * 86400000).toISOString().slice(0, 10); }
+        report();
+    }
+    async function save() {
+        const cats = {};
+        document.querySelectorAll('.ac-cat').forEach(el => {
+            const v = s => { const i = el.querySelector(s); return i ? i.value.trim() : ''; };
+            cats[el.dataset.k] = { off: el.querySelector('.ac-off').checked, vit: v('.ac-vit'), vit_vip: v('.ac-vitv'),
+                bump: { offer: v('.ac-bo'), price: v('.ac-bp'), old: v('.ac-bold'), title: v('.ac-bt'), sub: v('.ac-bs'), img: v('.ac-bimg'), rb: v('.ac-brb') } };
+        });
+        const mode = (document.querySelector('input[name=acMode]:checked') || {}).value || 'off';
+        const ab = (document.querySelector('input[name=acAb]:checked') || {}).value || 'split';
+        const body = { mode, ab, pct: document.getElementById('acPct').value, exclude: document.getElementById('acExclude').value, cats };
+        const msg = document.getElementById('acMsg');
+        const d = await fetch('/api/admin/settings/app-checkout', { method: 'PUT', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(r => r.json()).catch(() => null);
+        if (!d || !d.success) { msg.textContent = (d && d.error) || 'Erro ao salvar'; return; }
+        msg.textContent = 'Salvo ✓ (o app pega em até 30s)';
+        fill(d.config, Object.keys(d.config.cats));
+    }
+    async function report() {
+        const box = document.getElementById('acReport'); if (!box) return;
+        box.textContent = 'Carregando…';
+        const q = '?from=' + document.getElementById('acFrom').value + '&to=' + document.getElementById('acTo').value;
+        const d = await fetch('/api/admin/settings/app-checkout/report' + q, { credentials: 'include' }).then(r => r.json()).catch(() => null);
+        if (!d || !d.success) { box.textContent = 'Erro ao carregar'; return; }
+        if (!d.rows.length) { box.textContent = 'Ainda sem dados nesse período.'; return; }
+        const tot = { A: {}, B: {} };
+        d.rows.forEach(r => { const t = tot[r.variant]; ['opens', 'pix', 'paid', 'revenue', 'paid_bump', 'paid_vit', 'pre_yes', 'pre_no', 'card'].forEach(k => { t[k] = (t[k] || 0) + r[k]; }); });
+        const pc = (a, b) => b ? Math.round(a / b * 1000) / 10 + '%' : '—';
+        const row = (lbl, r, bold) => '<tr' + (bold ? ' style="font-weight:800;background:rgba(255,255,255,.04)"' : '') + '><td>' + lbl + '</td><td>' + (r.opens || 0) + '</td><td>' + (r.pix || 0) + '</td><td>' + (r.paid || 0)
+            + '</td><td>' + pc(r.paid || 0, r.opens || 0) + '</td><td>' + brl(r.revenue) + '</td><td>' + (r.paid ? brl(r.revenue / r.paid) : '—') + '</td><td style="color:#22c55e">' + (r.opens ? brl(r.revenue / r.opens) : '—')
+            + '</td><td>' + pc(r.paid_bump || 0, r.paid || 0) + '</td><td>' + pc(r.paid_vit || 0, r.paid || 0) + '</td><td>' + ((r.pre_yes || r.pre_no) ? (r.pre_yes || 0) + '/' + ((r.pre_yes || 0) + (r.pre_no || 0)) : '—') + '</td></tr>';
+        box.innerHTML = '<table class="data-table" style="width:100%;min-width:760px;"><thead><tr><th>Categoria</th><th>Abriram</th><th>Pix gerado</th><th>Pagaram</th><th>Conversão</th><th>Faturou</th><th>Ticket</th><th>R$ por quem abriu</th><th>c/ caixinha</th><th>c/ vitalício</th><th>Oferta antes (sim/viu)</th></tr></thead><tbody>'
+            + row('<b>TOTAL A</b> · 2 caixinhas', tot.A, true) + row('<b>TOTAL B</b> · oferta antes', tot.B, true)
+            + d.rows.map(r => row(esc(NAMES[r.cat] || r.cat) + ' · ' + r.variant, r)).join('') + '</tbody></table>';
+    }
+    return { load, save, report };
+})();
+document.addEventListener('click', e => {
+    if (e.target.closest && e.target.closest('[data-screen="gateways"],[onclick*="gateways"]')) setTimeout(() => window.AppCheckout.load(), 200);
+});
+
 </script>
 
 <script>

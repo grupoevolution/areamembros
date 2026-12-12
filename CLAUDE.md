@@ -785,6 +785,26 @@ Pix do app (metadata.src=app_pix), 1 por payment_intent, líquido estimado 98,81
 5) só então 100% Stripe (Kirvano reserva a 1 clique, % por produto). Antes x depois (28/11–03/12 × 05–10/12):
 vendas +75%, conversão 1,57%→1,84%, Clube 22→84, desconto grupos 4→17. Painel mostra líquido R$0 nas vendas
 Stripe (lê só formato Kirvano) — corrigir junto.
+**12/12 — CHECKOUT NO APP POR CATEGORIA pronto (testado local com Stripe simulada; NASCE DESLIGADO; Fable vai revisar
+ANTES do deploy):** `lib/app-checkout.js` + rotas em `routes/user-stripe-pix.js` (`GET /api/user/checkout`, `POST
+/checkout/pix`, `POST /checkout/event`) + módulo `window.MVCk` no app + painel Gateways → "Checkout no app (Pix da
+Stripe)". Todo `MV_buy` → `MV_go` pergunta ao servidor se o link Kirvano tem checkout; sim = popup da categoria (grupos,
+passe, chats VIP/Premium, chamada, encontros, vídeos, catálogo, presentes — visual do simulador aprovado
+`previas/previa-checkout.html`); não/erro = Kirvano (`MV_goLegacy`). Preço SEMPRE do servidor (plano → oferta → produto).
+Caixinha 1 = order bump (oferta escolhida no painel; some se ele já tem o produto). Caixinha 2 = VITALÍCIO = valor a
+mais (só onde o plano vence; libera com `expires_at` NULL via `item.lifetime`). Pix = 1 PaymentIntent com metadata
+`v=2`, `items="uuid:centavos[:L]|…"` → `saleFromPI` libera cada item (valor TOTAL em cada linha, igual bump da Kirvano,
+porque o painel conta `DISTINCT ON (gateway, sale_id)`). TESTE A/B fixo por lead (md5 do visitante): A = 2 caixinhas →
+Pix; B = 1 caixinha + "ESPERA! SÓ AGORA" do vitalício ao pagar. Tabela `checkout_events` (open/pre_yes/pre_no/pix/
+paid/card) → relatório no card (R$ por quem abriu = critério do vencedor). Pix com extras não pago → Gabriela manda
+também "Prefiro pagar só …" (`/?ck=<uuid>&r=<carimbo>` reabre limpo, sem oferta antes). "Prefiro cartão" = Kirvano.
+Modo: Tudo Kirvano (padrão) / % / Tudo Stripe; produtos excluídos por id; categoria "fica na Kirvano". Categoria por
+produto: gift → presentes; video_call → chamada; is_chat_plan (planos VIP+PREMIUM) → chats; is_group_pass → passe;
+grupo com o produto → grupos; nome com "encontro" → encontros; "vídeo/live" → vídeos; resto → catálogo.
+APÓS O DEPLOY (dono): escolher as caixinhas de cada categoria no painel, testar com Pix pequeno, depois "Tudo na
+Stripe". Produto 41 "Vídeos" tem link Kirvano errado (TikPrivy) — no checkout novo o Pix libera o produto certo, mas
+"Prefiro cartão" ainda cai no TikPrivy. Teste local: `.claude/launch.json` "checkout-teste" (preload que simula a
+Stripe e bloqueia saídas — sem ele o teste mandaria venda falsa pra Andrômeda de produção).
 11/12 (noite): PIXEL POR BM NO AR e testado pelo dono (todos ✅). Sem token por pixel: o app manda o evento pro Argos
 (`POST /api/claude/capi`) e ele envia com a chave da BM; pixel escolhido por BM no painel (`meta_bm_pixels.choice`);
 botão "Testar pixels" (evento de teste). Token colado só se algum pixel falhar. Próximo: prévias dos checkouts.

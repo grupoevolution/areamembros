@@ -303,8 +303,10 @@ app.use('/api/admin/groups', require('./routes/admin-groups'));
 app.use('/api/admin/explore', require('./routes/admin-explore'));
 // Pares Kirvano→Stripe que o app pode usar (vazio = tudo na Kirvano). Sem login.
 app.get('/api/user/gateway-links', async (_req, res) => {
-    try { res.json({ links: await require('./lib/gateway-split').publicLinks() }); }
-    catch (_) { res.json({ links: [] }); }
+    let ck = false;
+    try { ck = (await require('./lib/app-checkout').getConfig()).mode !== 'off' && !!(await require('./lib/stripe-pix').getKey()); } catch (_) {}
+    try { res.json({ links: await require('./lib/gateway-split').publicLinks(), ck }); }
+    catch (_) { res.json({ links: [], ck }); }
 });
 app.use('/api/user', require('./routes/user-stripe-pix'));
 app.use('/api/user', require('./routes/user-chats'));

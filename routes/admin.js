@@ -466,6 +466,35 @@ router.put('/settings/bm-pixels', requireAdmin, async (req, res) => {
     } catch (e) { logger.error('bm-pixels put:', e); return res.status(500).json({ success: false, error: 'Erro interno' }); }
 });
 
+// Checkout no app (Pix Stripe por categoria + caixinhas + teste A/B)
+router.get('/settings/app-checkout', requireAdmin, async (req, res) => {
+    try {
+        const ck = require('../lib/app-checkout');
+        const { rows: offers } = await db.query(
+            `SELECT po.id, po.offer_name, po.duration_days, p.id AS product_id, p.name AS product_name
+               FROM product_offers po JOIN products p ON p.id = po.product_id
+              WHERE COALESCE(po.is_active,true) = true AND COALESCE(p.is_active,true) = true AND po.gateway = 'kirvano'
+              ORDER BY p.name, po.id`);
+        return res.json({ success: true, config: await ck.getConfig(), cats: ck.CATS, offers,
+                          pix_key_set: !!(await require('../lib/stripe-pix').getKey()) });
+    } catch (e) { logger.error('app-checkout get:', e); return res.status(500).json({ success: false, error: 'Erro interno' }); }
+});
+router.put('/settings/app-checkout', requireAdmin, async (req, res) => {
+    try {
+        const config = await require('../lib/app-checkout').saveConfig(req.body || {}, req.admin?.username);
+        return res.json({ success: true, config });
+    } catch (e) { logger.error('app-checkout put:', e); return res.status(500).json({ success: false, error: 'Erro interno' }); }
+});
+router.get('/settings/app-checkout/report', requireAdmin, async (req, res) => {
+    try {
+        const re = /^\d{4}-\d{2}-\d{2}$/;
+        const today = new Date(Date.now() - 3 * 3600000).toISOString().slice(0, 10);
+        const to = re.test(req.query.to || '') ? req.query.to : today;
+        const from = re.test(req.query.from || '') ? req.query.from : new Date(Date.parse(to) - 6 * 86400000).toISOString().slice(0, 10);
+        return res.json({ success: true, from, to, rows: await require('../lib/app-checkout').report(from, to) });
+    } catch (e) { logger.error('app-checkout report:', e); return res.status(500).json({ success: false, error: 'Erro interno' }); }
+});
+
 // Stripe: chave do webhook + pares de link + divisão de vendas
 router.get('/settings/stripe', requireAdmin, async (req, res) => {
     try {

@@ -2620,6 +2620,11 @@ async function deliverPixPendingToSupport(email, info) {
                 { ...tag, link_url: String(info.pix_url), cta_color: GREEN }, null);
         }
         await _expireMsgLater(btn, mins);
+        if (info && info.base_offer) {
+            const b2 = await insertMsg(session.id, 'bot', 'cta', 'Prefiro pagar só ' + (alvo === prod ? 'o principal' : alvo), null,
+                { ...tag, link_url: '/?ck=' + info.base_offer.uuid + (info.base_offer.ref ? '&r=' + info.base_offer.ref : ''), cta_color: '#333333' }, null);
+            await _expireMsgLater(b2, mins);
+        }
         await db.query(`UPDATE chat_sessions SET last_seen_at = NULL, updated_at = NOW() WHERE id = $1`, [session.id]);
         return [{ chat, messages: [first], email: e }];
     }
@@ -2643,6 +2648,10 @@ async function deliverPixPendingToSupport(email, info) {
             + '4. Cola o código e confirma', null, { typing_ms: 0 }, null);
         await insertMsg(session.id, 'bot', 'cta', 'Copiar código Pix', null,
             { action: 'copy_pix', pix_code: String(info.pix_code), cta_color: GREEN }, null);
+        if (info.base_offer) {
+            await insertMsg(session.id, 'bot', 'cta', 'Prefiro pagar só o principal', null,
+                { link_url: '/?ck=' + info.base_offer.uuid + (info.base_offer.ref ? '&r=' + info.base_offer.ref : ''), cta_color: '#333333' }, null);
+        }
     } else if (info && info.pix_url) {
         await insertMsg(session.id, 'bot', 'cta', 'Abrir a tela de pagamento', null,
             { link_url: String(info.pix_url), cta_color: GREEN }, null);
