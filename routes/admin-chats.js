@@ -1173,9 +1173,9 @@ router.get('/sales-by-source', requireAdmin, async (req, res) => {
     try {
         const { rows } = await db.query(`
             SELECT ua.utm_content,
-                   COUNT(*)::int AS sales,
-                   COALESCE(SUM(ua.sale_amount), 0)::float AS revenue,
-                   COALESCE(SUM(ua.net_amount), 0)::float AS net
+                   COUNT(DISTINCT (ua.gateway, COALESCE(ua.sale_id, ua.id::text)))::int AS sales,
+                   COALESCE(SUM(COALESCE((ua.metadata->>'item_amount')::numeric, ua.sale_amount)), 0)::float AS revenue,
+                   COALESCE(SUM((CASE WHEN ua.metadata ? 'item_amount' AND ua.sale_amount > 0 THEN ua.net_amount * (ua.metadata->>'item_amount')::numeric / ua.sale_amount ELSE ua.net_amount END)), 0)::float AS net
             FROM user_access ua
             WHERE ua.granted_by = 'webhook'
               AND ua.status = 'active'

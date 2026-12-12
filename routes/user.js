@@ -2771,9 +2771,10 @@ router.post('/login/promote', async (req, res) => {
                       AND id = (
                         SELECT id FROM funnel_visits
                         WHERE funnel_slug = $1 AND (converted = false OR customer_email IS NULL)
-                        ORDER BY visited_at DESC LIMIT 1
+                        ORDER BY (ip = $3 AND user_agent = $4) DESC, (ip = $3) DESC, visited_at DESC LIMIT 1
                       )
-                `, [String(funnel_slug).toLowerCase().slice(0,80), result.email]);
+                      AND NOT EXISTS (SELECT 1 FROM funnel_visits x WHERE x.funnel_slug = $1 AND LOWER(x.customer_email) = LOWER($2) AND x.converted)
+                `, [String(funnel_slug).toLowerCase().slice(0,80), result.email, (req.ip || '').slice(0, 45), (req.headers['user-agent'] || '').slice(0, 500)]);
             } catch(_) {}
             // Lead capturado → agenda os pushes server-side do funil
             await scheduleFunnelPushes(funnel_slug, result.email);
@@ -3111,9 +3112,10 @@ router.post('/funnel/:slug/convert', async (req, res) => {
               AND id = (
                 SELECT id FROM funnel_visits
                 WHERE funnel_slug = $1 AND converted = false
-                ORDER BY visited_at DESC LIMIT 1
+                ORDER BY (ip = $3 AND user_agent = $4) DESC, (ip = $3) DESC, visited_at DESC LIMIT 1
               )
-        `, [slug, email]);
+              AND NOT EXISTS (SELECT 1 FROM funnel_visits x WHERE x.funnel_slug = $1 AND LOWER(x.customer_email) = $2 AND x.converted)
+        `, [slug, email, (req.ip || '').slice(0, 45), (req.headers['user-agent'] || '').slice(0, 500)]);
         // Garante o agendamento dos pushes mesmo se o promote não rodou
         // (ex.: cliente já tinha sessão real e só seguiu o link do funil)
         await scheduleFunnelPushes(slug, email);

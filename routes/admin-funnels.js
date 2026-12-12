@@ -336,7 +336,7 @@ router.get('/:id/metrics', requireAdmin, async (req, res) => {
                 -- só COMPRA de verdade (webhook): brinde da roleta/presente não conta
                 (SELECT COUNT(DISTINCT LOWER(ua.email)) FROM user_access ua
                     JOIN emails e ON LOWER(ua.email) = e.email WHERE ua.status = 'active' AND ua.granted_by = 'webhook')::int AS buyers,
-                (SELECT COALESCE(SUM(ua.sale_amount), 0) FROM user_access ua
+                (SELECT COALESCE(SUM(COALESCE((ua.metadata->>'item_amount')::numeric, ua.sale_amount)), 0) FROM user_access ua
                     JOIN emails e ON LOWER(ua.email) = e.email WHERE ua.status = 'active' AND ua.granted_by = 'webhook')::numeric AS revenue
         `, params);
 

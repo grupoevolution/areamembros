@@ -806,6 +806,23 @@ APÓS O DEPLOY (dono): escolher as caixinhas de cada categoria no painel, testar
 Stripe". Produto 41 "Vídeos" tem link Kirvano errado (TikPrivy) — no checkout novo o Pix libera o produto certo, mas
 "Prefiro cartão" ainda cai no TikPrivy. Teste local: `.claude/launch.json` "checkout-teste" (preload que simula a
 Stripe e bloqueia saídas — sem ele o teste mandaria venda falsa pra Andrômeda de produção).
+**12/12 (tarde) — AUDITORIA FABLE (`docs/RELATORIO-AUDITORIA-DEZ-2026.md`) seções A e B CORRIGIDAS (Opus, testado local):**
+nome de produto NUNCA vai pra Stripe (descrição "Acesso digital P<id>", sem recibo por e-mail; dono renomeia na Stripe os
+produtos "Clube Cs…" dos Payment Links); total do popup com caixinha (2 funções `base`); Premium vitalício = extras
+vitalícios; vitalício não vira mensal e renovação SOMA os dias; renovação paga vira venda (`granted_by`, carimbo, tira
+`premium_extra`); Pix novo/pago aposenta Pix pendentes anteriores do e-mail (`supersedePix`); lembrete do Pix da Stripe
+aos 8 min; reembolso Stripe direto do `user_access` (grupo com desconto), parcial é ignorado (tirar na mão); trava conta
+toda venda paga reembolsada; pós-venda 1x por venda (`processed_sales` product_id=-1); `logPaid` no webhook; idempotência
+com carimbo + Pix novo se a chave devolver Pix pago; poll do Pix fora do limite por IP, confere local antes e Stripe no
+máx. a cada 10s (3s no "Já paguei"), "pago mas não liberou" = tela de suporte; caixinha só oferta Kirvano padrão e item
+nunca é descartado; `metadata.item_amount` = valor de cada item (relatórios por produto/chat/grupo/funil usam ele;
+pizza e top produtos por item); líquido Stripe estimado 98,81% e o real gravado depois; conversão do funil na visita
+do mesmo IP. App: popup sem desfoque, botão de pagar fixo, tela baixa compacta, marcar caixinha não volta pro topo,
+1 Pix por toque, "copiado" só se copiou (senão código inteiro), "JÁ PAGUEI", "Quero mudar meu pedido", fechar o popup
+continua conferindo (paga no banco → volta → "Pagamento confirmado"), reaproveita Pix só no mesmo pedido, cartão leva o
+plano escolhido, foto cai pra original se o proxy falhar, voltar do Android fecha popup/conversa/grupo, roleta e
+desconto não abrem por cima do Pix. FICA PRA DEPOIS (seções C e D do relatório): peso do servidor e fluidez do app;
+roleta/popups aparecendo "do nada" (dono quer revisar depois).
 11/12 (noite): PIXEL POR BM NO AR e testado pelo dono (todos ✅). Sem token por pixel: o app manda o evento pro Argos
 (`POST /api/claude/capi`) e ele envia com a chave da BM; pixel escolhido por BM no painel (`meta_bm_pixels.choice`);
 botão "Testar pixels" (evento de teste). Token colado só se algum pixel falhar. Próximo: prévias dos checkouts.

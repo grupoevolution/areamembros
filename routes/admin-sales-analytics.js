@@ -146,8 +146,8 @@ router.get('/ranking', requireAdmin, async (req, res) => {
                 po.offer_name,
                 po.gateway,
                 COUNT(*)::int AS sales_count,
-                COALESCE(SUM(ua.net_amount), 0)::float AS net_total,
-                COALESCE(SUM(ua.sale_amount), 0)::float AS gross_total
+                COALESCE(SUM((CASE WHEN ua.metadata ? 'item_amount' AND ua.sale_amount > 0 THEN ua.net_amount * (ua.metadata->>'item_amount')::numeric / ua.sale_amount ELSE ua.net_amount END)), 0)::float AS net_total,
+                COALESCE(SUM(COALESCE((ua.metadata->>'item_amount')::numeric, ua.sale_amount)), 0)::float AS gross_total
             FROM user_access ua
             LEFT JOIN products p ON p.id = ua.product_id
             LEFT JOIN product_offers po ON po.id = ua.offer_id
@@ -285,7 +285,7 @@ router.get('/health-metrics', requireAdmin, async (req, res) => {
             db.query(`
                 WITH per_customer AS (
                     SELECT LOWER(ua.email) AS email_lc,
-                           SUM(ua.net_amount)::float AS net_sum,
+                           SUM((CASE WHEN ua.metadata ? 'item_amount' AND ua.sale_amount > 0 THEN ua.net_amount * (ua.metadata->>'item_amount')::numeric / ua.sale_amount ELSE ua.net_amount END))::float AS net_sum,
                            COUNT(*)::int AS purchases
                     FROM user_access ua
                     LEFT JOIN product_offers po ON po.id = ua.offer_id
@@ -591,7 +591,7 @@ router.get('/ltv-by-cohort', requireAdmin, async (req, res) => {
                 SELECT
                     ce.frontend_offer_row_id,
                     ce.email_lc,
-                    COALESCE(SUM(ua.net_amount), 0) AS net_internal,
+                    COALESCE(SUM((CASE WHEN ua.metadata ? 'item_amount' AND ua.sale_amount > 0 THEN ua.net_amount * (ua.metadata->>'item_amount')::numeric / ua.sale_amount ELSE ua.net_amount END)), 0) AS net_internal,
                     COUNT(ua.id) AS internal_purchases
                 FROM cohort_entry ce
                 LEFT JOIN user_access ua

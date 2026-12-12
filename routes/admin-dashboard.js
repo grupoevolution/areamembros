@@ -87,6 +87,15 @@ const PIE_CASE = `CASE
     ELSE 'outros'
 END`;
 
+// 1 linha por ITEM vendido (venda nova com caixinha tem item_amount); venda antiga = 1 linha por venda
+function dedupItems(period) {
+    return `SELECT DISTINCT ON (ua.gateway, COALESCE(ua.sale_id, 'ua_' || ua.id), CASE WHEN ua.metadata ? 'item_amount' THEN ua.product_id ELSE 0 END)
+                ua.product_id, COALESCE((ua.metadata->>'item_amount')::numeric, ua.sale_amount) AS sale_amount, (CASE WHEN ua.metadata ? 'item_amount' AND ua.sale_amount > 0 THEN ua.net_amount * (ua.metadata->>'item_amount')::numeric / ua.sale_amount ELSE ua.net_amount END) AS net_amount
+            FROM user_access ua
+            WHERE ua.granted_by = 'webhook' AND ua.status NOT IN ('refunded', 'chargeback')
+              AND ${windowSql(period, 'ua.granted_at')}`;
+}
+
 // vendas deduplicadas (1 linha por venda real) dentro da janela
 function dedupSales(period) {
     return `SELECT DISTINCT ON (gateway, COALESCE(sale_id, 'ua_' || id))
@@ -164,8 +173,8 @@ router.get('/dashboard-v2', requireAdmin, async (req, res) => {
 
             // pizza por área (classificada pelo PRODUTO, com joins)
             q(`WITH vendas AS (
-                   SELECT DISTINCT ON (ua.gateway, COALESCE(ua.sale_id, 'ua_' || ua.id))
-                          ua.sale_amount,
+                   SELECT DISTINCT ON (ua.gateway, COALESCE(ua.sale_id, 'ua_' || ua.id), CASE WHEN ua.metadata ? 'item_amount' THEN ua.product_id ELSE 0 END)
+                          COALESCE((ua.metadata->>'item_amount')::numeric, ua.sale_amount) AS sale_amount,
                           ${PIE_CASE.replace(/\$EXPLORE_PID/g, '$1')} AS area
                    FROM user_access ua
                    LEFT JOIN product_offers po ON po.id = ua.offer_id
@@ -189,7 +198,7 @@ router.get('/dashboard-v2', requireAdmin, async (req, res) => {
                       CASE WHEN COUNT(*) > 0 THEN (COALESCE(SUM(sale_amount), 0) / COUNT(*))::float ELSE 0 END AS ticket
                FROM (${dedupSales(period)}) s`),
             q(`SELECT p.name, COUNT(*)::int AS vendas, COALESCE(SUM(s.net_amount), 0)::float AS net
-               FROM (${dedupSales(period)}) s LEFT JOIN products p ON p.id = s.product_id
+               FROM (${dedupItems(period)}) s LEFT JOIN products p ON p.id = s.product_id
                GROUP BY p.name ORDER BY vendas DESC LIMIT 6`),
             q(`SELECT COUNT(DISTINCT (gateway, COALESCE(sale_id, id::text)))::int AS n
                FROM webhook_logs

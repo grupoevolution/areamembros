@@ -180,8 +180,9 @@ router.get('/metrics', requireAdmin, async (req, res) => {
             let purchases = 0, revenue = 0, activeMembers = 0;
             if (g.product_id) {
                 const { rows: [sales] } = await db.query(
-                    `SELECT COUNT(*)::int AS n, COALESCE(SUM(COALESCE(net_amount, sale_amount)), 0) AS total
-                     FROM user_access WHERE product_id = $1 AND granted_at BETWEEN $2 AND $3`,
+                    `SELECT COUNT(*)::int AS n, COALESCE(SUM(COALESCE((CASE WHEN ua.metadata ? 'item_amount' AND ua.sale_amount > 0 THEN ua.net_amount * (ua.metadata->>'item_amount')::numeric / ua.sale_amount ELSE ua.net_amount END), COALESCE((ua.metadata->>'item_amount')::numeric, ua.sale_amount))), 0) AS total
+                     FROM user_access ua WHERE ua.product_id = $1 AND ua.granted_at BETWEEN $2 AND $3
+                       AND ua.granted_by = 'webhook' AND ua.status NOT IN ('refunded', 'chargeback')`,
                     [g.product_id, from, to]
                 );
                 purchases = sales.n; revenue = parseFloat(sales.total) || 0;
@@ -212,8 +213,9 @@ router.get('/metrics', requireAdmin, async (req, res) => {
             );
             if (pp.length) {
                 const { rows: [sales] } = await db.query(
-                    `SELECT COUNT(*)::int AS n, COALESCE(SUM(COALESCE(net_amount, sale_amount)), 0) AS total
-                     FROM user_access WHERE product_id = $1 AND granted_at BETWEEN $2 AND $3`,
+                    `SELECT COUNT(*)::int AS n, COALESCE(SUM(COALESCE((CASE WHEN ua.metadata ? 'item_amount' AND ua.sale_amount > 0 THEN ua.net_amount * (ua.metadata->>'item_amount')::numeric / ua.sale_amount ELSE ua.net_amount END), COALESCE((ua.metadata->>'item_amount')::numeric, ua.sale_amount))), 0) AS total
+                     FROM user_access ua WHERE ua.product_id = $1 AND ua.granted_at BETWEEN $2 AND $3
+                       AND ua.granted_by = 'webhook' AND ua.status NOT IN ('refunded', 'chargeback')`,
                     [pp[0].id, from, to]
                 );
                 const { rows: [{ n: act }] } = await db.query(

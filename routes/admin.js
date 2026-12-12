@@ -236,7 +236,7 @@ router.get('/results', requireAdmin, async (req, res) => {
             // produtos mais vendidos do período — MESMOS dias-calendário
             // (Brasília) da série, não janela rolante de NOW()
             db.query(`
-                SELECT p.name, COUNT(*)::int AS n, COALESCE(SUM(ua.net_amount), 0)::float AS net
+                SELECT p.name, COUNT(*)::int AS n, COALESCE(SUM((CASE WHEN ua.metadata ? 'item_amount' AND ua.sale_amount > 0 THEN ua.net_amount * (ua.metadata->>'item_amount')::numeric / ua.sale_amount ELSE ua.net_amount END)), 0)::float AS net
                 FROM user_access ua
                 JOIN products p ON p.id = ua.product_id
                 WHERE ua.granted_by = 'webhook'

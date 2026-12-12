@@ -10,6 +10,7 @@ const { logger } = require('../lib/logger');
 const { optionalUser } = require('../lib/user-auth');
 
 const _pixRate = new Map();
+const _piSeen = new Map();
 
 async function pixApprove(pi) {
     const sp = require('../lib/stripe-pix');
@@ -164,11 +165,23 @@ router.get('/stripe-pix/:id', async (req, res) => {
     const id = String(req.params.id || '');
     if (!/^pi_[A-Za-z0-9]+$/.test(id)) return res.status(400).json({ success: false });
     try {
+        // já liberou (webhook ou outro poll)? responde daqui, sem ir na Stripe
+        const { rows: done } = await db.query(
+            `SELECT 1 FROM processed_sales WHERE gateway = 'stripe' AND sale_id = $1 AND done = true LIMIT 1`, [id]).catch(() => ({ rows: [] }));
+        if (done.length) return res.json({ success: true, status: 'paid' });
+        // Stripe no máx. a cada 10s por Pix (o app consulta a cada 4s)
+        const last = _piSeen.get(id) || 0;
+        if (Date.now() - last < (req.query.m ? 3000 : 10000)) return res.json({ success: true, status: 'waiting' }); // m=1 = toque no "Já paguei"
+        _piSeen.set(id, Date.now());
+        if (_piSeen.size > 5000) _piSeen.clear();
         const pi = await require('../lib/stripe-pix').getPI(id);
         if ((pi.metadata || {}).src !== 'app_pix') return res.status(404).json({ success: false });
         if (pi.status === 'succeeded') {
-            try { await pixApprove(pi); } catch (e) { logger.warn('[stripe-pix] liberar: ' + e.message); }
-            return res.json({ success: true, status: 'paid' });
+            let sum = null;
+            try { sum = await pixApprove(pi); } catch (e) { logger.warn('[stripe-pix] liberar: ' + e.message); }
+            // pagou mas não liberou (bloqueado, produto sem cadastro, erro) → app manda pro suporte
+            const ok = sum && (sum.accesses_granted > 0 || sum.accesses_already_existed > 0);
+            return res.json({ success: true, status: ok ? 'paid' : 'review' });
         }
         return res.json({ success: true, status: pi.status === 'canceled' ? 'canceled' : 'waiting' });
     } catch (_) {
