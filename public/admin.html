@@ -20457,7 +20457,8 @@ window.AppCheckout = (() => {
                 + '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><b>' + NAMES[k] + '</b>'
                 + '<label style="font-size:12px;"><input type="checkbox" class="ac-off"' + (c.off ? ' checked' : '') + '> fica na Kirvano</label></div>'
                 + (NOVIT[k] ? '' : '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px;font-size:12px;align-items:center;">Vitalício +R$ <input class="form-input ac-vit" style="width:90px;padding:4px 8px;" value="' + (c.vit || '') + '">'
-                    + (k === 'chats' ? ' (Premium) · VIP +R$ <input class="form-input ac-vitv" style="width:90px;padding:4px 8px;" value="' + (c.vit_vip || '') + '">' : '') + ' <span style="color:var(--text-muted)">vazio = sem vitalício</span></div>')
+                    + (k === 'chats' ? ' (Premium) · VIP +R$ <input class="form-input ac-vitv" style="width:90px;padding:4px 8px;" value="' + (c.vit_vip || '') + '">' : '') + ' <span style="color:var(--text-muted)">vazio = sem vitalício</span>'
+                    + ' · Sem o vitalício o acesso vale <input class="form-input ac-days" style="width:60px;padding:4px 8px;" value="' + (c.days || '') + '"> dias <span style="color:var(--text-muted)">(vazio = pra sempre, e aí o vitalício NÃO aparece)</span></div>')
                 + bumpRow(b, '', 'Caixinha de oferta')
                 + bumpRow(b2, '2', 'Caixinha reserva <span style="font-weight:400;color:var(--text-muted)">(aparece quando ele está comprando o produto da 1ª, ou já tem)</span>')
                 + '<div style="font-size:12px;margin-top:6px;">Fotos do topo <span style="color:var(--text-muted)">(até 3 links https, separados por espaço; vazio = automático)</span>'
@@ -20482,7 +20483,7 @@ window.AppCheckout = (() => {
         const cats = {};
         document.querySelectorAll('.ac-cat').forEach(el => {
             const v = s => { const i = el.querySelector(s); return i ? i.value.trim() : ''; };
-            cats[el.dataset.k] = { off: el.querySelector('.ac-off').checked, vit: v('.ac-vit'), vit_vip: v('.ac-vitv'),
+            cats[el.dataset.k] = { off: el.querySelector('.ac-off').checked, vit: v('.ac-vit'), vit_vip: v('.ac-vitv'), days: v('.ac-days'),
                 photos: v('.ac-ph'), bump: { offer: v('.ac-bo'), price: v('.ac-bp'), old: v('.ac-bold'), title: v('.ac-bt'), sub: v('.ac-bs'), img: v('.ac-bimg'), rb: v('.ac-brb') },
                 bump2: { offer: v('.ac-bo2'), price: v('.ac-bp2'), old: v('.ac-bold2'), title: v('.ac-bt2'), sub: v('.ac-bs2'), img: v('.ac-bimg2'), rb: v('.ac-brb2') } };
         });

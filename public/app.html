@@ -21923,7 +21923,8 @@ window.MVCk = (function () {
     }
     function vitShort() {
         const c = S.ck;
-        return { grupos: esc(c.title) + ' liberado pra sempre', passe: 'Todos os grupos, pra sempre', chats: 'Seu plano liberado pra sempre', encontros: 'Todas as curtidas, pra sempre', videos: 'Vídeos e lives pra sempre' }[c.cat] || 'Liberado pra sempre';
+        const dd = c.days ? ' (em vez de ' + c.days + ' dias)' : '';
+        return ({ grupos: esc(c.title) + ' liberado pra sempre', passe: 'Todos os grupos, pra sempre', chats: 'Seu plano liberado pra sempre', encontros: 'Todas as curtidas, pra sempre', videos: 'Vídeos e lives pra sempre' }[c.cat] || 'Liberado pra sempre') + dd;
     }
     function bumpsHtml() {
         const c = S.ck;
