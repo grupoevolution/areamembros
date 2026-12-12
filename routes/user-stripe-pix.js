@@ -90,7 +90,7 @@ function publicView(r) {
         badge: r.badge, photos: r.photos, faces: r.faces, enter: r.enter, model: r.model, likes: r.likes,
         sel: r.sel, vit: r.vit, variant: r.variant,
     };
-    if (r.plans) v.plans = { vip: { price: r.plans.vip.price, old: r.plans.vip.old }, prem: { price: r.plans.prem.price, old: r.plans.prem.old } };
+    if (r.plans) v.plans = { vip: { price: r.plans.vip.price, old: r.plans.vip.old, url: r.plans.vip.url || null }, prem: { price: r.plans.prem.price, old: r.plans.prem.old, url: r.plans.prem.url || null } }; // url = link do cartão do plano escolhido
     if (r.bump) v.bump = { price: r.bump.price, old: r.bump.old, title: r.bump.title, sub: r.bump.sub, img: r.bump.img, rb: r.bump.rb, name: r.bump.name };
     return v;
 }

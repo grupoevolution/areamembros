@@ -2771,6 +2771,7 @@ router.post('/login/promote', async (req, res) => {
                       AND id = (
                         SELECT id FROM funnel_visits
                         WHERE funnel_slug = $1 AND (converted = false OR customer_email IS NULL)
+                          AND visited_at > NOW() - INTERVAL '48 hours'
                         ORDER BY (ip = $3 AND user_agent = $4) DESC, (ip = $3) DESC, visited_at DESC LIMIT 1
                       )
                       AND NOT EXISTS (SELECT 1 FROM funnel_visits x WHERE x.funnel_slug = $1 AND LOWER(x.customer_email) = LOWER($2) AND x.converted)
@@ -3112,6 +3113,7 @@ router.post('/funnel/:slug/convert', async (req, res) => {
               AND id = (
                 SELECT id FROM funnel_visits
                 WHERE funnel_slug = $1 AND converted = false
+                  AND visited_at > NOW() - INTERVAL '48 hours'
                 ORDER BY (ip = $3 AND user_agent = $4) DESC, (ip = $3) DESC, visited_at DESC LIMIT 1
               )
               AND NOT EXISTS (SELECT 1 FROM funnel_visits x WHERE x.funnel_slug = $1 AND LOWER(x.customer_email) = $2 AND x.converted)

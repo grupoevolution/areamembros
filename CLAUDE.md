@@ -823,6 +823,11 @@ continua conferindo (paga no banco → volta → "Pagamento confirmado"), reapro
 plano escolhido, foto cai pra original se o proxy falhar, voltar do Android fecha popup/conversa/grupo, roleta e
 desconto não abrem por cima do Pix. FICA PRA DEPOIS (seções C e D do relatório): peso do servidor e fluidez do app;
 roleta/popups aparecendo "do nada" (dono quer revisar depois).
+**12/12 (noite) — CONFERÊNCIA DO FABLE (aprovado pra deploy):** 3 acertos: "Prefiro cartão" no popup VIP/Premium não
+levava o plano escolhido (o servidor não mandava o link do plano pro app); conversão do funil passou a olhar só visitas
+das últimas 48h (a consulta nova varria todas as visitas do funil a cada e-mail = peso); popup antigo do Pix (pares do
+Clube) trata "pago mas não liberou" como pago. Sabido/aceito: Pix novo aposenta Pix pendente de OUTRO produto do mesmo
+e-mail (3h); teste com Stripe real só depois do deploy (Pix pequeno).
 11/12 (noite): PIXEL POR BM NO AR e testado pelo dono (todos ✅). Sem token por pixel: o app manda o evento pro Argos
 (`POST /api/claude/capi`) e ele envia com a chave da BM; pixel escolhido por BM no painel (`meta_bm_pixels.choice`);
 botão "Testar pixels" (evento de teste). Token colado só se algum pixel falhar. Próximo: prévias dos checkouts.

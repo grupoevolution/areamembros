@@ -21641,7 +21641,7 @@ window.MV_goLegacy = function (url, email) {
             if (!st || !st.id || document.hidden) return;
             try {
                 const r = await fetch('/api/user/stripe-pix/' + encodeURIComponent(st.id), { credentials: 'include' }).then(r => r.json());
-                if (r && r.status === 'paid' && st) {
+                if (r && (r.status === 'paid' || r.status === 'review') && st) {
                     clearInterval(st.poll); clearInterval(st.tick);
                     try { localStorage.removeItem('mv_pix_open'); } catch (_) {}
                     try { window.TRACK && TRACK.event('pix_app_paid', { k: st.link.k }); } catch (_) {}
