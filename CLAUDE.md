@@ -855,3 +855,10 @@ só depois trocar o popup antigo dos grupos.
 (`POST /api/claude/capi`) e ele envia com a chave da BM; pixel escolhido por BM no painel (`meta_bm_pixels.choice`);
 botão "Testar pixels" (evento de teste). Token colado só se algum pixel falhar. Próximo: prévias dos checkouts.
 
+
+**12/12 (noite) — NOVA PRIORIDADE DO DONO: FÁBRICA DE CHATS + TESTES.** Regra dele: app ENXUTO, sem regras muito
+específicas (cada regra = chance de bug). Ideia: vários chats rodando ao mesmo tempo, rodízio/ordem testados, o campeão
+fixo no topo mandando a 1ª mensagem; depois funis por tipo de criativo (40+, relacionamento, grupo). Dúvida aberta: a
+Sheila (aposta) no funil derrubou a conversão? Analisar antes/depois. Grupinho da cidade continua como caixinha. Vendas 7d:
+Clube das Casadas vende por estar no caminho do funil (Carol, chat 70, 40 vendas, conv 2,8%), não pelo nome. Dono pediu
+mais OPINIÃO/pesquisa minha (ele decide). Stripe: dias seguintes = só observar bugs.
