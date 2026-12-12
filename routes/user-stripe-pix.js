@@ -126,7 +126,7 @@ router.post('/checkout/pix', optionalUser, async (req, res) => {
         const utm = ref.replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 120);
         const sp = require('../lib/stripe-pix');
         const out = await sp.createPixItems({
-            items, total, email, utm, description: items.map(i => i.name).join(' + '),
+            items, total, email, utm,
             extra: { cat: r.cat, var: r.variant },
         });
         ck.logEvent({ vid: b.vid, email, cat: r.cat, variant: r.variant, product_id: r.product_id, step: 'pix',
