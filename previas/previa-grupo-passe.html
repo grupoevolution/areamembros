@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prévia: grupo + passe</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+body{background:#0b0b0d;color:#fff;display:flex;flex-direction:column;align-items:center;padding:14px 10px 40px}
+.bar{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:12px}
+.bar button{background:#1c1c22;color:#bbb;border:1px solid #333;border-radius:20px;padding:7px 12px;font-size:12px;font-weight:700}
+.bar button.on{background:#e50914;color:#fff;border-color:#e50914}
+.note{font-size:12px;color:#9a9aa8;max-width:380px;text-align:center;margin-bottom:12px;line-height:1.4}
+.ckm{width:100%;max-width:380px;background:#141417;border:1px solid #3a1418;border-radius:22px;overflow:hidden;position:relative}
+.hero{height:150px;display:flex;justify-content:center;align-items:flex-end;gap:8px;padding-top:14px;position:relative}
+.hero i{width:30%;height:120px;border-radius:14px;border:2px solid #fff;background:linear-gradient(160deg,#6b2a3a,#2a1420)}
+.hero i:nth-child(2){height:136px;background:linear-gradient(160deg,#8a3345,#301525)}
+.tag{position:absolute;bottom:-10px;left:50%;transform:translateX(-50%);background:#e50914;font-size:11px;font-weight:900;padding:4px 12px;border-radius:14px;white-space:nowrap}
+.bd{padding:22px 16px 16px;text-align:center}
+h2{font-size:21px;font-weight:900;line-height:1.15}
+.ask{font-size:14px;font-weight:800;margin:12px 0 8px}
+.opt{display:flex;align-items:center;gap:10px;text-align:left;border:2px solid #2c2c33;border-radius:16px;padding:12px;margin-top:9px;position:relative;background:#18181c}
+.opt.sel{border-color:#3ee07f;background:rgba(62,224,127,.07)}
+.opt.gold.sel{border-color:#f5d067;background:rgba(245,208,103,.08)}
+.rad{flex:0 0 26px;height:26px;border-radius:50%;border:2px solid #555;display:flex;align-items:center;justify-content:center;font-size:14px}
+.sel .rad{background:#3ee07f;border-color:#3ee07f;color:#000}
+.gold.sel .rad{background:#f5d067;border-color:#f5d067}
+.mid{flex:1}.nm{font-size:15px;font-weight:900}.ds{font-size:12px;color:#aaa;margin-top:2px;line-height:1.3}
+.pz{text-align:right}.pz s{display:block;font-size:11px;color:#777}.pz b{font-size:20px;font-weight:900;color:#3ee07f}
+.gold .pz b{color:#f5d067}
+.rib{position:absolute;top:-10px;right:12px;background:#f5d067;color:#000;font-size:10px;font-weight:900;padding:3px 8px;border-radius:7px}
+.gr{display:flex;gap:4px;margin-top:5px}.gr span{width:22px;height:22px;border-radius:6px;background:linear-gradient(140deg,#7a2c40,#2b1220);border:1px solid #000}
+.gr b{font-size:11px;color:#f5d067;align-self:center;margin-left:3px}
+.bump{display:flex;gap:10px;align-items:center;text-align:left;margin-top:12px;border:2px dashed #f5d067;background:rgba(245,208,103,.07);border-radius:14px;padding:10px;position:relative}
+.bump.on{border-style:solid;border-color:#3ee07f;background:rgba(62,224,127,.09)}
+.bump .ck{flex:0 0 24px;height:24px;border-radius:7px;border:2px solid #f5d067;display:flex;align-items:center;justify-content:center;font-size:14px;color:#000}
+.bump.on .ck{background:#3ee07f;border-color:#3ee07f}
+.bump .th{flex:0 0 46px;height:46px;border-radius:10px;background:linear-gradient(140deg,#7a2c40,#2b1220);display:flex;align-items:center;justify-content:center;font-size:22px}
+.bump .tx{flex:1;font-size:12.5px;color:#ddd;line-height:1.3}.bump .tx b{color:#fff;font-size:13px;display:block}.bump em{font-style:normal;color:#3ee07f;font-weight:900}
+.bump .rb{position:absolute;top:-9px;left:12px;background:#f5d067;color:#000;font-size:9.5px;font-weight:900;padding:2px 7px;border-radius:6px}
+.btn{width:100%;margin-top:14px;border:0;border-radius:16px;padding:16px;font-size:16px;font-weight:900;color:#fff;background:linear-gradient(180deg,#3ee07f,#1fa855)}
+.btn.g{background:linear-gradient(180deg,#f5d067,#c99a2e);color:#000}
+.tot{font-size:12.5px;color:#aaa;margin-top:8px}
+.no{background:none;border:0;color:#888;font-size:12.5px;margin-top:10px;text-decoration:underline}
+</style></head><body>
+<div class="bar" id="bar"></div>
+<div class="note" id="note"></div>
+<div class="ckm"><div class="hero"><i></i><i></i><i></i><div class="tag">🔥 728 ONLINE AGORA</div></div><div class="bd" id="bd"></div></div>
+<script>
+const G={nome:'Clube das Casadas',preco:19.90,de:39.90,vit:14.90}, P={preco:67.90,de:129.90,vit:29.90};
+const B={grupo:{rb:'SÓ NESTA TELA',em:'📍',t:'+ Grupinho de Fortaleza',d:'Mulheres daqui perto. De <s>R$24,90</s> por',v:14.90},
+         passe:{rb:'COMBO',em:'💬',t:'+ VIP no chat',d:'Converse no privado com elas.',v:24.90}};
+let S={sel:'grupo',bump:false,vit:false,mode:'A'};
+const brl=n=>'R$ '+n.toFixed(2).replace('.',',');
+function total(){const o=S.sel==='grupo'?G:P;return o.preco+(S.bump?B[S.sel].v:0)+(S.vit?o.vit:0)}
+function draw(){
+ document.getElementById('bar').innerHTML=[['A','Teste A: 2 caixinhas'],['B','Teste B: vitalício depois']].map(m=>`<button class="${S.mode===m[0]?'on':''}" onclick="S.mode='${m[0]}';S.vit=false;draw()">${m[1]}</button>`).join('');
+ document.getElementById('note').innerHTML=S.mode==='A'?'Lead escolhe SÓ O GRUPO ou o PASSE. Embaixo, as 2 caixinhas mudam conforme a escolha.':'Mesma tela com 1 caixinha. Ao tocar em pagar, aparece a oferta do vitalício antes do Pix.';
+ const o=S.sel==='grupo'?G:P,b=B[S.sel];
+ document.getElementById('bd').innerHTML=`<h2>${G.nome}</h2><div class="ask">Escolha seu acesso 👇</div>
+ <div class="opt gold ${S.sel==='passe'?'sel':''}" onclick="S.sel='passe';S.bump=S.vit=false;draw()"><div class="rib">👑 MAIS VANTAGEM</div><div class="rad">${S.sel==='passe'?'✓':''}</div><div class="mid"><div class="nm">PASSE: TODOS OS GRUPOS</div><div class="gr"><span></span><span></span><span></span><span></span><b>+12 grupos</b></div><div class="ds">Este e todos os outros, de uma vez</div></div><div class="pz"><s>${brl(P.de)}</s><b>${P.preco.toFixed(2).replace('.',',')}</b></div></div>
+ <div class="opt ${S.sel==='grupo'?'sel':''}" onclick="S.sel='grupo';S.bump=S.vit=false;draw()"><div class="rad">${S.sel==='grupo'?'✓':''}</div><div class="mid"><div class="nm">SÓ ESTE GRUPO</div><div class="ds">${G.nome} · 30 dias de acesso</div></div><div class="pz"><s>${brl(G.de)}</s><b>${G.preco.toFixed(2).replace('.',',')}</b></div></div>
+ <div class="bump ${S.bump?'on':''}" onclick="S.bump=!S.bump;draw()"><div class="rb">${b.rb}</div><div class="ck">${S.bump?'✓':''}</div><div class="th">${b.em}</div><div class="tx"><b>${b.t}</b>${b.d} <em>+${brl(b.v)}</em></div></div>
+ ${S.mode==='A'?`<div class="bump ${S.vit?'on':''}" onclick="S.vit=!S.vit;draw()"><div class="rb">PRA SEMPRE</div><div class="ck">${S.vit?'✓':''}</div><div class="th">∞</div><div class="tx"><b>Acesso VITALÍCIO</b>${S.sel==='grupo'?'O grupo':'Todos os grupos'} pra sempre (em vez de 30 dias) <em>+${brl(o.vit)}</em></div></div>`:''}
+ <button class="btn ${S.sel==='passe'?'g':''}" onclick="pay()">${S.sel==='passe'?'QUERO O PASSE':'ENTRAR NO GRUPO'} · PIX</button><div class="tot">Total: <b style="color:#fff">${brl(total())}</b></div>`;
+}
+function pay(){
+ const o=S.sel==='grupo'?G:P;
+ if(S.mode==='B'&&!S.asked){S.asked=true;document.getElementById('bd').innerHTML=`<div style="font-size:11px;font-weight:900;color:#f5d067;letter-spacing:1px">ESPERA! SÓ AGORA</div><h2 style="margin-top:8px">Quer ${S.sel==='grupo'?'o grupo':'todos os grupos'} <span style="color:#f5d067">pra sempre?</span></h2><div class="ds" style="font-size:13.5px;margin-top:8px">Em vez de 30 dias, paga 1 vez e nunca mais.</div><div style="font-size:26px;font-weight:900;color:#f5d067;margin-top:12px">+${brl(o.vit)}</div><button class="btn g" onclick="S.vit=true;pix()">QUERO PRA SEMPRE</button><br><button class="no" onclick="pix()">Não, obrigado</button>`;return}
+ pix();
+}
+function pix(){document.getElementById('bd').innerHTML=`<h2>Seu Pix está pronto!</h2><div class="tot" style="font-size:15px;margin:10px 0">Total: <b style="color:#fff">${brl(total())}</b></div><button class="btn">COPIAR CÓDIGO PIX</button><br><button class="no" onclick="S.asked=false;S.vit=S.bump=false;draw()">voltar ao início da prévia</button>`}
+draw();
+</script></body></html>

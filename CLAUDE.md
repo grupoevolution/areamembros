@@ -843,6 +843,14 @@ R$ X 💗" abre a tela de copiar (`/?pix=1&fb=<suporte>` → `MVCk.pending`); ve
 a sequência do funil (outras modelos chamando, notificações, chamada) só começa DEPOIS do e-mail — anônimo fica só na
 conversa de entrada (`tryTriggerCallAfterLogin` sai cedo se anônimo; os tempos contam a partir do e-mail). Isso DESFAZ o
 ajuste de 04/11 ("dispara ao criar a sessão anônima"). Não voltar atrás sem o dono pedir.
+**12/12 (tarde) — VITALÍCIO NÃO APARECIA (descoberta importante):** em produção NENHUMA oferta vence (Kirvano vende
+VIP, Premium, grupos e passe como pagamento ÚNICO = pra sempre; só o Status VIP é semanal). A caixinha do vitalício só
+aparece "onde o plano vence", então nunca aparecia. Solução pronta (commit e9cce77, PRECISA DEPLOY): campo por categoria
+no painel "Sem o vitalício o acesso vale N dias" (`cats.<cat>.days`; vazio = pra sempre = sem caixinha). Vale só pro Pix do
+app (item do Pix leva `:D30`); cartão/Kirvano continua pra sempre. AGUARDANDO O DONO decidir os dias (sugestão 30).
+Caixinhas em produção: chats agora → Grupinho da cidade (204); reservas preenchidas (grupos → Grupinho VIP 183; chamada →
+Fabiane 141; catálogo → Aninha 91). Prévia `previas/previa-grupo-passe.html` (grupo com PASSE como opção) aguardando OK —
+só depois trocar o popup antigo dos grupos.
 11/12 (noite): PIXEL POR BM NO AR e testado pelo dono (todos ✅). Sem token por pixel: o app manda o evento pro Argos
 (`POST /api/claude/capi`) e ele envia com a chave da BM; pixel escolhido por BM no painel (`meta_bm_pixels.choice`);
 botão "Testar pixels" (evento de teste). Token colado só se algum pixel falhar. Próximo: prévias dos checkouts.
