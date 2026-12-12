@@ -828,6 +828,12 @@ levava o plano escolhido (o servidor não mandava o link do plano pro app); conv
 das últimas 48h (a consulta nova varria todas as visitas do funil a cada e-mail = peso); popup antigo do Pix (pares do
 Clube) trata "pago mas não liberou" como pago. Sabido/aceito: Pix novo aposenta Pix pendente de OUTRO produto do mesmo
 e-mail (3h); teste com Stripe real só depois do deploy (Pix pequeno).
+**12/12 — CAIXINHAS preenchidas em PRODUÇÃO (pelo painel, a pedido do dono; modo segue DESLIGADO até ele ligar):** grupos e
+encontros → Grupinho da cidade (oferta 204, +14,90 de 24,90) · passe → VIP no chat (52, +24,90) · chats e catálogo → chamada
+da Amandinha (198, +14,90 de 19,90) · chamada → Conteúdos da Dudinha (138, +14,90 de 19,90) · vídeos → Clube das Casadas (177,
++14,90 de 19,90) · presentes sem caixinha. CAIXINHA RESERVA (`bump2`, commit 7a39303, PRECISA DE DEPLOY e depois salvar no
+painel): grupos → Grupinho VIP (183, +19,90 de 49,90; é o que aparece pra quem compra o Grupinho da cidade) · chamada → Fabiane
+(141) · catálogo → chamada da Aninha (91). Preços das caixinhas foram escolha do Claude: dono pode trocar.
 11/12 (noite): PIXEL POR BM NO AR e testado pelo dono (todos ✅). Sem token por pixel: o app manda o evento pro Argos
 (`POST /api/claude/capi`) e ele envia com a chave da BM; pixel escolhido por BM no painel (`meta_bm_pixels.choice`);
 botão "Testar pixels" (evento de teste). Token colado só se algum pixel falhar. Próximo: prévias dos checkouts.
