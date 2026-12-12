@@ -128,7 +128,8 @@ h2{font-size:21px;font-weight:900;line-height:1.15}
 .gpl div{display:flex;gap:7px;align-items:center;background:#0e0e0e;border:1px solid #2a2a2a;border-radius:10px;padding:5px 7px;font-size:11.5px;font-weight:700;color:#ddd}
 .gpl i{flex:0 0 26px;height:26px;border-radius:50%;background-size:cover;background-position:center}
 .gpl .mr{justify-content:center;color:#f5d067;grid-column:1/-1}
-.vp{height:210px;background-size:cover;background-position:center 25%;position:relative}
+.modal.sq{max-width:330px}
+.vp{height:150px;background-size:cover;background-position:center 25%;position:relative}
 .vp:after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 35%,#141414)}
 .vp .inf{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);z-index:2;width:66px;height:66px;border-radius:50%;background:linear-gradient(135deg,#f5d067,#e8a93b);display:flex;align-items:center;justify-content:center;font-size:32px;box-shadow:0 0 30px rgba(245,208,103,.5)}
 /* passe visual 2 */
@@ -156,7 +157,7 @@ h2{font-size:21px;font-weight:900;line-height:1.15}
 .icons3 div{width:84px;font-size:11px;color:#ccc;text-align:center}
 .icons3 div i{display:flex;width:46px;height:46px;margin:0 auto 4px;border-radius:14px;background:#1f1f1f;align-items:center;justify-content:center;font-size:21px;font-style:normal}
 .icons3 div.off{opacity:.28}
-.ask{font-size:13px;font-weight:800;color:#ddd;margin:12px 0 8px;text-align:left}
+.ask{font-size:14px;font-weight:900;color:#fff;margin:12px 0 10px;text-align:center}
 .opt2{display:flex;align-items:center;gap:10px;border:2px solid #333;border-radius:16px;padding:12px 12px;background:#0e0e0e;position:relative;margin-bottom:10px;text-align:left;transition:.15s}
 .opt2:active{transform:scale(.98)}
 .opt2.sel{border-color:#3ee07f;background:rgba(62,224,127,.08);box-shadow:0 0 18px rgba(62,224,127,.2)}
@@ -187,7 +188,7 @@ const CK='<svg width="14" height="14" viewBox="0 0 24 24" fill="#000"><path d="M
 const C={
  grupos:{nome:'Grupos',bg:P2,item:'Clube das Casadas (mensal)',base:19.90,
   bump:{rb:'SÓ NESTA TELA',img:P3,t:'+ Grupinho da sua cidade',d:'Mulheres daqui perto. De <s>R$24,90</s> por',v:14.90,item:'Grupinho da sua cidade'},
-  pre:{img:P1,hd:'⚡ ANTES DE PAGAR',h:'Quer ficar pra sempre?',t:'Clube VITALÍCIO',short:'Acesso pra sempre, nunca mais paga',d:'',li:['Acesso pra sempre ao Clube das Casadas','Todo conteúdo novo incluso','Sem renovação, sem cobrança todo mês'],v:14.90,item:'Vitalício (Clube das Casadas)',yes:'ADICIONAR VITALÍCIO',no:'Não, só o mensal'},
+  pre:{img:P1,hd:'⚡ ANTES DE PAGAR',h:'Quer ficar pra sempre?',t:'Clube VITALÍCIO',short:'Clube das Casadas liberado pra sempre',d:'',li:['Acesso pra sempre ao Clube das Casadas','Todo conteúdo novo incluso','Sem renovação, sem cobrança todo mês'],v:14.90,item:'Vitalício (Clube das Casadas)',yes:'ADICIONAR VITALÍCIO',no:'Não, só o mensal'},
   html:()=>`<div class="hero fade"><div class="ph a" style="background-image:url(${P1})"></div><div class="ph b" style="background-image:url(${P2})"></div><div class="ph c" style="background-image:url(${P3})"></div><div class="tag">🔥 38 CASADAS ONLINE AGORA</div></div>
   <div class="body"><h2>Clube das Casadas</h2><div class="sub">Libera na hora, direto aqui no app</div><div class="price"><s>R$ 39,90</s><b>R$ 19,90</b></div><div class="off">50% OFF SÓ HOJE</div>${BUMP()}<div class="total">Total: <b id="tot"></b></div><div class="btn" onclick="pay()">PAGAR COM PIX</div>${MAIL}<a class="lnk">Prefiro cartão</a><div class="safe">🔒 Discreto: ninguém fica sabendo</div></div>`},
  passe:{nome:'Passe',bg:P3,item:'Passe VIP: todos os grupos',base:67.90,
@@ -199,17 +200,17 @@ const C={
   <div class="body"><h2>Libere TODOS os grupos</h2><div class="price" style="margin-top:6px"><s>R$ 197,00</s><b>R$ 67,90</b></div>${BUMP()}<div class="total">Total: <b id="tot"></b></div><div class="btn" onclick="pay()">PAGAR COM PIX</div>${MAIL}</div>`},
  chats:{nome:'VIP / Premium',bg:P1,gold:true,plans:[{k:'prem',nm:'PREMIUM',v:49.90},{k:'vip',nm:'VIP',v:24.90}],
   bump:{rb:'OFERTA DE HOJE',img:P1,t:'+ Chamada de vídeo com a Laiane',d:'Ela te liga hoje. De <s>R$39,90</s> por',v:19.90,item:'Chamada com a Laiane'},
-  pre:{img:P2,hd:'👑 ANTES DE PAGAR',h:'Nunca mais pague mensalidade',t:'Acesso VITALÍCIO',short:'Nunca mais paga mensalidade',d:'',li:['Tudo do seu plano, pra sempre','Sem renovação, sem cobrança todo mês'],v:19.90,vByPlan:{prem:19.90,vip:14.90},item:'Vitalício',yes:'ADICIONAR VITALÍCIO',no:'Não, só o mensal'},
+  pre:{img:P2,hd:'👑 ANTES DE PAGAR',h:'Nunca mais pague mensalidade',t:'Acesso VITALÍCIO',short:'Seu plano liberado pra sempre',d:'',li:['Tudo do seu plano, pra sempre','Sem renovação, sem cobrança todo mês'],v:19.90,vByPlan:{prem:19.90,vip:14.90},item:'Vitalício',yes:'ADICIONAR VITALÍCIO',no:'Não, só o mensal'},
   html:()=>VIS===1?`<div class="hero fade" style="height:170px"><div class="ph a" style="background-image:url(${P2})"></div><div class="ph b" style="background-image:url(${P1})"></div><div class="ph c" style="background-image:url(${P3})"></div><div class="tag">📍 38 PERTO DE VOCÊ ONLINE</div></div>
   <div class="body" style="padding-top:2px"><h2>Continue com a Laiane<br><span style="color:#f5d067">e com todas as outras</span></h2>
-  <div class="ask">👇 Escolha seu plano</div>
+  <div class="ask">Escolha seu plano 👇</div>
   <div class="opt2 pr ${S.plan==='prem'?'sel':''}" onclick="plan('prem')"><div class="rib">👑 MAIS ESCOLHIDO</div>
    <div class="rad">${S.plan==='prem'?'<svg width="16" height="16" viewBox="0 0 24 24" fill="#000"><path d="M9 16.2l-4.2-4.2L3.4 13.4 9 19 21 7l-1.4-1.4z"/></svg>':''}</div>
-   <div class="mid"><div class="nm">PREMIUM</div><div class="fc">${[P1,P2,P3,P2].map(u=>`<i style="background-image:url(${u})"></i>`).join('')}<b>+214</b></div><div class="ds">Conversas + chamadas + vídeos</div></div>
+   <div class="mid"><div class="nm">PREMIUM</div><div class="fc">${[P1,P2,P3,P2].map(u=>`<i style="background-image:url(${u})"></i>`).join('')}<b>+214</b></div><div class="ds">Chats, chamadas de vídeo e lives</div></div>
    <div class="pz"><s>97,00</s><b>49,90</b></div></div>
   <div class="opt2 ${S.plan==='vip'?'sel':''}" onclick="plan('vip')">
    <div class="rad">${S.plan==='vip'?'<svg width="16" height="16" viewBox="0 0 24 24" fill="#000"><path d="M9 16.2l-4.2-4.2L3.4 13.4 9 19 21 7l-1.4-1.4z"/></svg>':''}</div>
-   <div class="mid"><div class="nm">VIP</div><div class="fc">${[P1,P3,P2].map(u=>`<i style="background-image:url(${u})"></i>`).join('')}</div><div class="ds">Conversa liberada em todos os chats</div></div>
+   <div class="mid"><div class="nm">VIP</div><div class="fc">${[P1,P3,P2].map(u=>`<i style="background-image:url(${u})"></i>`).join('')}</div><div class="ds">Converse à vontade em todos os chats</div></div>
    <div class="pz"><b>24,90</b></div></div>
   ${BUMP()}<div class="total">Total: <b id="tot"></b></div><div class="btn ${S.plan==='prem'?'goldb':''}" onclick="pay()">QUERO O ${S.plan==='prem'?'PREMIUM':'VIP'} · PIX</div>${MAIL}</div>`
   :`<div class="vid fade" style="height:230px"><div class="f" style="background-image:url(${P1})"></div><div class="f" style="background-image:url(${P2})"></div><div class="f" style="background-image:url(${P3})"></div><div class="live"><i></i> 214 ONLINE</div></div>
@@ -268,10 +269,11 @@ function menu(){document.querySelectorAll('#segM button').forEach(b=>b.classList
 let tmr;
 function draw(){const c=C[cat],m=document.getElementById('m');document.getElementById('bg').style.backgroundImage=`url(${c.bg})`;document.getElementById('note').textContent=NOTES[cat];clearInterval(tmr);
  if(S.step==='offer'){m.innerHTML=`<div class="modal ${c.gold?'gold':''}">${X}${c.html()}</div>`;upd();return}
- if(S.step==='pre'){const p=c.pre;m.innerHTML=`<div class="modal">${X}<div class="vp" style="background-image:url(${p.img})"><div class="inf">♾️</div></div>
-  <div class="pre" style="padding-top:6px"><h2 style="font-size:24px">${p.t}</h2><div class="sub" style="margin:6px 0 4px">${p.short}</div>
-  <div class="addp" style="margin:6px 0 2px"><b style="font-size:34px">+${R(pv())}</b></div>
-  <div class="btn goldb" onclick="vit(true)">QUERO VITALÍCIO</div><div class="btn2" onclick="vit(false)">${p.no}</div></div></div>`;return}
+ if(S.step==='pre'){const p=c.pre;m.innerHTML=`<div class="modal sq">${X}<div class="vp" style="background-image:url(${p.img})"><div class="inf">♾️</div></div>
+  <div class="pre" style="padding-top:14px"><div class="hd">ESPERA! SÓ AGORA 🔥</div>
+  <h2 style="font-size:22px;margin-top:8px">Por mais <span style="color:#f5d067">${R(pv())}</span><br>você nunca mais paga</h2>
+  <div class="sub" style="margin:6px 0 0">${p.short}</div>
+  <div class="btn goldb" onclick="vit(true)">QUERO PRA SEMPRE</div><div class="btn2" onclick="vit(false)">${p.no}</div></div></div>`;return}
  if(S.step==='pix'){const its=[[baseItem(),base()]];if(S.bump)its.push([c.bump.item,c.bump.v]);if(S.vit)its.push([c.pre.item,pv()]);
   m.innerHTML=`<div class="modal">${X}<div class="top2"><div class="ring"><svg width="30" height="30" viewBox="0 0 24 24" fill="#3ee07f"><path d="M12 2l3 3-3 3-3-3zm0 14l3 3-3 3-3-3zM2 12l3-3 3 3-3 3zm14 0l3-3 3 3-3 3z"/></svg></div>
   <h2>Pix gerado: ${R(total())}</h2><div class="items">${its.map(i=>`<div><span>${i[0]}</span><b>${R(i[1])}</b></div>`).join('')}</div>
