@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Simulador de checkout</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,Segoe UI,Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+html,body{background:#000;color:#fff;min-height:100%}
+.menu{position:sticky;top:0;z-index:50;background:#0b0b0e;border-bottom:1px solid #222;padding:8px 8px 8px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.menu::-webkit-scrollbar{display:none}
+.menu button{flex:0 0 auto;border:1px solid #333;background:#151515;color:#ccc;border-radius:20px;padding:8px 13px;font-size:13px;font-weight:800}
+.menu button.on{background:#e50914;border-color:#e50914;color:#fff}
+.opts{display:flex;gap:8px;align-items:center;justify-content:center;padding:8px;font-size:12px;color:#999;background:#0b0b0e;border-bottom:1px solid #1a1a1a}
+.opts label{display:flex;gap:5px;align-items:center}
+.opts button{border:1px solid #333;background:#151515;color:#ccc;border-radius:8px;padding:5px 9px;font-size:12px;font-weight:700}
+.stage{position:relative;min-height:calc(100vh - 90px);display:flex;align-items:center;justify-content:center;padding:18px 10px 30px;overflow:hidden}
+.stage .bg{position:absolute;inset:0;background-size:cover;background-position:center;filter:blur(12px) brightness(.32);transform:scale(1.15)}
+.modal{position:relative;width:100%;max-width:360px;background:#141414;border-radius:24px;overflow:hidden;border:1px solid rgba(229,9,20,.35);box-shadow:0 0 50px rgba(229,9,20,.28);animation:pop .35s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:scale(.85);opacity:0}}
+.modal.gold{background:linear-gradient(165deg,#2a0608 0%,#141414 42%);border-color:rgba(245,208,103,.45)}
+.x{position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:6}
+.body{padding:10px 18px 18px;text-align:center}
+h2{font-size:21px;font-weight:900;line-height:1.15}
+.sub{color:#999;font-size:13px;margin:4px 0 10px}
+.price{display:flex;align-items:baseline;justify-content:center;gap:10px}
+.price s{color:#777;font-size:15px}.price b{font-size:32px;font-weight:900;color:#3ee07f}
+.off{display:inline-block;background:rgba(62,224,127,.14);color:#3ee07f;font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:8px;margin-top:4px}
+.btn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;border:0;border-radius:16px;padding:16px;font-size:17px;font-weight:900;color:#fff;background:linear-gradient(90deg,#1fc767,#3ee07f);margin-top:12px;box-shadow:0 6px 24px rgba(62,224,127,.35);animation:p 1.6s infinite}
+.btn.goldb{background:linear-gradient(90deg,#f5d067,#e8a93b);color:#000;box-shadow:0 6px 24px rgba(245,208,103,.35)}
+@keyframes p{50%{transform:scale(1.03)}}
+.btn2{display:block;width:100%;border:1.5px solid #3a3a3a;border-radius:14px;padding:13px;font-size:14px;font-weight:800;color:#aaa;background:transparent;margin-top:8px}
+.mail{font-size:12px;color:#888;margin-top:9px}
+.lnk{display:block;color:#888;font-size:12.5px;margin-top:8px;text-decoration:underline}
+.safe{display:flex;gap:6px;justify-content:center;align-items:center;color:#777;font-size:11px;margin-top:10px}
+.proof{font-size:11.5px;color:#f5d067;margin-top:8px}
+.live{position:absolute;top:10px;left:10px;z-index:4;background:#e50914;font-size:10.5px;font-weight:900;padding:4px 9px;border-radius:7px;display:flex;gap:5px;align-items:center}
+.live i{width:7px;height:7px;border-radius:50%;background:#fff;animation:bk 1s infinite}@keyframes bk{50%{opacity:.2}}
+.tag{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);z-index:3;background:#e50914;font-size:11px;font-weight:900;padding:5px 12px;border-radius:20px;white-space:nowrap}
+.chip{display:inline-flex;gap:6px;align-items:center;background:#1f1f1f;border-radius:20px;padding:5px 10px;font-size:11.5px;color:#ccc;margin:2px}
+/* bump */
+.bump{display:flex;gap:10px;align-items:center;text-align:left;margin-top:12px;border:2px dashed #f5d067;background:rgba(245,208,103,.07);border-radius:14px;padding:10px;position:relative;transition:.2s}
+.bump.on{border-style:solid;border-color:#3ee07f;background:rgba(62,224,127,.09)}
+.bump .ck{flex:0 0 24px;height:24px;border-radius:7px;border:2px solid #f5d067;display:flex;align-items:center;justify-content:center;animation:ckp 1.3s infinite}
+.bump.on .ck{background:#3ee07f;border-color:#3ee07f;animation:none}
+@keyframes ckp{50%{box-shadow:0 0 0 6px rgba(245,208,103,.25)}}
+.bump .th{flex:0 0 50px;height:50px;border-radius:10px;background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center;font-size:24px;background-color:#2a1a1a}
+.bump .tx{flex:1;font-size:12.5px;color:#ddd;line-height:1.3}
+.bump .tx b{color:#fff;font-size:13px}.bump .tx em{font-style:normal;color:#3ee07f;font-weight:900}
+.bump .rb{position:absolute;top:-9px;left:12px;background:#f5d067;color:#000;font-size:9.5px;font-weight:900;padding:2px 7px;border-radius:6px}
+.total{font-size:12.5px;color:#aaa;margin-top:8px}.total b{color:#fff}
+/* mídia */
+.hero{height:180px;position:relative;overflow:hidden}
+.hero .ph{position:absolute;width:30%;height:150px;border-radius:14px;background-size:cover;background-position:center;border:2px solid rgba(255,255,255,.85);box-shadow:0 8px 24px rgba(0,0,0,.6)}
+.hero .a{left:6%;top:24px;transform:rotate(-9deg)}.hero .b{left:35%;top:12px;z-index:2}.hero .c{left:64%;top:24px;transform:rotate(9deg)}
+.fade:after{content:'';position:absolute;left:0;right:0;bottom:0;height:80px;background:linear-gradient(transparent,#141414)}
+.vid{height:190px;position:relative;overflow:hidden}
+.vid .f{position:absolute;inset:0;background-size:cover;background-position:center 25%;opacity:0;animation:kb 9s infinite}
+.vid .f:nth-child(2){animation-delay:3s}.vid .f:nth-child(3){animation-delay:6s}
+@keyframes kb{0%{opacity:0;transform:scale(1)}8%{opacity:1}33%{opacity:1}41%{opacity:0;transform:scale(1.12)}100%{opacity:0}}
+.zoomf{position:absolute;inset:0;background-size:cover;background-position:center 20%;animation:zoom 6s ease-in-out infinite alternate}
+@keyframes zoom{to{transform:scale(1.12)}}
+.who{position:absolute;left:0;right:0;bottom:10px;z-index:3;text-align:center}
+.who b{font-size:24px;font-weight:900;display:block}.who span{font-size:12.5px;color:#ddd}
+.likes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:16px 14px 4px;position:relative}
+.likes div{aspect-ratio:3/4;border-radius:12px;background-size:cover;background-position:center;filter:blur(7px)}
+.likes div:first-child{filter:none}
+.heart{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:3;background:#e50914;border-radius:50%;width:56px;height:56px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 30px rgba(229,9,20,.7)}
+.thumbs,.strip{display:flex;gap:6px;margin-top:10px}
+.thumbs div{flex:1;aspect-ratio:9/14;border-radius:10px;background-size:cover;background-position:center;position:relative}
+.thumbs div:after{content:'▶';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:18px;text-shadow:0 0 8px #000}
+.strip div{flex:1;height:62px;border-radius:9px;background-size:cover;background-position:center;filter:blur(4px)}.strip div:first-child{filter:none}
+.cover{height:200px;background-size:cover;background-position:center 25%;position:relative}
+.face{width:72px;height:72px;border-radius:50%;background-size:cover;background-position:center;margin:18px auto 6px;border:3px solid #e50914;box-shadow:0 0 24px rgba(229,9,20,.5)}
+.gifts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.gift{border:2px solid #2a2a2a;border-radius:14px;padding:9px 4px 8px;background:#0e0e0e;font-size:11px;color:#bbb}
+.gift .em{font-size:27px;display:block}.gift b{display:block;color:#fff;font-size:12.5px;margin-top:2px}
+.gift.sel{border-color:#f5d067;background:rgba(245,208,103,.09)}
+/* planos */
+.near{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:8px}
+.near .main{width:60px;height:60px;border-radius:50%;background-size:cover;background-position:center;border:3px solid #3ee07f;position:relative}
+.near .main span{position:absolute;bottom:-8px;left:50%;transform:translateX(-50%);background:#3ee07f;color:#000;font-size:9.5px;font-weight:900;padding:1px 6px;border-radius:6px}
+.near .plus{font-size:22px;font-weight:900;color:#f5d067}
+.avs2{display:flex}.avs2 div{width:36px;height:36px;border-radius:50%;background-size:cover;background-position:center;border:2px solid #1d0a0b;margin-left:-11px;filter:blur(1.5px)}
+.avs2 div:first-child{margin-left:0}.avs2 .more{filter:none;background:#e50914;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900}
+.pl2{display:flex;flex-direction:column;gap:9px;margin-top:12px;text-align:left}
+.pc{border:2px solid #2a2a2a;border-radius:16px;padding:12px;background:#0e0e0e;position:relative}
+.pc.prem{border-color:#f5d067;background:linear-gradient(135deg,rgba(245,208,103,.13),rgba(229,9,20,.08));box-shadow:0 0 24px rgba(245,208,103,.22)}
+.pc .rw{display:flex;align-items:center;gap:10px}
+.pc .rd{flex:0 0 22px;height:22px;border-radius:50%;border:2px solid #555}
+.pc.sel .rd{border-color:#3ee07f;background:radial-gradient(#3ee07f 45%,transparent 50%)}
+.pc .nm{font-weight:900;font-size:16px;flex:1}.pc .nm small{display:block;font-size:11.5px;color:#999;font-weight:600}
+.pc .pv{text-align:right}.pc .pv s{display:block;font-size:11px;color:#777}.pc .pv b{font-size:20px;color:#3ee07f}
+.pc.prem .pv b{color:#f5d067}
+.pc .rib{position:absolute;top:-10px;right:12px;background:linear-gradient(90deg,#f5d067,#e8a93b);color:#000;font-size:10px;font-weight:900;padding:2px 9px;border-radius:7px}
+.pc .fe{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;margin-top:9px;font-size:11.5px;color:#ddd}
+.pc .fe span:before{content:'✔ ';color:#3ee07f;font-weight:900}
+.pc.prem .fe span:before{color:#f5d067}
+.pc .fe span.no{color:#555;text-decoration:line-through}.pc .fe span.no:before{content:'✕ ';color:#555}
+/* oferta antes de pagar */
+.pre{padding:24px 18px 18px;text-align:center}
+.pre .hd{display:inline-block;background:#f5d067;color:#000;font-size:11px;font-weight:900;padding:4px 10px;border-radius:8px}
+.pre h2{margin-top:10px}
+.offer{margin-top:12px;border:2px solid #f5d067;border-radius:16px;overflow:hidden;text-align:left;background:#0e0e0e;box-shadow:0 0 26px rgba(245,208,103,.18)}
+.offer .im{height:120px;background-size:cover;background-position:center 25%;position:relative}
+.offer .im:after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 40%,#0e0e0e)}
+.offer .ct{padding:10px 12px 12px}.offer h3{font-size:16px}.offer p{font-size:12.5px;color:#bbb;margin-top:3px}
+.offer ul{list-style:none;font-size:12.5px;color:#ddd;margin-top:6px}.offer li{margin-bottom:3px}
+.addp{display:flex;justify-content:center;align-items:baseline;gap:6px;margin-top:8px}
+.addp b{font-size:26px;color:#f5d067;font-weight:900}.addp span{font-size:12px;color:#999}
+/* pix */
+.top2{padding:24px 18px 0;text-align:center}
+.ring{width:62px;height:62px;margin:0 auto 10px;border-radius:50%;background:rgba(62,224,127,.15);display:flex;align-items:center;justify-content:center;animation:pulse 1.6s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(62,224,127,.5)}100%{box-shadow:0 0 0 18px rgba(62,224,127,0)}}
+.copybox{margin:12px 0 0;background:#000;border:1px dashed #444;border-radius:12px;padding:10px 12px;font-family:monospace;font-size:11px;color:#888;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+.steps{text-align:left;margin:14px 0 0}
+.st{display:flex;gap:12px;align-items:center;margin-bottom:9px;font-size:13.5px}
+.n{flex:0 0 26px;height:26px;border-radius:50%;background:#e50914;font-weight:900;font-size:13px;display:flex;align-items:center;justify-content:center}
+.warn{display:flex;gap:10px;text-align:left;background:rgba(245,208,103,.1);border:1px solid rgba(245,208,103,.35);border-radius:12px;padding:10px 12px;font-size:12.5px;color:#eee;margin-top:4px}
+.timer{font-size:13px;color:#f5d067;margin-top:8px}
+.items{background:#0e0e0e;border-radius:12px;padding:8px 12px;margin-top:10px;text-align:left;font-size:12.5px;color:#bbb}
+.items div{display:flex;justify-content:space-between;padding:3px 0}.items div b{color:#fff}
+.okc{width:84px;height:84px;border-radius:50%;background:#3ee07f;margin:26px auto 12px;display:flex;align-items:center;justify-content:center;animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+.conf{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.conf i{position:absolute;top:-10px;width:8px;height:14px;border-radius:2px;animation:fall 2.4s linear infinite}
+@keyframes fall{to{transform:translateY(560px) rotate(540deg)}}
+.note{max-width:360px;margin:0 auto;padding:0 14px 30px;font-size:12px;color:#777;text-align:center;line-height:1.5}
+</style></head><body>
+<div class="menu" id="menu"></div>
+<div class="opts"><label><input type="checkbox" id="preOn" checked> Oferta antes de pagar (teste)</label><button onclick="go()">↺ Recomeçar</button></div>
+<div class="stage"><div class="bg" id="bg"></div><div id="m"></div></div>
+<div class="note" id="note"></div>
+
+<script>
+const P1="https://midia.b-cdn.net/IAGO%20GRUPOS/GRUPO%20VIP/image%20-%202026-07-09T204714.963.jpeg",
+      P2="https://midia.b-cdn.net/IAGO%20GRUPOS/GRUPO%20VIP/sexy/26StSraH.jpeg",
+      P3="https://midia.b-cdn.net/IAGO%20GRUPOS/GRUPO%20VIP/sexy/image%20-%202026-07-05T015643.962.png";
+const R=v=>'R$ '+v.toFixed(2).replace('.',',');
+const X='<div class="x" onclick="go()"><svg width="14" height="14" viewBox="0 0 24 24" stroke="#fff" stroke-width="3"><path d="M5 5l14 14M19 5L5 19"/></svg></div>';
+const MAIL='<div class="mail">Acesse usando o seu e-mail joao•••@gmail.com</div>';
+const CK='<svg width="14" height="14" viewBox="0 0 24 24" fill="#000"><path d="M9 16.2l-4.2-4.2L3.4 13.4 9 19 21 7l-1.4-1.4z"/></svg>';
+
+// ── CATEGORIAS (preços editáveis aqui) ──
+const C={
+ grupos:{nome:'Grupos',bg:P2,item:'Clube das Casadas (mensal)',base:19.90,
+  bump:{rb:'SÓ NESTA TELA',img:P3,t:'+ Grupinho da sua cidade',d:'Mulheres daqui perto. De <s>R$24,90</s> por',v:14.90,item:'Grupinho da sua cidade'},
+  pre:{img:P1,hd:'⚡ ANTES DE PAGAR',h:'Quer ficar pra sempre?',t:'Acesso VITALÍCIO',d:'Some só um pouquinho e nunca mais paga mensalidade.',li:['Acesso pra sempre ao Clube das Casadas','Todo conteúdo novo incluso','Sem renovação, sem cobrança todo mês'],v:14.90,item:'Vitalício (Clube das Casadas)',yes:'ADICIONAR VITALÍCIO',no:'Não, só o mensal'},
+  html:()=>`<div class="hero fade"><div class="ph a" style="background-image:url(${P1})"></div><div class="ph b" style="background-image:url(${P2})"></div><div class="ph c" style="background-image:url(${P3})"></div><div class="tag">🔥 38 CASADAS ONLINE AGORA</div></div>
+  <div class="body"><h2>Clube das Casadas</h2><div class="sub">Libera na hora, direto aqui no app</div><div class="price"><s>R$ 39,90</s><b>R$ 19,90</b></div><div class="off">50% OFF SÓ HOJE</div>${BUMP()}<div class="total">Total: <b id="tot"></b></div><div class="btn" onclick="pay()">PAGAR COM PIX</div>${MAIL}<a class="lnk">Prefiro cartão</a><div class="safe">🔒 Discreto: ninguém fica sabendo</div></div>`},
+ chats:{nome:'VIP / Premium',bg:P1,gold:true,plans:[{k:'prem',nm:'PREMIUM',v:49.90},{k:'vip',nm:'VIP',v:24.90}],
+  bump:{rb:'OFERTA DE HOJE',img:P1,t:'+ Chamada de vídeo com a Laiane',d:'Ela te liga hoje. De <s>R$29,90</s> por',v:14.90,item:'Chamada com a Laiane'},
+  pre:{img:P2,hd:'👑 ANTES DE PAGAR',h:'Nunca mais pague mensalidade',t:'Acesso VITALÍCIO',d:'Some só um pouquinho e fica pra sempre.',li:['Tudo do seu plano, pra sempre','Sem renovação, sem cobrança todo mês'],v:19.90,item:'Vitalício',yes:'ADICIONAR VITALÍCIO',no:'Não, só o mensal'},
+  html:()=>`<div class="body" style="padding-top:20px">
+  <div class="near"><div class="main" style="background-image:url(${P1})"><span>Laiane</span></div><div class="plus">+</div><div class="avs2"><div style="background-image:url(${P2})"></div><div style="background-image:url(${P3})"></div><div style="background-image:url(${P1})"></div><div style="background-image:url(${P3})"></div><div class="more">+38</div></div></div>
+  <h2 style="font-size:20px;margin-top:12px">Continue com a Laiane e converse com <span style="color:#f5d067">mais 38 mulheres perto de você</span> 📍</h2>
+  <div class="sub" style="margin-bottom:4px">São Paulo e região · 214 online no app agora</div>
+  <div class="pl2">
+   <div class="pc prem ${S.plan==='prem'?'sel':''}" onclick="plan('prem')"><div class="rib">👑 MAIS ESCOLHIDO</div><div class="rw"><div class="rd"></div><div class="nm">PREMIUM<small>Ela + todas as mulheres do app</small></div><div class="pv"><s>R$ 97,00</s><b>R$ 49,90</b></div></div>
+    <div class="fe"><span>Conversa com a Laiane</span><span>+38 perto de você</span><span>Todas as 214 do app</span><span>Chamadas de vídeo</span><span>Vídeos e lives</span><span>Fotos sem bloqueio</span></div></div>
+   <div class="pc vip ${S.plan==='vip'?'sel':''}" onclick="plan('vip')"><div class="rw"><div class="rd"></div><div class="nm">VIP<small>Só a conversa com ela</small></div><div class="pv"><b>R$ 24,90</b></div></div>
+    <div class="fe"><span>Conversa com a Laiane</span><span>Fotos no chat</span><span class="no">Chamadas de vídeo</span><span class="no">Mulheres perto de você</span></div></div>
+  </div>${BUMP()}<div class="total">Total: <b id="tot"></b></div><div class="btn goldb" onclick="pay()">CONTINUAR · PIX</div>${MAIL}<div class="proof">🔥 127 viraram Premium hoje</div></div>`},
+ chamada:{nome:'Chamada',bg:P2,item:'Chamada de vídeo com a Suzy',base:32.90,
+  bump:{rb:'SÓ PRA QUEM ATENDE',img:P3,t:'+ Pack privado da Suzy',d:'As fotos que ela não posta em lugar nenhum.',v:14.90,item:'Pack privado da Suzy'},
+  pre:null,
+  html:()=>`<div class="vid" style="height:250px"><div class="zoomf" style="background-image:url(${P2})"></div><div class="live"><i></i> ONLINE AGORA</div><div class="fade" style="position:absolute;inset:0"></div><div class="who"><b>Suzy</b><span>quer fazer uma chamada de vídeo com você</span></div></div>
+  <div class="body"><div><span class="chip">📹 Só vocês dois</span><span class="chip">🔒 Ninguém vê</span></div><div class="price" style="margin-top:8px"><s>R$ 49,90</s><b>R$ 32,90</b></div>${BUMP()}<div class="total">Total: <b id="tot"></b></div>
+  <div class="btn" onclick="pay()"><svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M17 10.5V7a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h12a1 1 0 001-1v-3.5l4 4v-11z"/></svg>ATENDER · PIX</div><div class="btn2" onclick="go()">Não quero agora</div>${MAIL}</div>`},
+ encontros:{nome:'Encontros',bg:P3,item:'Ver quem me curtiu',base:19.90,
+  bump:{rb:'APAREÇA PRIMEIRO',emo:'⭐',t:'+ Super curtida',d:'Você aparece primeiro pra elas + 5 mensagens diretas.',v:9.90,item:'Super curtida'},
+  pre:{img:P1,hd:'⚡ ANTES DE PAGAR',h:'Quer conversar com todas?',t:'Encontros VITALÍCIO',d:'Some só um pouquinho e fica pra sempre.',li:['Ver todas as curtidas, pra sempre','Novos matches todo dia'],v:14.90,item:'Vitalício (Encontros)',yes:'ADICIONAR VITALÍCIO',no:'Não, só o normal'},
+  html:()=>`<div class="likes">${[P1,P2,P3,P3,P1,P2].map(u=>`<div style="background-image:url(${u})"></div>`).join('')}<div class="heart"><svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M12 21l-1.4-1.3C5.4 15 2 12 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.4 22 8.5c0 3.5-3.4 6.5-8.6 11.2z"/></svg></div></div>
+  <div class="body"><h2>12 mulheres curtiram você</h2><div class="sub">Libere pra ver todas e conversar com quem deu match</div><div class="price"><s>R$ 39,90</s><b>R$ 19,90</b></div>${BUMP()}<div class="total">Total: <b id="tot"></b></div><div class="btn" onclick="pay()">VER QUEM ME CURTIU</div>${MAIL}</div>`},
+ videos:{nome:'Vídeos/Lives',bg:P2,item:'Vídeos e lives',base:19.90,
+  bump:{rb:'COMBO',img:P3,t:'+ Clube das Casadas',d:'O grupo mais ativo do app. De <s>R$29,90</s> por',v:14.90,item:'Clube das Casadas'},
+  pre:{img:P2,hd:'⚡ ANTES DE PAGAR',h:'Quer assistir pra sempre?',t:'Vídeos e lives VITALÍCIO',d:'Some só um pouquinho e nunca mais paga.',li:['Todos os vídeos novos','Live toda noite, pra sempre'],v:14.90,item:'Vitalício (Vídeos)',yes:'ADICIONAR VITALÍCIO',no:'Não, só o normal'},
+  html:()=>`<div class="vid fade"><div class="f" style="background-image:url(${P2})"></div><div class="f" style="background-image:url(${P3})"></div><div class="f" style="background-image:url(${P1})"></div><div class="live"><i></i> AO VIVO · 214 assistindo</div></div>
+  <div class="body"><h2>Vídeos e lives liberados</h2><div class="sub">+300 vídeos e live toda noite</div><div class="thumbs"><div style="background-image:url(${P3})"></div><div style="background-image:url(${P1})"></div><div style="background-image:url(${P2})"></div></div><div class="price" style="margin-top:10px"><s>R$ 39,90</s><b>R$ 19,90</b></div>${BUMP()}<div class="total">Total: <b id="tot"></b></div><div class="btn" onclick="pay()">ASSISTIR AGORA</div>${MAIL}</div>`},
+ catalogo:{nome:'Catálogo',bg:P1,item:'Conteúdos da Fabiane',base:19.90,
+  bump:{rb:'MAIS VENDIDO',img:P2,t:'+ Conteúdos da Dudinha',d:'Leve junto com desconto.',v:14.90,item:'Conteúdos da Dudinha'},
+  pre:null,
+  html:()=>`<div class="cover fade" style="background-image:url(${P1})"><div class="live" style="background:#111;border:1px solid #333"><i style="background:#3ee07f"></i> 86 fotos · 23 vídeos</div></div>
+  <div class="body"><h2>Conteúdos da Fabiane</h2><div class="strip">${[P1,P2,P3,P2].map(u=>`<div style="background-image:url(${u})"></div>`).join('')}</div><div class="price" style="margin-top:8px"><s>R$ 39,90</s><b>R$ 19,90</b></div>${BUMP()}<div class="total">Total: <b id="tot"></b></div><div class="btn" onclick="pay()">LIBERAR AGORA</div>${MAIL}</div>`},
+ presentes:{nome:'Presentes',bg:P2,gifts:[['🌹','Rosa',9.90],['💖','Coração',29.90],['🍾','Champanhe',59.90],['💎','Diamante',119.90],['💍','Joias',249.90],['👑','Coração dela',499.90]],
+  bump:{rb:'ELA VAI AMAR',emo:'💌',t:'+ Bilhete com o seu nome',d:'Ela agradece citando você e manda uma foto.',v:9.90,item:'Bilhete com o seu nome'},
+  pre:null,
+  html:()=>`<div class="face" style="background-image:url(${P2})"></div><div class="body" style="padding-top:0"><h2>Mande um presente pra Suzy</h2><div class="sub">Ela recebe na hora e te agradece</div>
+  <div class="gifts">${C.presentes.gifts.map((g,i)=>`<div class="gift ${S.gift===i?'sel':''}" onclick="gift(${i})"><span class="em">${g[0]}</span><b>${g[1]}</b>${R(g[2])}</div>`).join('')}</div>${BUMP()}<div class="total">Total: <b id="tot"></b></div><div class="btn" onclick="pay()">ENVIAR PRESENTE</div>${MAIL}</div>`},
+};
+const NOTES={grupos:'Grupos: o visual de hoje + caixinha + (teste) vitalício como valor a mais.',chats:'Toque nos cartões pra trocar VIP/Premium. A cidade e os números saem do app (IP do lead e modelos reais).',chamada:'No app: o vídeo da própria chamada roda no topo.',encontros:'Super curtida = recurso novo (pode ficar pra 2ª fase).',videos:'No app: vídeo curto (3–5 s, sem som) roda no topo.',catalogo:'A caixinha sugere o conteúdo mais vendido que ele ainda não tem.',presentes:'O do meio já vem marcado.'};
+
+let cat='grupos', S={};
+function BUMP(){const b=C[cat].bump;return `<div class="bump ${S.bump?'on':''}" onclick="tb()"><div class="rb">${b.rb}</div><div class="ck">${S.bump?CK:''}</div><div class="th" style="${b.img?`background-image:url(${b.img})`:''}">${b.emo||''}</div><div class="tx"><b>${b.t}</b><br>${b.d} <em>+${R(b.v)}</em></div></div>`}
+function base(){const c=C[cat];if(c.plans)return c.plans.find(p=>p.k===S.plan).v;if(c.gifts)return c.gifts[S.gift][2];return c.base}
+function baseItem(){const c=C[cat];if(c.plans)return (S.plan==='prem'?'Premium':'VIP')+' (mensal)';if(c.gifts)return 'Presente: '+c.gifts[S.gift][1];return c.item}
+function total(){let t=base();if(S.bump)t+=C[cat].bump.v;if(S.vit)t+=C[cat].pre.v;return t}
+function upd(){const e=document.getElementById('tot');if(e)e.textContent=R(total())}
+function tb(){S.bump=!S.bump;draw()}
+function plan(k){S.plan=k;draw()}
+function gift(i){S.gift=i;draw()}
+function go(c){if(c)cat=c;S={step:'offer',bump:false,vit:false,plan:'prem',gift:1};menu();draw();scrollTo(0,0)}
+function pay(){const c=C[cat];if(c.pre&&document.getElementById('preOn').checked){S.step='pre'}else S.step='pix';S.at=Date.now();draw()}
+function vit(y){S.vit=y;S.step='pix';S.at=Date.now();draw()}
+function menu(){document.getElementById('menu').innerHTML=Object.keys(C).map(k=>`<button class="${k===cat?'on':''}" onclick="go('${k}')">${C[k].nome}</button>`).join('')}
+let tmr;
+function draw(){const c=C[cat],m=document.getElementById('m');document.getElementById('bg').style.backgroundImage=`url(${c.bg})`;document.getElementById('note').textContent=NOTES[cat];clearInterval(tmr);
+ if(S.step==='offer'){m.innerHTML=`<div class="modal ${c.gold?'gold':''}">${X}${c.html()}</div>`;upd();return}
+ if(S.step==='pre'){const p=c.pre;m.innerHTML=`<div class="modal">${X}<div class="pre"><div class="hd">${p.hd}</div><h2>${p.h}</h2>
+  <div class="offer"><div class="im" style="background-image:url(${p.img})"></div><div class="ct"><h3>${p.t}</h3><p>${p.d}</p><ul>${p.li.map(i=>'<li>✔ '+i+'</li>').join('')}</ul>
+  <div class="addp"><b>+${R(p.v)}</b><span>a mais no seu pedido</span></div></div></div>
+  <div class="btn goldb" onclick="vit(true)">${p.yes} · +${R(p.v)}</div><div class="btn2" onclick="vit(false)">${p.no} · ${R(total())}</div>
+  <div class="safe">🔒 Você escolhe. Nada é adicionado sem o seu toque.</div></div></div>`;return}
+ if(S.step==='pix'){const its=[[baseItem(),base()]];if(S.bump)its.push([c.bump.item,c.bump.v]);if(S.vit)its.push([c.pre.item,c.pre.v]);
+  m.innerHTML=`<div class="modal">${X}<div class="top2"><div class="ring"><svg width="30" height="30" viewBox="0 0 24 24" fill="#3ee07f"><path d="M12 2l3 3-3 3-3-3zm0 14l3 3-3 3-3-3zM2 12l3-3 3 3-3 3zm14 0l3-3 3 3-3 3z"/></svg></div>
+  <h2>Pix gerado: ${R(total())}</h2><div class="items">${its.map(i=>`<div><span>${i[0]}</span><b>${R(i[1])}</b></div>`).join('')}</div>
+  <div class="copybox">00020101021226850014br.gov.bcb.pix2563qrpix.stripe.com/…</div>
+  <div class="btn" onclick="this.textContent='✔ CÓDIGO COPIADO';this.style.background='linear-gradient(90deg,#e50914,#ff3840)';setTimeout(()=>{S.step='paid';draw()},2200)">COPIAR CÓDIGO PIX</div>
+  <div class="steps"><div class="st"><div class="n">1</div>Abra o app do seu banco</div><div class="st"><div class="n">2</div>Escolha <b>&nbsp;Pix copia e cola</b></div><div class="st"><div class="n">3</div>Cole o código e confirme</div></div>
+  <div class="warn">⚠️ <span><b>Não é chave Pix!</b> Não use "Pagar com chave" nem "Transferir". Use a opção Copia e Cola.</span></div>
+  <div class="timer" id="tm"></div>${MAIL}<div style="height:16px"></div></div></div>`;
+  const t0=S.at;const tick=()=>{const s=Math.max(0,600-Math.floor((Date.now()-t0)/1000));const e=document.getElementById('tm');if(e)e.textContent='Desconto reservado por '+String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};tick();tmr=setInterval(tick,1000);return}
+ if(S.step==='paid'){const cols=['#3ee07f','#e50914','#f5d067','#fff'];m.innerHTML=`<div class="modal"><div class="conf">${Array.from({length:26},(_,i)=>`<i style="left:${i*4}%;background:${cols[i%4]};animation-delay:${(i%7)*.25}s"></i>`).join('')}</div><div class="body"><div class="okc"><svg width="40" height="40" viewBox="0 0 24 24" fill="#000"><path d="M9 16.2l-4.2-4.2L3.4 13.4 9 19 21 7l-1.4-1.4z"/></svg></div><h2>Pagamento confirmado!</h2><div class="sub">Tudo liberado na sua conta</div><div class="btn" onclick="go()">ENTRAR AGORA</div><div style="height:6px"></div></div></div>`}
+}
+go('grupos');
+</script>
+</body></html>

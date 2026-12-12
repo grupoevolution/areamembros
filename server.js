@@ -626,6 +626,12 @@ app.get('/chat-lab', (req, res) => {
     res.sendFile(path.join(__dirname, 'public/chat-lab.html'));
 });
 
+// SIMULADOR dos checkouts (11/12) — só prévia visual, nada é cobrado
+app.get('/previa-checkout', (req, res) => {
+    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+    res.sendFile(path.join(__dirname, 'public/previa-checkout.html'));
+});
+
 // Painel admin (na Fase 4 vai ficar em subdomínio separado,
 // por enquanto acessa via /admin em desenvolvimento)
 app.get('/admin', (req, res) => {
