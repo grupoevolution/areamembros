@@ -22199,7 +22199,7 @@ window.MVCk = (function () {
     }
     // true = o checkout do app cuidou (ou vai cuidar) do clique
     function tryOpen(url, email) {
-        if (!window.MV_ckOn || !/^https?:\/\/pay\.kirvano\.com\/[0-9a-f-]{36}/i.test(String(url || ''))) return false;
+        if (window.MV_ckOn === false || !/^https?:\/\/pay\.kirvano\.com\/[0-9a-f-]{36}/i.test(String(url || ''))) return false;
         css();
         const utmRaw = (String(url).match(/[?&]utm_content=([^&#]*)/) || [])[1];
         let ref = '';
@@ -22245,7 +22245,7 @@ window.MVCk = (function () {
     }
     // Esse link abre o checkout do app pra ESTE lead? (o popup antigo de planos pergunta antes de se mostrar)
     function probe(url, src) {
-        if (!window.MV_ckOn || !/^https?:\/\/pay\.kirvano\.com\/[0-9a-f-]{36}/i.test(String(url || ''))) return Promise.resolve(false);
+        if (window.MV_ckOn === false || !/^https?:\/\/pay\.kirvano\.com\/[0-9a-f-]{36}/i.test(String(url || ''))) return Promise.resolve(false);
         let u = url;
         try { u = window.MV_stampUtm(url, src); } catch (_) {}
         const utmRaw = (String(u).match(/[?&]utm_content=([^&#]*)/) || [])[1];
@@ -24004,7 +24004,7 @@ window.MVPaywall = (function () {
         }
         // CHECKOUT NO APP ligado: este popup de planos deixa de existir — vai direto pro popup do Pix
         // (pede o e-mail antes, se ainda não deu). Checkout desligado / lead fora da % → popup antigo.
-        if (!opts._legacy && window.MV_ckOn && window.MVCk && MVCk.probe) {
+        if (!opts._legacy && window.MV_ckOn !== false && window.MVCk && MVCk.probe) {
             const u0 = unlock || {};
             const pl0 = Array.isArray(u0.plans) ? (u0.plans.find(p => p && p.is_premium && p.checkout_url) || u0.plans.find(p => p && p.checkout_url)) : null;
             const url0 = (pl0 && pl0.checkout_url) || u0.checkout_url || '';
