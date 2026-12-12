@@ -128,7 +128,8 @@ router.post('/checkout/pix', optionalUser, async (req, res) => {
         const sp = require('../lib/stripe-pix');
         const out = await sp.createPixItems({
             items, total, email, utm,
-            extra: { cat: r.cat, var: r.variant },
+            // base = preço só do produto principal (sem vitalício/caixinha): o suporte mostra no botão "pagar só…"
+            extra: { cat: r.cat, var: r.variant, base: String(Math.round((items[0].amount - (items[0].vit_extra || 0)) * 100)) },
         });
         ck.logEvent({ vid: b.vid, email, cat: r.cat, variant: r.variant, product_id: r.product_id, step: 'pix',
                       amount: total, bump: items.length > 1, vit: items[0].lifetime === true, pi: out.pi.id });

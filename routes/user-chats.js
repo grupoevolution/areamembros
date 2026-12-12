@@ -2587,6 +2587,10 @@ async function deliverPixPendingToSupport(email, info) {
     const cfg = await getSupportConfig();
     const GREEN = '#1fa855';
     const prod = (info && info.product_name) ? String(info.product_name) : 'seu acesso';
+    // valor nos botões: "Copiar código Pix · R$ 39,80" / "Pagar só … · R$ 24,90"
+    const brl = v => (Number(v) > 0 ? ' · R$ ' + Number(v).toFixed(2).replace('.', ',') : '');
+    const copyLabel = 'Copiar código Pix' + brl(info && info.amount);
+    const baseVal = info && info.base_offer && info.base_offer.amount;
 
     // Gabriela: 1 mensagem com contexto (modelo/grupo), sem preço, botão de
     // copiar — tudo some em pix_minutes (ou na hora em que ele paga)
@@ -2613,7 +2617,7 @@ async function deliverPixPendingToSupport(email, info) {
         await _expireMsgLater(first, mins);
         let btn = null;
         if (info && info.pix_code) {
-            btn = await insertMsg(session.id, 'bot', 'cta', 'Copiar código Pix', null,
+            btn = await insertMsg(session.id, 'bot', 'cta', copyLabel, null,
                 { ...tag, action: 'copy_pix', pix_code: String(info.pix_code), cta_color: GREEN }, null);
         } else if (info && info.pix_url) {
             btn = await insertMsg(session.id, 'bot', 'cta', 'Abrir a tela de pagamento', null,
@@ -2621,7 +2625,7 @@ async function deliverPixPendingToSupport(email, info) {
         }
         await _expireMsgLater(btn, mins);
         if (info && info.base_offer) {
-            const b2 = await insertMsg(session.id, 'bot', 'cta', 'Prefiro pagar só ' + (alvo === prod ? 'o principal' : alvo), null,
+            const b2 = await insertMsg(session.id, 'bot', 'cta', 'Pagar só ' + (alvo === prod ? 'o principal' : alvo) + brl(baseVal), null,
                 { ...tag, link_url: '/?ck=' + info.base_offer.uuid + (info.base_offer.ref ? '&r=' + info.base_offer.ref : ''), cta_color: '#333333' }, null);
             await _expireMsgLater(b2, mins);
         }
@@ -2646,10 +2650,10 @@ async function deliverPixPendingToSupport(email, info) {
             + '2. Abre o app do seu banco\n\n'
             + '3. Escolhe Pix e depois "Copia e Cola"\n\n'
             + '4. Cola o código e confirma', null, { typing_ms: 0 }, null);
-        await insertMsg(session.id, 'bot', 'cta', 'Copiar código Pix', null,
+        await insertMsg(session.id, 'bot', 'cta', copyLabel, null,
             { action: 'copy_pix', pix_code: String(info.pix_code), cta_color: GREEN }, null);
         if (info.base_offer) {
-            await insertMsg(session.id, 'bot', 'cta', 'Prefiro pagar só o principal', null,
+            await insertMsg(session.id, 'bot', 'cta', 'Pagar só o principal' + brl(baseVal), null,
                 { link_url: '/?ck=' + info.base_offer.uuid + (info.base_offer.ref ? '&r=' + info.base_offer.ref : ''), cta_color: '#333333' }, null);
         }
     } else if (info && info.pix_url) {
@@ -3412,6 +3416,15 @@ async function trigPassReply(session, chat, ident, text) {
     return out;
 }
 
+// "VER MEU PIX 💗" → "COPIAR MEU PIX · R$ 24,90 💗" (texto do painel + valor)
+function pixCtaLabel(raw, amount) {
+    let t = String(raw || '').trim() || 'VER MEU PIX 💗';
+    if (/^VER MEU PIX/i.test(t)) t = t.replace(/^VER MEU PIX/i, 'COPIAR MEU PIX');
+    const v = Number(amount) > 0 ? ' · R$ ' + Number(amount).toFixed(2).replace('.', ',') : '';
+    const m = t.match(/^(.*?)(\s*[^\w\sÀ-ú.,!?]+)?$/u);
+    return ((m ? m[1].trim() : t) + v + (m && m[2] ? ' ' + m[2].trim() : '')).slice(0, 60);
+}
+
 // Worker (~15s): Pix sem pagar → modelo; jobs vencidos (pós-chamada, presente)
 async function processChatTriggers() {
     const cfg = await triggersConfig();
@@ -3430,7 +3443,7 @@ async function processChatTriggers() {
                        AND NOT EXISTS (SELECT 1 FROM processed_sales ps WHERE ps.gateway = p.gateway AND ps.sale_id = p.sale_id)
                        AND NOT EXISTS (SELECT 1 FROM user_access ua WHERE ua.gateway = p.gateway AND ua.sale_id = p.sale_id)
                      LIMIT 30
-                ) RETURNING customer_email, product_id, created_at`, [Math.max(1, parseFloat(cfg.pix_model.delay_min) || 5)]));
+                ) RETURNING customer_email, product_id, created_at, amount`, [Math.max(1, parseFloat(cfg.pix_model.delay_min) || 5)]));
         } catch (err) { logger.warn('[gatilhos] pix: ' + err.message); }
         let supportId = null;
         if (pix.length) {
@@ -3452,7 +3465,8 @@ async function processChatTriggers() {
                 await db.query(`UPDATE chat_trigger_jobs SET done_at = NOW() WHERE email = $1 AND kind = 'pix' AND done_at IS NULL`, [e]);
                 const r = await _trigDeliver(e, chatId, cfg.pix_model.texts, c.n, {
                     kind: 'pix', meta: { trig: 'pix' },
-                    cta: supportId ? { label: String(cfg.pix_model.cta || 'VER MEU PIX 💗').slice(0, 60), url: '/?chat=' + supportId } : null,
+                    // abre direto a tela de copiar o Pix (venceu/pagou → cai no suporte)
+                    cta: { label: pixCtaLabel(cfg.pix_model.cta, p.amount), url: '/?pix=1' + (supportId ? '&fb=' + supportId : '') },
                 });
                 if (r) out.push(r);
             } catch (err) { logger.warn('[gatilhos] pix → modelo: ' + err.message); }

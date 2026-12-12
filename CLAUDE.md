@@ -834,6 +834,15 @@ da Amandinha (198, +14,90 de 19,90) · chamada → Conteúdos da Dudinha (138, +
 +14,90 de 19,90) · presentes sem caixinha. CAIXINHA RESERVA (`bump2`, commit 7a39303, PRECISA DE DEPLOY e depois salvar no
 painel): grupos → Grupinho VIP (183, +19,90 de 49,90; é o que aparece pra quem compra o Grupinho da cidade) · chamada → Fabiane
 (141) · catálogo → chamada da Aninha (91). Preços das caixinhas foram escolha do Claude: dono pode trocar.
+**12/12 (tarde) — 1º teste do dono com o checkout ligado, 4 ajustes (testado local):** (1) popup ANTIGO de planos
+(`MVPaywall.openModal`, "Assinatura do Chat VIP/PREMIUM") não aparece mais com o checkout ligado: pergunta ao servidor
+(`MVCk.probe`) e vai direto pro popup do Pix (e-mail antes, se anônimo); checkout desligado / lead fora da % = popup antigo.
+(2) Suporte: botões com valor — "Copiar código Pix · R$ 39,80" e "Pagar só a conversa com a X · R$ 24,90" (só aparece se
+marcou caixinha/vitalício; valor base vai no `metadata.base` do Pix). (3) Modelo que cobra o Pix: botão "COPIAR MEU PIX ·
+R$ X 💗" abre a tela de copiar (`/?pix=1&fb=<suporte>` → `MVCk.pending`); venceu/pagou → suporte. (4) REGRA NOVA DO DONO:
+a sequência do funil (outras modelos chamando, notificações, chamada) só começa DEPOIS do e-mail — anônimo fica só na
+conversa de entrada (`tryTriggerCallAfterLogin` sai cedo se anônimo; os tempos contam a partir do e-mail). Isso DESFAZ o
+ajuste de 04/11 ("dispara ao criar a sessão anônima"). Não voltar atrás sem o dono pedir.
 11/12 (noite): PIXEL POR BM NO AR e testado pelo dono (todos ✅). Sem token por pixel: o app manda o evento pro Argos
 (`POST /api/claude/capi`) e ele envia com a chave da BM; pixel escolhido por BM no painel (`meta_bm_pixels.choice`);
 botão "Testar pixels" (evento de teste). Token colado só se algum pixel falhar. Próximo: prévias dos checkouts.

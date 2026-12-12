@@ -2258,7 +2258,8 @@ router.get('/pix/pending', optionalUser, async (req, res) => {
         // só tem um por vez, e o produto do código da oferta pode não ser o
         // mesmo configurado na aba (ex.: Vídeos apontando pra outro produto).
         const { rows } = await db.query(
-            `SELECT n.pix_code, n.amount, n.product_id, p.name AS product_name,
+            `SELECT n.pix_code, n.amount, n.product_id, p.name AS product_name, n.gateway, n.sale_id,
+                    (900 - EXTRACT(EPOCH FROM (NOW() - n.created_at)))::int AS stripe_left_s,
                     GREATEST(0, ${PIX_PENDING_MINUTES * 60} - EXTRACT(EPOCH FROM (NOW() - n.created_at)))::int AS expires_in_s
              FROM pix_pending_notices n
              LEFT JOIN products p ON p.id = n.product_id
@@ -2276,7 +2277,9 @@ router.get('/pix/pending', optionalUser, async (req, res) => {
                 pix_code: rows[0].pix_code,
                 amount: rows[0].amount != null ? parseFloat(rows[0].amount) : null,
                 product_name: rows[0].product_name || null,
-                expires_in_s: rows[0].expires_in_s,
+                // Pix da Stripe vence em 15 min; id = pra tela conferir o pagamento sozinha
+                expires_in_s: rows[0].gateway === 'stripe' ? Math.max(0, rows[0].stripe_left_s) : rows[0].expires_in_s,
+                pi: rows[0].gateway === 'stripe' && /^pi_/.test(rows[0].sale_id || '') ? rows[0].sale_id : null,
             },
         });
     } catch (err) {

@@ -13703,6 +13703,7 @@ window.openGroupPreview = function(groupId, productId) {
 function mvNavigate(url) {
     if (!url) return;
     try {
+        if (/[?&]pix=1/.test(String(url)) && window.MVCk && MVCk.pending) { MVCk.pending((String(url).match(/[?&]fb=(\d+)/) || [])[1] || ''); return; }
         const mck = String(url).match(/[?&]ck=([0-9a-f-]{36})/i);
         if (mck && window.MVCk) { const mr = String(url).match(/[?&]r=([A-Za-z0-9_-]{1,60})/); MVCk.base(mck[1], mr ? mr[1] : ''); return; }
         if (/[?&]go=lives/.test(String(url))) { if (typeof openExploreTab === 'function') openExploreTab('lives'); return; }
@@ -20710,6 +20711,9 @@ window.tryTriggerCallAfterLogin = async function() {
     }
     const ref = window.MV_FUNNEL_SLUG || window.MV_FUNNEL_REF || getCookie('mv_funnel');
     const email = window.currentUserEmail || '';
+    // REGRA DO DONO (12/12): a sequência do funil (outras modelos chamando, notificações,
+    // chamada) só começa DEPOIS que o lead dá o e-mail. Anônimo fica só na conversa de entrada.
+    if (window.MV_ANONYMOUS === true || !email || /@preview\.local$/i.test(email)) return;
 
     console.log('[funnel-trigger] ref=', ref, 'email=', email);
 
@@ -20759,8 +20763,13 @@ window.tryTriggerCallAfterLogin = async function() {
                 if (!saved || saved.slug !== effectiveRef
                     || (!_anonMail(saved.email) && !_anonMail(email) && saved.email !== email)) {
                     saved = { slug: effectiveRef, email: email || '', startedAt: Date.now(), done: [] };
+                    // ele já tinha conversado antes de dar o e-mail → a etapa "esperar interação" já vale
+                    try { if (window._mvPreInteract || (window.MV_store ? MV_store.get('mv_funnel_preint') : localStorage.getItem('mv_funnel_preint'))) saved.interactedAt = Date.now(); } catch (_) {}
                     saveProgress(saved);
                 } else if (saved.email !== (email || '')) {
+                    // progresso guardado de quando ele era anônimo (versão antiga) e nada disparou:
+                    // os tempos contam a partir do e-mail, não chega tudo de uma vez
+                    if (_anonMail(saved.email) && !_anonMail(email) && !(saved.done || []).length) saved.startedAt = Date.now();
                     saved.email = email || saved.email;
                     saveProgress(saved);
                 }
@@ -20951,7 +20960,12 @@ function executeFunnelStep(step, funnelSlug, email) {
 window.MVFunnelInteraction = function() {
     try {
         const raw = window.MV_store ? MV_store.get('mv_funnel_progress') : localStorage.getItem('mv_funnel_progress');
-        if (!raw) return;
+        if (!raw) {
+            // ainda sem e-mail: só anota; vale quando a sequência começar
+            window._mvPreInteract = true;
+            try { if (window.MV_store) MV_store.set('mv_funnel_preint', '1'); else localStorage.setItem('mv_funnel_preint', '1'); } catch (_) {}
+            return;
+        }
         const cur = JSON.parse(raw);
         if (!cur || cur.interactedAt) return;
         cur.interactedAt = Date.now();
@@ -22229,7 +22243,39 @@ window.MVCk = (function () {
         const u = 'https://pay.kirvano.com/' + uuid + (ref ? '?utm_content=' + encodeURIComponent(ref) : '');
         if (!tryOpen(u, '')) { noPre = false; window.MV_goLegacy(u); }
     }
-    return { tryOpen, close, base: openBase, watch: bgWatch };
+    // Esse link abre o checkout do app pra ESTE lead? (o popup antigo de planos pergunta antes de se mostrar)
+    function probe(url, src) {
+        if (!window.MV_ckOn || !/^https?:\/\/pay\.kirvano\.com\/[0-9a-f-]{36}/i.test(String(url || ''))) return Promise.resolve(false);
+        let u = url;
+        try { u = window.MV_stampUtm(url, src); } catch (_) {}
+        const utmRaw = (String(u).match(/[?&]utm_content=([^&#]*)/) || [])[1];
+        let ref = '';
+        try { ref = utmRaw ? decodeURIComponent(utmRaw) : ''; } catch (_) { ref = utmRaw || ''; }
+        const em = myEmail('');
+        const ctl = window.AbortController ? new AbortController() : null;
+        const to = setTimeout(() => { try { ctl && ctl.abort(); } catch (_) {} }, 4000);
+        return fetch('/api/user/checkout?u=' + encodeURIComponent(u) + '&ref=' + encodeURIComponent(ref) + '&vid=' + encodeURIComponent(vid()) + (em ? '&e=' + encodeURIComponent(em) : ''),
+            { credentials: 'include', signal: ctl ? ctl.signal : undefined })
+            .then(r => r.json()).then(d => { clearTimeout(to); return !!(d && d.on && d.ck); }).catch(() => { clearTimeout(to); return false; });
+    }
+    // Botão "COPIAR MEU PIX" da modelo: abre a tela de copiar do Pix que ele gerou e não pagou.
+    // Venceu / já pagou → conversa do suporte (fb).
+    function pending(fb) {
+        const fall = () => { if (fb && window.ChatApp) ChatApp.open(parseInt(fb, 10)); };
+        fetch('/api/user/pix/pending', { credentials: 'include' }).then(r => r.json()).then(d => {
+            const p = d && d.pending;
+            if (!p || !p.pix_code || !(p.expires_in_s > 45)) { fall(); return; }
+            css();
+            if (S) close(true);
+            const now = Math.floor(Date.now() / 1000);
+            S = { url: '', email: myEmail(''), ref: '', ck: { cat: 'pix', variant: '', enter: '/?go=compras' }, step: 'pix',
+                  pix: { id: p.pi || '', code: p.pix_code, exp: now + p.expires_in_s, total: p.amount || 0, items: [], at: now } };
+            try { window.TRACK && TRACK.event('pix_app_reopen', {}); } catch (_) {}
+            screenPix(false);
+            if (p.pi) poll(); else S.pix.tick = setInterval(tick, 1000);
+        }).catch(fall);
+    }
+    return { tryOpen, close, base: openBase, watch: bgWatch, probe, pending };
 })();
 
 window.MV_buy = function (url, src) {
@@ -23943,6 +23989,7 @@ window.MVPaywall = (function () {
         const c = document.getElementById('caCallScr');
         return !!(c && c.style.display && c.style.display !== 'none');
     }
+    let _probing = false;
     function openModal(unlock, opts) {
         opts = opts || {};
         const byTap = !!(navigator.userActivation && navigator.userActivation.isActive);
@@ -23954,6 +24001,23 @@ window.MVPaywall = (function () {
                 setTimeout(() => openModal(unlock, Object.assign({}, opts, { _waited: true })), 900);
             }, 800);
             return;
+        }
+        // CHECKOUT NO APP ligado: este popup de planos deixa de existir — vai direto pro popup do Pix
+        // (pede o e-mail antes, se ainda não deu). Checkout desligado / lead fora da % → popup antigo.
+        if (!opts._legacy && window.MV_ckOn && window.MVCk && MVCk.probe) {
+            const u0 = unlock || {};
+            const pl0 = Array.isArray(u0.plans) ? (u0.plans.find(p => p && p.is_premium && p.checkout_url) || u0.plans.find(p => p && p.checkout_url)) : null;
+            const url0 = (pl0 && pl0.checkout_url) || u0.checkout_url || '';
+            if (/^https?:\/\/pay\.kirvano\.com\/[0-9a-f-]{36}/i.test(url0)) {
+                if (document.getElementById('mvCk') || _probing) return; // já está na tela do Pix
+                _probing = true;
+                MVCk.probe(url0, opts.src || null).then(on => {
+                    _probing = false;
+                    if (on) { try { notePaywall(); } catch (_) {} window.MV_buy(url0, opts.src || null); }
+                    else openModal(unlock, Object.assign({}, opts, { _legacy: true, _waited: true }));
+                });
+                return;
+            }
         }
         _src = opts.src || null; // origem (ex.: 'chat_7') pro carimbo UTM do checkout
         if (!isActionable(unlock, opts)) {
