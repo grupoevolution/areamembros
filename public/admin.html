@@ -4918,6 +4918,10 @@ a { color: inherit; text-decoration: none; }
                         <label><input type="radio" name="acAb" value="B"> Só B (oferta antes de pagar)</label>
                     </div>
                     <div class="form-group">
+                        <label class="form-label">Upgrade VIP → Premium no Pix <span class="form-hint-inline">quanto o VIP paga pra virar Premium (R$)</span></label>
+                        <input class="form-input" id="acUpgrade" placeholder="24,90" style="max-width:140px">
+                    </div>
+                    <div class="form-group">
                         <label class="form-label">Produtos que NÃO usam (ficam na Kirvano) <span class="form-hint-inline">ids separados por vírgula</span></label>
                         <input class="form-input" id="acExclude" placeholder="ex.: 41, 23">
                     </div>
@@ -20438,6 +20442,7 @@ window.AppCheckout = (() => {
     function fill(cfg, cats) {
         document.querySelectorAll('input[name=acMode]').forEach(i => { i.checked = i.value === cfg.mode; });
         document.querySelectorAll('input[name=acAb]').forEach(i => { i.checked = i.value === cfg.ab; });
+        { const ue = document.getElementById('acUpgrade'); if (ue) ue.value = cfg.upgrade_price ? String(cfg.upgrade_price).replace('.', ',') : ''; }
         const pct = document.getElementById('acPct'); if (pct) pct.value = String(cfg.pct || 30);
         document.getElementById('acExclude').value = (cfg.exclude || []).join(', ');
         const opt = sel => '<option value="">— sem caixinha —</option>' + offers.map(o => '<option value="' + o.id + '"' + (String(sel) === String(o.id) ? ' selected' : '') + '>'
@@ -20490,7 +20495,8 @@ window.AppCheckout = (() => {
         const mode = (document.querySelector('input[name=acMode]:checked') || {}).value || 'off';
         const ab = (document.querySelector('input[name=acAb]:checked') || {}).value || 'split';
         const body = { mode, ab, pct: document.getElementById('acPct').value, exclude: document.getElementById('acExclude').value, cats,
-                       photos_by_product: document.getElementById('acPhotosProd').value };
+                       photos_by_product: document.getElementById('acPhotosProd').value,
+                       upgrade_price: (document.getElementById('acUpgrade') || {}).value || '' };
         const msg = document.getElementById('acMsg');
         const d = await fetch('/api/admin/settings/app-checkout', { method: 'PUT', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(r => r.json()).catch(() => null);
         if (!d || !d.success) { msg.textContent = (d && d.error) || 'Erro ao salvar'; return; }
