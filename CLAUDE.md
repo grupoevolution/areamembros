@@ -862,3 +862,8 @@ fixo no topo mandando a 1ª mensagem; depois funis por tipo de criativo (40+, re
 Sheila (aposta) no funil derrubou a conversão? Analisar antes/depois. Grupinho da cidade continua como caixinha. Vendas 7d:
 Clube das Casadas vende por estar no caminho do funil (Carol, chat 70, 40 vendas, conv 2,8%), não pelo nome. Dono pediu
 mais OPINIÃO/pesquisa minha (ele decide). Stripe: dias seguintes = só observar bugs.
+**13/12 — pronto pra deploy:** (1) Pix do MESMO produto ainda valendo é reaproveitado mesmo abrindo por outra conversa
+(antes cada conversa gerava Pix novo do VIP). (2) Vendas Stripe chegam na ANDRÔMEDA com nome DISCRETO (decisão do dono):
+Acesso VIP · Acesso Premium · Grupos · Passe · Atendimento (chamada) · Pacote digital (catálogo) · Presente · Galeria
+(vídeos) · Acesso (encontros). Kirvano segue com o nome cadastrado lá. Pendente amanhã: conferir upgrade VIP→Premium no
+Pix do app; continuar análise geral (docs/ANALISE-GERAL-DEZ-2026.md) + fábrica de chats.
