@@ -22177,6 +22177,7 @@ window.MVCk = (function () {
             const em = S.email;
             const pl = S.ck.plans && S.ck.plans[S.plan];
             if (pl && pl.url && pl.url !== S.url) u = pl.url + (S.ref ? (pl.url.indexOf('?') < 0 ? '?' : '&') + 'utm_content=' + encodeURIComponent(S.ref) : '');
+            else if (S.ck.card_url) u = S.ck.card_url + (S.ref ? '?utm_content=' + encodeURIComponent(S.ref) : ''); // upgrade: cartão no link da diferença
             close();
             window.location.href = window.MV_withEmail(u, em);
         }

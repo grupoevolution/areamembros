@@ -91,6 +91,7 @@ function publicView(r) {
         sel: r.sel, vit: r.vit, variant: r.variant, days: r.days || (r.plans && (r.plans.vip.days || r.plans.prem.days)) || null,
     };
     if (r.plans) v.plans = { vip: { price: r.plans.vip.price, old: r.plans.vip.old, url: r.plans.vip.url || null }, prem: { price: r.plans.prem.price, old: r.plans.prem.old, url: r.plans.prem.url || null } }; // url = link do cartão do plano escolhido
+    if (r.upgrade && r.items && r.items[0]) v.card_url = 'https://pay.kirvano.com/' + r.items[0].offer_id; // upgrade VIP→Premium
     if (r.bump) v.bump = { price: r.bump.price, old: r.bump.old, title: r.bump.title, sub: r.bump.sub, img: r.bump.img, rb: r.bump.rb, name: r.bump.name };
     return v;
 }

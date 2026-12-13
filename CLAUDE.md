@@ -867,3 +867,9 @@ mais OPINIÃO/pesquisa minha (ele decide). Stripe: dias seguintes = só observar
 Acesso VIP · Acesso Premium · Grupos · Passe · Atendimento (chamada) · Pacote digital (catálogo) · Presente · Galeria
 (vídeos) · Acesso (encontros). Kirvano segue com o nome cadastrado lá. Pendente amanhã: conferir upgrade VIP→Premium no
 Pix do app; continuar análise geral (docs/ANALISE-GERAL-DEZ-2026.md) + fábrica de chats.
+**13/12 (madrugada) — UPGRADE VIP→PREMIUM no Pix do app (pronto pra deploy, testado local):** quem já é VIP (e não Premium)
+e toca em QUALQUER botão de plano do chat ou no link de upgrade vê "Vire PREMIUM · paga só a diferença" com o preço da
+oferta "Upgrade Premium" do produto do chat (vazio = Premium − VIP = R$ 25,00 hoje; em produção a oferta 161 está SEM preço).
+Pagou → vira Premium pra sempre (+ extras). Cartão → link Kirvano do upgrade. Quem não é VIP e toca no link de upgrade →
+popup normal com Premium marcado. Caixinha = a do catálogo (chamada da Amandinha). Código: `chatTier` + bloco upgrade em
+lib/app-checkout.js, `card_url` no publicView.
