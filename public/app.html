@@ -22205,11 +22205,13 @@ window.MVCk = (function () {
         const utmRaw = (String(url).match(/[?&]utm_content=([^&#]*)/) || [])[1];
         let ref = '';
         try { ref = utmRaw ? decodeURIComponent(utmRaw) : ''; } catch (_) { ref = utmRaw || ''; }
-        // Pix desse mesmo link gerado há pouco (fechou e voltou) → mesmo código
+        // Pix desse mesmo produto ainda valendo (fechou e voltou, ou abriu por OUTRA conversa) → mesmo código.
+        // Não compara a conversa (ref): o VIP aberto pela Raquel ou pela Carol é o mesmo produto.
         try {
             const p = JSON.parse(localStorage.getItem('mv_ck_open') || 'null');
             const bare = u => String(u || '').split('?')[0];
-            if (p && bare(p.u) === bare(url) && String(p.ref || '') === String(ref || '') && p.pix && p.pix.exp && p.pix.exp - Date.now() / 1000 > 60 && Date.now() - p.at < 540000) {
+            if (p && !noPre && bare(p.u) === bare(url) && p.pix && p.pix.exp && p.pix.exp - Date.now() / 1000 > 60) {
+                ref = p.ref || ref;
                 if (S) close(true);
                 S = { url, email: myEmail(email), ref, ck: { cat: p.cat, variant: p.variant, enter: p.enter }, step: 'pix', pix: p.pix };
                 screenPix(false); poll();
