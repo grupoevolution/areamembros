@@ -882,3 +882,7 @@ lib/app-checkout.js, `card_url` no publicView.
 - TRAVA DE PIX: 3+ Pix sem pagar em 15 min → não gera outro; mostra o de MAIOR valor que ainda vale com aviso
   "Você já gerou vários Pix…". Antes o limite (6/10min) MANDAVA PRA KIRVANO (uma das fontes das vendas Kirvano).
 - Falha ao gerar Pix / abrir checkout: tenta de novo 1x antes de mandar pra Kirvano.
+- 14/12: vitalício dos GRUPOS religado em produção (`cats.grupos.days=30`; tinha ficado desligado desde 12/12). Painel do
+  checkout ganhou "Pix por pessoa" e a coluna "tocou em cartão". Dados de 13/12: chats B (oferta antes) R$1.041 × A R$687
+  com as mesmas 26 vendas (15 com vitalício); ~300 toques em "Prefiro cartão" (vão pra Kirvano = de onde vêm as vendas
+  Pix da Kirvano); chamada com Pix→pago de só ~4% (3 de 71) — investigar.
