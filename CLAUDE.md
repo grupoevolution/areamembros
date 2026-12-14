@@ -873,3 +873,12 @@ valor do painel (Gateways → Checkout no app → "Upgrade VIP → Premium no Pi
 Pagou → vira Premium pra sempre (+ extras). Cartão → link Kirvano do upgrade. Quem não é VIP e toca no link de upgrade →
 popup normal com Premium marcado. Caixinha = a do catálogo (chamada da Amandinha). Código: `chatTier` + bloco upgrade em
 lib/app-checkout.js, `card_url` no publicView.
+**14/12 — 1º dia 100% Stripe (melhor dia do mês). Pronto pra deploy (testado local):**
+- FACEBOOK não marcava as vendas Stripe (137 reais × 27 marcadas em 13/12). Causa: `findAttribution` escolhia a etiqueta
+  com fbclid mais recente MESMO SEM campanha → caía no pixel antigo (nenhuma campanha usa) ou no pixel de outra BM.
+  Agora: 1º a visita que gerou o Pix (`metadata.vid` no Pix), depois a etiqueta COM campanha (mesma ordem do Argos);
+  campanha que o mapa não conhece → pede mapa fresco ao Argos (1x/5min); fbc com +88 dias não vai (aviso do Face).
+  Todo envio grava em `capi_sends` (resumo do dia em GET /api/admin/settings/bm-pixels → `today`).
+- TRAVA DE PIX: 3+ Pix sem pagar em 15 min → não gera outro; mostra o de MAIOR valor que ainda vale com aviso
+  "Você já gerou vários Pix…". Antes o limite (6/10min) MANDAVA PRA KIRVANO (uma das fontes das vendas Kirvano).
+- Falha ao gerar Pix / abrir checkout: tenta de novo 1x antes de mandar pra Kirvano.

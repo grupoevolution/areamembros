@@ -22027,6 +22027,7 @@ window.MVCk = (function () {
         ov().innerHTML = '<div class="ckm">' + X + '<div class="ring">' + (copied ? '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#3ee07f" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg>' : PIX) + '</div>'
             + '<div class="bd" style="padding-top:0"><h2>' + (copied ? 'Código copiado!' : 'Seu Pix está pronto!') + '</h2>'
             + '<div class="sub" style="margin-bottom:0">' + (copied ? 'Agora abra o app do seu banco' : 'Total: ' + brl(p.total)) + '</div>'
+            + (p.locked && !copied ? '<div class="err" style="display:block;color:#f5d067;border-color:#6b5a2a;background:rgba(245,208,103,.08)">Você já gerou vários Pix. Pague este pra liberar e depois você pode comprar outras coisas.</div>' : '')
             + ((p.items || []).length > 1 ? '<div class="items">' + p.items.map(i => '<div><span>' + esc(i.name) + '</span><b>' + brl(i.amount) + '</b></div>').join('') + '</div>' : '')
             + (fail ? '<div class="err" style="display:block">Seu celular não deixou copiar sozinho. Segure o dedo no código abaixo → Selecionar tudo → Copiar</div><textarea class="cbt" readonly onclick="this.select()">' + esc(p.code) + '</textarea>'
                     : '<div class="cb">' + esc(p.code) + '</div>')
@@ -22037,7 +22038,7 @@ window.MVCk = (function () {
             + '<div class="wn"><svg width="16" height="16" viewBox="0 0 24 24" fill="#f5d067" style="flex:0 0 16px"><path d="M12 2L1 21h22zM11 9h2v6h-2zm0 8h2v2h-2z"/></svg><div><b>Não é chave Pix!</b> Não use "Pagar com chave" nem "Transferir". Use a opção <b>Copia e Cola</b>.</div></div>'
             + '<div class="tm" id="ckTm"></div><div class="wt"><span class="dt"></span>Esperando seu pagamento…</div>'
             + '<button class="btn2" data-a="paidq" style="color:#3ee07f;border-color:#2a6b45">JÁ PAGUEI</button><div class="okm" id="ckPq" style="display:none"></div>'
-            + (S.url ? '<button class="lnk" data-a="redo">Quero mudar meu pedido</button>' : '')
+            + (S.url && !p.locked ? '<button class="lnk" data-a="redo">Quero mudar meu pedido</button>' : '')
             + (p.qr ? '<button class="lnk" style="font-size:11.5px" data-a="qr">Pagar por outro aparelho (QR code)</button><div class="qr" id="ckQr" style="display:none"><img alt="QR code" src="' + esc(p.qr) + '"></div>' : '')
             + (S.email ? '<div class="mail">Acesse usando o seu e-mail ' + esc(maskMail(S.email)) + '</div>' : '')
             + '</div></div>';
@@ -22070,22 +22071,33 @@ window.MVCk = (function () {
     }
     function err(t) { const e = document.getElementById('ckErr'); if (e) { e.style.display = 'block'; e.textContent = t; } }
 
-    async function gen(btn) {
-        if (!S || S.busy) return;
+    async function gen(btn, retry) {
+        if (!S || (S.busy && !retry)) return;
         const me = S;
         me.busy = true;
         document.querySelectorAll('#mvCk button[data-a=pay],#mvCk button[data-a=preyes],#mvCk button[data-a=preno]').forEach(b => { b.disabled = true; });
         if (btn) btn.textContent = 'Gerando seu Pix…';
         S.email = myEmail(S.email);
         try {
-            const r = await fetch('/api/user/checkout/pix', {
+            let r = await fetch('/api/user/checkout/pix', {
                 method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ u: S.url, ref: S.ref || '', vid: vid(), email: S.email || '', plan: S.plan, bump: !!S.bump, vit: !!S.vit }),
             }).then(r => r.json());
             if (S !== me) return; // fechou enquanto gerava
             me.busy = false;
+            // TRAVA: já gerou vários Pix sem pagar → mostra o de maior valor que ainda vale (não gera outro)
+            if (r && r.locked) {
+                if (r.pending && r.pending.code) {
+                    r = { success: true, id: r.pending.id, code: r.pending.code, expires_at: r.pending.expires_at, total: r.pending.total, items: null, _locked: true };
+                } else {
+                    err((r && r.error) || 'Você já gerou vários Pix. Pague um deles pra continuar.');
+                    document.querySelectorAll('#mvCk button[data-a=pay],#mvCk button[data-a=preyes],#mvCk button[data-a=preno]').forEach(b => { b.disabled = false; });
+                    if (btn) btn.textContent = 'TENTAR DE NOVO';
+                    return;
+                }
+            }
             if (!r || !r.success || !r.code) throw new Error((r && r.error) || 'x');
-            S.pix = { id: r.id, code: r.code, exp: r.expires_at, qr: r.qr, total: r.total, items: r.items, at: Math.floor(Date.now() / 1000) };
+            S.pix = { id: r.id, code: r.code, exp: r.expires_at, qr: r.qr, total: r.total, items: r.items, at: Math.floor(Date.now() / 1000), locked: !!r._locked };
             S.step = 'pix';
             try { localStorage.setItem('mv_ck_open', JSON.stringify({ u: S.url, ref: S.ref || '', pix: { id: S.pix.id, code: S.pix.code, exp: S.pix.exp, qr: S.pix.qr, total: S.pix.total, items: S.pix.items, at: S.pix.at }, email: S.email, enter: S.ck.enter, cat: S.ck.cat, variant: S.ck.variant, at: Date.now() })); } catch (_) {}
             try { window.TRACK && TRACK.event('pix_app_generated', { cat: S.ck.cat, v: S.ck.variant }); } catch (_) {}
@@ -22093,6 +22105,8 @@ window.MVCk = (function () {
             poll();
         } catch (e) {
             if (S !== me) return;
+            // 1ª falha (internet ruim / Stripe lenta): tenta de novo antes de mandar pra Kirvano
+            if (!retry) { if (btn) btn.textContent = 'Gerando seu Pix…'; setTimeout(() => { if (S === me) gen(btn, true); }, 1500); return; }
             me.busy = false;
             // não perde a venda: vai pro checkout da Kirvano
             err('Não deu pra gerar aqui. Abrindo o pagamento…');
@@ -22226,18 +22240,23 @@ window.MVCk = (function () {
         S = { loading: token };
         const em = myEmail(email);
         const q = '?u=' + encodeURIComponent(url) + '&ref=' + encodeURIComponent(ref) + '&vid=' + encodeURIComponent(vid()) + (em ? '&e=' + encodeURIComponent(em) : '');
-        const ctl = window.AbortController ? new AbortController() : null;
-        const to = setTimeout(() => { try { ctl && ctl.abort(); } catch (_) {} }, 6000);
-        fetch('/api/user/checkout' + q, { credentials: 'include', signal: ctl ? ctl.signal : undefined }).then(r => r.json()).then(d => {
-            clearTimeout(to);
-            if (!S || S.loading !== token) return; // fechou enquanto carregava
-            if (d && d.on && d.ck) open(url, email, d.ck, ref);
-            else { close(); window.MV_goLegacy(url, email); }
-        }).catch(() => {
-            clearTimeout(to);
-            if (!S || S.loading !== token) return;
-            close(); window.MV_goLegacy(url, email);
-        });
+        // 2 tentativas (internet ruim): só depois disso vai pra Kirvano
+        const attempt = (n) => {
+            const ctl = window.AbortController ? new AbortController() : null;
+            const to = setTimeout(() => { try { ctl && ctl.abort(); } catch (_) {} }, n ? 9000 : 6000);
+            fetch('/api/user/checkout' + q, { credentials: 'include', signal: ctl ? ctl.signal : undefined }).then(r => r.json()).then(d => {
+                clearTimeout(to);
+                if (!S || S.loading !== token) return; // fechou enquanto carregava
+                if (d && d.on && d.ck) open(url, email, d.ck, ref);
+                else { close(); window.MV_goLegacy(url, email); }
+            }).catch(() => {
+                clearTimeout(to);
+                if (!S || S.loading !== token) return;
+                if (!n) { setTimeout(() => { if (S && S.loading === token) attempt(1); }, 800); return; }
+                close(); window.MV_goLegacy(url, email);
+            });
+        };
+        attempt(0);
         return true;
     }
     // Suporte: "prefiro pagar só o principal" → checkout limpo, sem a oferta antes

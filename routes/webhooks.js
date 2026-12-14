@@ -334,7 +334,7 @@ router.post('/stripe', webhookLimiter, async (req, res) => {
                 let name = null;
                 try { const { rows: [p] } = await db.query(`SELECT name FROM products WHERE id = $1`, [summary.granted_product_ids[0]]); name = p && p.name; } catch (_) {}
                 const ok = await require('../lib/meta-pixel').sendServerPurchase({
-                    email: normalized.data.customer.email, saleId: normalized.data.sale_id,
+                    email: normalized.data.customer.email, visitorId: normalized.data.vid, saleId: normalized.data.sale_id,
                     value: normalized.data.sale_amount, currency: 'BRL', contentName: name, gateway: 'stripe',
                 });
                 logger.info(`[stripe] Purchase pro Facebook ${ok ? 'enviado' : 'NÃO enviado (pixel/token desligado?)'}: ${normalized.data.sale_id}`);

@@ -25,7 +25,7 @@ async function pixApprove(pi) {
             let name = null;
             try { const { rows: [p] } = await db.query(`SELECT name FROM products WHERE id = $1`, [summary.granted_product_ids[0]]); name = p && p.name; } catch (_) {}
             const ok = await require('../lib/meta-pixel').sendServerPurchase({
-                email: sale.customer.email, saleId: sale.sale_id, value: sale.sale_amount, currency: 'BRL', contentName: name, gateway: 'stripe',
+                email: sale.customer.email, visitorId: sale.vid, saleId: sale.sale_id, value: sale.sale_amount, currency: 'BRL', contentName: name, gateway: 'stripe',
             });
             logger.info(`[stripe-pix] Purchase pro Facebook ${ok ? 'enviado' : 'NÃO enviado'}: ${sale.sale_id}`);
         })().catch(() => {});
@@ -110,14 +110,35 @@ router.get('/checkout', optionalUser, async (req, res) => {
     }
 });
 
+async function pixLock(email) {
+    try {
+        const { rows } = await db.query(
+            `SELECT n.sale_id, n.pix_code, n.amount, n.created_at FROM pix_pending_notices n
+              WHERE n.gateway = 'stripe' AND LOWER(n.customer_email) = $1 AND n.created_at > NOW() - INTERVAL '15 minutes'
+                AND NOT EXISTS (SELECT 1 FROM processed_sales ps WHERE ps.gateway = 'stripe' AND ps.sale_id = n.sale_id AND ps.done = true)
+              ORDER BY n.created_at DESC`, [email]);
+        if (rows.length < 3) return null;
+        const valid = rows.filter(r => r.pix_code && Date.now() - new Date(r.created_at).getTime() < 13 * 60000)
+            .sort((a, b) => (parseFloat(b.amount) || 0) - (parseFloat(a.amount) || 0));
+        const r = valid[0];
+        if (!r) return null; // os que geraram já venceram: deixa gerar
+        return { id: r.sale_id, code: r.pix_code, total: parseFloat(r.amount) || 0,
+                 expires_at: Math.floor(new Date(r.created_at).getTime() / 1000) + 900 };
+    } catch (_) { return null; }
+}
+
 router.post('/checkout/pix', optionalUser, async (req, res) => {
     try {
         const b = req.body || {};
         const email = leadEmail(req, b.email);
         if (!email) return res.status(400).json({ success: false, error: 'email' });
+        // TRAVA (14/12, pedido do dono): 3+ Pix sem pagar nos últimos 15 min → não gera outro;
+        // devolve o de MAIOR valor que ainda vale, pra ele pagar (não manda pra Kirvano)
+        const lock = await pixLock(email);
+        if (lock) return res.json({ success: false, locked: true, pending: lock });
         const now = Date.now();
         const hits = (_pixRate.get(email) || []).filter(t => now - t < 600000);
-        if (hits.length >= 6) return res.status(429).json({ success: false, error: 'Muitas tentativas. Espere uns minutos.' });
+        if (hits.length >= 6) return res.status(429).json({ success: false, locked: true, error: 'Você já gerou vários Pix. Pague um deles ou espere uns minutos.' });
         hits.push(now); _pixRate.set(email, hits);
         if (_pixRate.size > 20000) _pixRate.clear();
         const ck = require('../lib/app-checkout');
@@ -130,7 +151,7 @@ router.post('/checkout/pix', optionalUser, async (req, res) => {
         const out = await sp.createPixItems({
             items, total, email, utm,
             // base = preço só do produto principal (sem vitalício/caixinha): o suporte mostra no botão "pagar só…"
-            extra: { cat: r.cat, var: r.variant, base: String(Math.round((items[0].amount - (items[0].vit_extra || 0)) * 100)) },
+            extra: { vid: String(b.vid || '').slice(0, 80), cat: r.cat, var: r.variant, base: String(Math.round((items[0].amount - (items[0].vit_extra || 0)) * 100)) },
         });
         ck.logEvent({ vid: b.vid, email, cat: r.cat, variant: r.variant, product_id: r.product_id, step: 'pix',
                       amount: total, bump: items.length > 1, vit: items[0].lifetime === true, pi: out.pi.id });
@@ -140,7 +161,7 @@ router.post('/checkout/pix', optionalUser, async (req, res) => {
                 .then(sum => { try { require('../lib/andromeda-forward').forward(sale, sum); } catch (_) {} })
                 .catch(e => logger.warn('[checkout] pendente: ' + e.message));
         }
-        require('../lib/meta-pixel').sendServerEvent({ eventName: 'InitiateCheckout', email, eventId: 'pixgen_' + out.pi.id,
+        require('../lib/meta-pixel').sendServerEvent({ eventName: 'InitiateCheckout', email, visitorId: b.vid, eventId: 'pixgen_' + out.pi.id,
             value: total, currency: 'BRL', contentName: items[0].name }).catch(() => {});
         logger.info(`[checkout] Pix ${out.pi.id} ${r.cat}/${r.variant} R$${total} (${items.length} itens) → ${email}`);
         return res.json({ success: true, id: out.pi.id, code: out.code, expires_at: out.expires_at, qr: out.qr_png, total,

@@ -416,6 +416,12 @@ router.get('/settings/bm-pixels', requireAdmin, async (req, res) => {
         const cfg = await mp.loadBmConfig();
         let map = null, err = null;
         try { map = await mp.getPixelMap(req.query.fresh === '1'); } catch (e) { err = e.message; }
+        // resumo de hoje (Brasília): pra onde foi cada evento (tabela capi_sends, 14/12)
+        const { rows: today } = await db.query(
+            `SELECT event, how, COALESCE(bm, '-') AS bm, COALESCE(pixel, '-') AS pixel, COUNT(*)::int AS n,
+                    COUNT(*) FILTER (WHERE ok)::int AS ok, COUNT(*) FILTER (WHERE has_fbc)::int AS fbc
+               FROM capi_sends WHERE at >= ((NOW() AT TIME ZONE 'America/Sao_Paulo')::date)::timestamp AT TIME ZONE 'America/Sao_Paulo'
+              GROUP BY 1,2,3,4 ORDER BY 1, 5 DESC`).catch(() => ({ rows: [] }));
         const bms = (map && map.bms || []).map(b => ({
             id: b.id, name: b.name, chosen: String(cfg.choice[b.id] || (b.pixels[0] && b.pixels[0].id) || ''),
             campaigns: Object.values(map.campaigns).filter(x => x === b.id).length,
@@ -423,7 +429,7 @@ router.get('/settings/bm-pixels', requireAdmin, async (req, res) => {
         }));
         return res.json({ success: true, argos_url: cfg.argos_url, argos_key_set: !!cfg.argos_key,
             default_pixel_id: cfg.default_pixel_id, connected: !!map, error: err, bms,
-            extra_tokens: Object.keys(cfg.tokens), recent: mp.recentSends() });
+            extra_tokens: Object.keys(cfg.tokens), recent: mp.recentSends(), today });
     } catch (e) { logger.error('bm-pixels get:', e); return res.status(500).json({ success: false, error: 'Erro interno' }); }
 });
 router.post('/settings/bm-pixels/test', requireAdmin, async (req, res) => {
