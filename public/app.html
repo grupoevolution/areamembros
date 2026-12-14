@@ -22099,8 +22099,9 @@ window.MVCk = (function () {
             if (!r || !r.success || !r.code) throw new Error((r && r.error) || 'x');
             S.pix = { id: r.id, code: r.code, exp: r.expires_at, qr: r.qr, total: r.total, items: r.items, at: Math.floor(Date.now() / 1000), locked: !!r._locked };
             S.step = 'pix';
-            try { localStorage.setItem('mv_ck_open', JSON.stringify({ u: S.url, ref: S.ref || '', pix: { id: S.pix.id, code: S.pix.code, exp: S.pix.exp, qr: S.pix.qr, total: S.pix.total, items: S.pix.items, at: S.pix.at }, email: S.email, enter: S.ck.enter, cat: S.ck.cat, variant: S.ck.variant, at: Date.now() })); } catch (_) {}
-            try { window.TRACK && TRACK.event('pix_app_generated', { cat: S.ck.cat, v: S.ck.variant }); } catch (_) {}
+            if (S.pix.locked) S.ck = Object.assign({}, S.ck, { enter: '/?go=compras' }); // o Pix mostrado pode ser de outro produto
+            try { localStorage.setItem('mv_ck_open', JSON.stringify({ u: S.url, ref: S.ref || '', pix: { id: S.pix.id, code: S.pix.code, exp: S.pix.exp, qr: S.pix.qr, total: S.pix.total, items: S.pix.items, at: S.pix.at, locked: S.pix.locked }, email: S.email, enter: S.ck.enter, cat: S.ck.cat, variant: S.ck.variant, at: Date.now() })); } catch (_) {}
+            try { window.TRACK && TRACK.event(S.pix.locked ? 'pix_app_locked' : 'pix_app_generated', { cat: S.ck.cat, v: S.ck.variant }); } catch (_) {}
             screenPix(false);
             poll();
         } catch (e) {

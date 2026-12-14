@@ -110,14 +110,15 @@ router.get('/checkout', optionalUser, async (req, res) => {
     }
 });
 
-async function pixLock(email) {
+// Só o Pix mais recente guarda o código (supersedePix apaga o dos anteriores) → na prática mostra o ÚLTIMO gerado.
+async function pixLock(email, min) {
     try {
         const { rows } = await db.query(
             `SELECT n.sale_id, n.pix_code, n.amount, n.created_at FROM pix_pending_notices n
               WHERE n.gateway = 'stripe' AND LOWER(n.customer_email) = $1 AND n.created_at > NOW() - INTERVAL '15 minutes'
                 AND NOT EXISTS (SELECT 1 FROM processed_sales ps WHERE ps.gateway = 'stripe' AND ps.sale_id = n.sale_id AND ps.done = true)
               ORDER BY n.created_at DESC`, [email]);
-        if (rows.length < 3) return null;
+        if (rows.length < (min || 3)) return null;
         const valid = rows.filter(r => r.pix_code && Date.now() - new Date(r.created_at).getTime() < 13 * 60000)
             .sort((a, b) => (parseFloat(b.amount) || 0) - (parseFloat(a.amount) || 0));
         const r = valid[0];
@@ -133,12 +134,12 @@ router.post('/checkout/pix', optionalUser, async (req, res) => {
         const email = leadEmail(req, b.email);
         if (!email) return res.status(400).json({ success: false, error: 'email' });
         // TRAVA (14/12, pedido do dono): 3+ Pix sem pagar nos últimos 15 min → não gera outro;
-        // devolve o de MAIOR valor que ainda vale, pra ele pagar (não manda pra Kirvano)
+        // devolve o último Pix que ainda vale, pra ele pagar (não manda pra Kirvano)
         const lock = await pixLock(email);
         if (lock) return res.json({ success: false, locked: true, pending: lock });
         const now = Date.now();
         const hits = (_pixRate.get(email) || []).filter(t => now - t < 600000);
-        if (hits.length >= 6) return res.status(429).json({ success: false, locked: true, error: 'Você já gerou vários Pix. Pague um deles ou espere uns minutos.' });
+        if (hits.length >= 6) return res.status(429).json({ success: false, locked: true, pending: await pixLock(email, 1), error: 'Você já gerou vários Pix. Pague um deles ou espere uns minutos.' });
         hits.push(now); _pixRate.set(email, hits);
         if (_pixRate.size > 20000) _pixRate.clear();
         const ck = require('../lib/app-checkout');

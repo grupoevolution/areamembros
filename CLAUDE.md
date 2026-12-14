@@ -886,3 +886,9 @@ lib/app-checkout.js, `card_url` no publicView.
   checkout ganhou "Pix por pessoa" e a coluna "tocou em cartão". Dados de 13/12: chats B (oferta antes) R$1.041 × A R$687
   com as mesmas 26 vendas (15 com vitalício); ~300 toques em "Prefiro cartão" (vão pra Kirvano = de onde vêm as vendas
   Pix da Kirvano); chamada com Pix→pago de só ~4% (3 de 71) — investigar.
+- 14/12 (revisão do Fable, aprovado pra deploy): trava de Pix mostra o ÚLTIMO Pix gerado (os anteriores perdem o código
+  quando nasce um novo — `supersedePix`; "maior valor" só valeria se guardassem); limite de 6/10min também mostra o Pix
+  aberto; Pix da trava: ENTRAR vai pra Minhas Compras e conta evento `pix_app_locked`; Andrômeda: "Pix gerado" agora leva
+  o nome discreto certo (antes saía "Acesso" em tudo); clique do Face vencido (+88 dias) não é reenviado com data nova.
+  DECISÃO PENDENTE DO DONO: upgrade VIP→Premium por 24,90 dá Premium PRA SEMPRE mesmo a quem comprou VIP de 30 dias
+  (VIP 24,90 + upgrade 24,90 = Premium vitalício por 49,80, mais barato que Premium 49,90 + vitalício).
