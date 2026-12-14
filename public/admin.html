@@ -20515,10 +20515,18 @@ window.AppCheckout = (() => {
         const pc = (a, b) => b ? Math.round(a / b * 1000) / 10 + '%' : '—';
         const row = (lbl, r, bold) => '<tr' + (bold ? ' style="font-weight:800;background:rgba(255,255,255,.04)"' : '') + '><td>' + lbl + '</td><td>' + (r.opens || 0) + '</td><td>' + (r.pix || 0) + '</td><td>' + (r.paid || 0)
             + '</td><td>' + pc(r.paid || 0, r.opens || 0) + '</td><td>' + brl(r.revenue) + '</td><td>' + (r.paid ? brl(r.revenue / r.paid) : '—') + '</td><td style="color:#22c55e">' + (r.opens ? brl(r.revenue / r.opens) : '—')
-            + '</td><td>' + pc(r.paid_bump || 0, r.paid || 0) + '</td><td>' + pc(r.paid_vit || 0, r.paid || 0) + '</td><td>' + ((r.pre_yes || r.pre_no) ? (r.pre_yes || 0) + '/' + ((r.pre_yes || 0) + (r.pre_no || 0)) : '—') + '</td></tr>';
-        box.innerHTML = '<table class="data-table" style="width:100%;min-width:760px;"><thead><tr><th>Categoria</th><th>Abriram</th><th>Pix gerado</th><th>Pagaram</th><th>Conversão</th><th>Faturou</th><th>Ticket</th><th>R$ por quem abriu</th><th>c/ caixinha</th><th>c/ vitalício</th><th>Oferta antes (sim/viu)</th></tr></thead><tbody>'
+            + '</td><td>' + pc(r.paid_bump || 0, r.paid || 0) + '</td><td>' + pc(r.paid_vit || 0, r.paid || 0) + '</td><td>' + ((r.pre_yes || r.pre_no) ? (r.pre_yes || 0) + '/' + ((r.pre_yes || 0) + (r.pre_no || 0)) : '—') + '</td><td>' + (r.card || 0) + '</td></tr>';
+        box.innerHTML = '<table class="data-table" style="width:100%;min-width:760px;"><thead><tr><th>Categoria</th><th>Abriram</th><th>Pix gerado</th><th>Pagaram</th><th>Conversão</th><th>Faturou</th><th>Ticket</th><th>R$ por quem abriu</th><th>c/ caixinha</th><th>c/ vitalício</th><th>Oferta antes (sim/viu)</th><th>Tocou em cartão (Kirvano)</th></tr></thead><tbody>'
             + row('<b>TOTAL A</b> · 2 caixinhas', tot.A, true) + row('<b>TOTAL B</b> · oferta antes', tot.B, true)
             + d.rows.map(r => row(esc(NAMES[r.cat] || r.cat) + ' · ' + r.variant, r)).join('') + '</tbody></table>';
+        // Pix por pessoa
+        const pp = await fetch('/api/admin/settings/app-checkout/pix-people' + q, { credentials: 'include' }).then(r => r.json()).catch(() => null);
+        if (pp && pp.success && pp.rows.length) {
+            box.innerHTML += '<div style="margin-top:16px;font-weight:800">Pix por pessoa (no dia)</div>'
+                + '<table class="data-table" style="width:100%;min-width:520px;"><thead><tr><th>Gerou</th><th>Pessoas</th><th>Pix</th><th>Pagaram algum</th><th>% que pagou</th><th>Pix pagos</th></tr></thead><tbody>'
+                + pp.rows.map(r => '<tr><td>' + esc(r.faixa) + ' Pix</td><td>' + r.pessoas + '</td><td>' + r.pix + '</td><td>' + r.pagaram + '</td><td>' + pc(r.pagaram, r.pessoas) + '</td><td>' + r.pix_pagos + '</td></tr>').join('')
+                + '</tbody></table>';
+        }
     }
     return { load, save, report };
 })();

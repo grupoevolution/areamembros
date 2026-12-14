@@ -491,6 +491,28 @@ router.put('/settings/app-checkout', requireAdmin, async (req, res) => {
         return res.json({ success: true, config });
     } catch (e) { logger.error('app-checkout put:', e); return res.status(500).json({ success: false, error: 'Erro interno' }); }
 });
+// PIX POR PESSOA (14/12): quantos Pix cada e-mail gerou no dia e quantos desses pagaram (alguma venda paga no dia)
+router.get('/settings/app-checkout/pix-people', requireAdmin, async (req, res) => {
+    try {
+        const re = /^\d{4}-\d{2}-\d{2}$/;
+        const today = new Date(Date.now() - 3 * 3600000).toISOString().slice(0, 10);
+        const from = re.test(req.query.from || '') ? req.query.from : today, to = re.test(req.query.to || '') ? req.query.to : today;
+        const { rows } = await db.reportQuery(
+            `WITH p AS (
+                SELECT LOWER(n.customer_email) AS email, ((n.created_at AT TIME ZONE 'America/Sao_Paulo')::date) AS d,
+                       COUNT(*)::int AS pix,
+                       COUNT(*) FILTER (WHERE EXISTS (SELECT 1 FROM processed_sales ps WHERE ps.gateway = 'stripe' AND ps.sale_id = n.sale_id AND ps.done = true))::int AS paid
+                  FROM pix_pending_notices n
+                 WHERE n.gateway = 'stripe' AND n.customer_email IS NOT NULL
+                   AND n.created_at >= ($1::date)::timestamp AT TIME ZONE 'America/Sao_Paulo'
+                   AND n.created_at < (($2::date + 1))::timestamp AT TIME ZONE 'America/Sao_Paulo'
+                 GROUP BY 1, 2)
+             SELECT CASE WHEN pix = 1 THEN '1' WHEN pix = 2 THEN '2' WHEN pix = 3 THEN '3' WHEN pix <= 5 THEN '4-5' ELSE '6+' END AS faixa,
+                    COUNT(*)::int AS pessoas, SUM(pix)::int AS pix, COUNT(*) FILTER (WHERE paid > 0)::int AS pagaram, SUM(paid)::int AS pix_pagos
+               FROM p GROUP BY 1 ORDER BY MIN(pix)`, [from, to]);
+        return res.json({ success: true, from, to, rows });
+    } catch (e) { logger.error('pix-people:', e); return res.status(500).json({ success: false, error: 'Erro interno' }); }
+});
 router.get('/settings/app-checkout/report', requireAdmin, async (req, res) => {
     try {
         const re = /^\d{4}-\d{2}-\d{2}$/;
