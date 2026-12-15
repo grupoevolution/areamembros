@@ -165,14 +165,7 @@ router.post('/checkout/pix', optionalUser, async (req, res) => {
         require('../lib/meta-pixel').sendServerEvent({ eventName: 'InitiateCheckout', email, visitorId: b.vid, eventId: 'pixgen_' + out.pi.id,
             value: total, currency: 'BRL', contentName: items[0].name }).catch(() => {});
         logger.info(`[checkout] Pix ${out.pi.id} ${r.cat}/${r.variant} R$${total} (${items.length} itens) → ${email}`);
-        // pixel da campanha do lead: o app marca IC/Compra TAMBÉM pelo navegador (mesmo event_id do servidor → o Face junta)
-        let px = null;
-        try {
-            const mp = require('../lib/meta-pixel');
-            const t = await Promise.race([mp.resolveTarget(await mp.findAttribution({ visitorId: b.vid, email })), new Promise(r => setTimeout(() => r(null), 2500))]);
-            px = t && t.pixel_id || null;
-        } catch (_) {}
-        return res.json({ success: true, id: out.pi.id, code: out.code, expires_at: out.expires_at, qr: out.qr_png, total, px,
+        return res.json({ success: true, id: out.pi.id, code: out.code, expires_at: out.expires_at, qr: out.qr_png, total,
                           items: [].concat(...items.map(i => i.lifetime && i.vit_extra
                               ? [{ name: i.name.replace(/ VITALÍCIO$/, ''), amount: Math.round((i.amount - i.vit_extra) * 100) / 100 }, { name: '♾️ Vitalício (nunca vence)', amount: i.vit_extra }]
                               : [{ name: i.name, amount: i.amount }])) });
