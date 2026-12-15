@@ -892,3 +892,14 @@ lib/app-checkout.js, `card_url` no publicView.
   o nome discreto certo (antes saía "Acesso" em tudo); clique do Face vencido (+88 dias) não é reenviado com data nova.
   DECISÃO PENDENTE DO DONO: upgrade VIP→Premium por 24,90 dá Premium PRA SEMPRE mesmo a quem comprou VIP de 30 dias
   (VIP 24,90 + upgrade 24,90 = Premium vitalício por 49,80, mais barato que Premium 49,90 + vitalício).
+
+**14/12 (noite) — POR QUE O FACE NÃO MARCA AS VENDAS DA STRIPE (causa confirmada no Gerenciador de Eventos):** a Meta
+classificou a fonte de dados `m.membrosvips.com` como **"Conteúdo inadequado"** → "A fonte de dados está bloqueada e não
+pode compartilhar dados" (visto nos pixels PERFIL 01 / BM 01-B e BM 02 - CONTA 01 / BM 02-B: Configurações do pixel →
+Categorias de fontes de dados → Gerenciar → Ver detalhes). O app envia certo (pixel certo, API responde ok), mas TODO
+evento com o endereço m.membrosvips.com é descartado, por servidor ou navegador. A Kirvano marcava porque o evento saía
+de pay.kirvano.com. Por isso o commit d394a70 (Compra pelo navegador do app) foi DESFEITO: sairia do mesmo site bloqueado.
+NÃO FAZER: mandar evento com endereço de outro site "de fachada" (falsear a origem = burlar bloqueio da Meta, risco de
+perder pixel/BM; regra do CLAUDE.md de não inventar comportamento enganoso). Caminhos reais (decisão do dono): página de
+pagamento em domínio próprio de checkout (como era com a Kirvano), ou voltar a Kirvano pra parte do tráfego, + pedir
+análise da categoria na Meta.
