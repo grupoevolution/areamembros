@@ -22097,10 +22097,11 @@ window.MVCk = (function () {
                 }
             }
             if (!r || !r.success || !r.code) throw new Error((r && r.error) || 'x');
-            S.pix = { id: r.id, code: r.code, exp: r.expires_at, qr: r.qr, total: r.total, items: r.items, at: Math.floor(Date.now() / 1000), locked: !!r._locked };
+            S.pix = { id: r.id, code: r.code, exp: r.expires_at, qr: r.qr, total: r.total, items: r.items, at: Math.floor(Date.now() / 1000), locked: !!r._locked, px: r.px || null };
+            if (r.px && !r._locked) { try { window.MVMeta && MVMeta.pix(r.px, r.id, r.total, 'ic'); } catch (_) {} }
             S.step = 'pix';
             if (S.pix.locked) S.ck = Object.assign({}, S.ck, { enter: '/?go=compras' }); // o Pix mostrado pode ser de outro produto
-            try { localStorage.setItem('mv_ck_open', JSON.stringify({ u: S.url, ref: S.ref || '', pix: { id: S.pix.id, code: S.pix.code, exp: S.pix.exp, qr: S.pix.qr, total: S.pix.total, items: S.pix.items, at: S.pix.at, locked: S.pix.locked }, email: S.email, enter: S.ck.enter, cat: S.ck.cat, variant: S.ck.variant, at: Date.now() })); } catch (_) {}
+            try { localStorage.setItem('mv_ck_open', JSON.stringify({ u: S.url, ref: S.ref || '', pix: { id: S.pix.id, code: S.pix.code, exp: S.pix.exp, qr: S.pix.qr, total: S.pix.total, items: S.pix.items, at: S.pix.at, locked: S.pix.locked, px: S.pix.px }, email: S.email, enter: S.ck.enter, cat: S.ck.cat, variant: S.ck.variant, at: Date.now() })); } catch (_) {}
             try { window.TRACK && TRACK.event(S.pix.locked ? 'pix_app_locked' : 'pix_app_generated', { cat: S.ck.cat, v: S.ck.variant }); } catch (_) {}
             screenPix(false);
             poll();
@@ -22130,6 +22131,7 @@ window.MVCk = (function () {
                     try { localStorage.removeItem('mv_ck_open'); } catch (_) {}
                     try { window.TRACK && TRACK.event('pix_app_paid', { cat: me.ck.cat, v: me.ck.variant }); } catch (_) {}
                     me.step = 'paid';
+                    if (me.pix.px) { try { window.MVMeta && MVMeta.pix(me.pix.px, me.pix.id, me.pix.total, 'buy'); } catch (_) {} }
                     screenPaid(r.status === 'review');
                 } else if (r && r.status === 'canceled') clearInterval(me.pix.poll);
                 return r && r.status;
@@ -26150,7 +26152,25 @@ window.MVMeta = (function () {
         if (!ml || !ml.event_id) return;
         try { if (window.fbq) window.fbq('track', 'Lead', {}, { eventID: ml.event_id }); } catch (_) {}
     }
-    return { init: init, viewContent: viewContent, lead: lead };
+    // Pix do app (14/12): IC e Compra também pelo NAVEGADOR no pixel da campanha do lead, com o MESMO
+    // event_id que o servidor manda (pixgen_<pi> / stripe_<pi>) → o Face junta os dois e não conta em dobro
+    var pxOn = {};
+    function px(id) {
+        id = String(id || ''); if (!/^\d{5,32}$/.test(id)) return null;
+        if (!window.fbq) loadFbq(id); else if (!pxOn[id]) { try { window.fbq('init', id); } catch (_) {} }
+        pxOn[id] = 1; return id;
+    }
+    function pix(pixel, piId, value, kind) {
+        try {
+            var id = px(pixel); if (!id || !piId) return;
+            var key = 'mv_fbq_' + kind + '_' + piId;
+            try { if (localStorage.getItem(key)) return; localStorage.setItem(key, '1'); } catch (_) {}
+            window.fbq('trackSingle', id, kind === 'buy' ? 'Purchase' : 'InitiateCheckout',
+                { value: Math.round((Number(value) || 0) * 100) / 100, currency: 'BRL' },
+                { eventID: (kind === 'buy' ? 'stripe_' : 'pixgen_') + piId });
+        } catch (_) {}
+    }
+    return { init: init, viewContent: viewContent, lead: lead, pix: pix };
 })();
 </script>
 <script>
