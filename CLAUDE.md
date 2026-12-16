@@ -917,7 +917,6 @@ página não exibiu (app antigo em cache, quadro não carregou) NÃO é enviado 
 ORDEM DE SUBIDA (importa): deploy com chave desligada → gravar o domínio no painel → SÓ ENTÃO adicionar o domínio no
 EasyPanel → conferir de fora que `/admin`, `/api`, `/sw.js` dão 404 nele → ligar. Se a Meta bloquear o domínio novo:
 desligar e PARAR (não trocar de domínio em sequência). Nunca mandar evento com endereço que não exibiu o Pix.
-Aplicativo oficial "Meta" instalado na Stripe (conectado a BM 01 / PERFIL 01; só aceita 1 pixel): conferir se enviou
-venda; se enviou, desligar um dos dois caminhos nesse pixel pra não contar em dobro. Popup antigo dos pares do Clube
+Aplicativo oficial "Meta" da Stripe: dono instalou, não enviou nenhuma venda e ele DESINSTALOU (15/12); a página do Pix é o caminho principal. Popup antigo dos pares do Clube
 fica fora (tudo passa pelo checkout novo). Recomendação feita ao dono (aguarda OK): venda de lead SEM campanha conhecida
 não ir pra pixel nenhum.
