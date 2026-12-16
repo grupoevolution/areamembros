@@ -24,8 +24,12 @@ async function pixApprove(pi) {
         (async () => {
             let name = null;
             try { const { rows: [p] } = await db.query(`SELECT name FROM products WHERE id = $1`, [summary.granted_product_ids[0]]); name = p && p.name; } catch (_) {}
+            // página do Pix (lib/pay-page.js): exibiu este pedido → evento com o endereço dela; devia e não exibiu → não sai
+            const src = await require('../lib/pay-page').sourceFor(sale.sale_id);
+            if (src && src.skip) { logger.info(`[stripe-pix] Purchase não enviado (página do Pix não exibiu): ${sale.sale_id}`); return; }
             const ok = await require('../lib/meta-pixel').sendServerPurchase({
                 email: sale.customer.email, visitorId: sale.vid, saleId: sale.sale_id, value: sale.sale_amount, currency: 'BRL', contentName: name, gateway: 'stripe',
+                sourceUrl: src && src.url,
             });
             logger.info(`[stripe-pix] Purchase pro Facebook ${ok ? 'enviado' : 'NÃO enviado'}: ${sale.sale_id}`);
         })().catch(() => {});
@@ -162,10 +166,13 @@ router.post('/checkout/pix', optionalUser, async (req, res) => {
                 .then(sum => { try { require('../lib/andromeda-forward').forward(sale, sum); } catch (_) {} })
                 .catch(e => logger.warn('[checkout] pendente: ' + e.message));
         }
-        require('../lib/meta-pixel').sendServerEvent({ eventName: 'InitiateCheckout', email, visitorId: b.vid, eventId: 'pixgen_' + out.pi.id,
+        // página do Pix ligada pra este lead → o "Pix gerado" sai quando ELA exibir o código (com o endereço dela)
+        const pg = await require('../lib/pay-page').register({ pi: out.pi.id, email, vid: b.vid, appHost: req.get('host'),
+            expiresAt: out.expires_at, value: total, name: items[0].name });
+        if (!pg) require('../lib/meta-pixel').sendServerEvent({ eventName: 'InitiateCheckout', email, visitorId: b.vid, eventId: 'pixgen_' + out.pi.id,
             value: total, currency: 'BRL', contentName: items[0].name }).catch(() => {});
         logger.info(`[checkout] Pix ${out.pi.id} ${r.cat}/${r.variant} R$${total} (${items.length} itens) → ${email}`);
-        return res.json({ success: true, id: out.pi.id, code: out.code, expires_at: out.expires_at, qr: out.qr_png, total,
+        return res.json({ success: true, id: out.pi.id, code: out.code, expires_at: out.expires_at, qr: out.qr_png, total, pg: pg || undefined,
                           items: [].concat(...items.map(i => i.lifetime && i.vit_extra
                               ? [{ name: i.name.replace(/ VITALÍCIO$/, ''), amount: Math.round((i.amount - i.vit_extra) * 100) / 100 }, { name: '♾️ Vitalício (nunca vence)', amount: i.vit_extra }]
                               : [{ name: i.name, amount: i.amount }])) });

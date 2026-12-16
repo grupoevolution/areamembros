@@ -472,6 +472,34 @@ router.put('/settings/bm-pixels', requireAdmin, async (req, res) => {
     } catch (e) { logger.error('bm-pixels put:', e); return res.status(500).json({ success: false, error: 'Erro interno' }); }
 });
 
+// PÁGINA DO PIX em domínio de pagamento (15/12): chave, domínio, alcance + contadores 24h
+router.get('/settings/pay-page', requireAdmin, async (req, res) => {
+    try {
+        const pp = require('../lib/pay-page');
+        pp.invalidate();
+        const cfg = await pp.loadCfg();
+        return res.json({ success: true, on: cfg.on, host: cfg.host, pct: cfg.pct, stats: await pp.stats().catch(() => null) });
+    } catch (e) { logger.error('pay-page get:', e); return res.status(500).json({ success: false, error: 'Erro interno' }); }
+});
+router.put('/settings/pay-page', requireAdmin, async (req, res) => {
+    try {
+        const b = req.body || {};
+        const pp = require('../lib/pay-page');
+        const host = pp.cleanHost(b.host);
+        if (host && !/^[a-z0-9.-]+(:\d+)?$/.test(host)) return res.status(400).json({ success: false, error: 'Domínio inválido' });
+        if (host && host === String(req.get('host') || '').toLowerCase()) return res.status(400).json({ success: false, error: 'O domínio de pagamento não pode ser o do app' });
+        if (b.on === true && !host) return res.status(400).json({ success: false, error: 'Preencha o domínio antes de ligar' });
+        const pct = Math.max(0, Math.min(100, parseInt(b.pct, 10) >= 0 ? parseInt(b.pct, 10) : 100));
+        await db.query(
+            `INSERT INTO system_settings (key, value, description, updated_by, updated_at)
+             VALUES ('pay_page', $1::jsonb, 'Página do Pix em domínio de pagamento', $2, NOW())
+             ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_by = EXCLUDED.updated_by, updated_at = NOW()`,
+            [JSON.stringify({ on: b.on === true, host, pct }), req.admin?.username || 'admin']);
+        pp.invalidate();
+        return res.json({ success: true });
+    } catch (e) { logger.error('pay-page put:', e); return res.status(500).json({ success: false, error: 'Erro interno' }); }
+});
+
 // Checkout no app (Pix Stripe por categoria + caixinhas + teste A/B)
 router.get('/settings/app-checkout', requireAdmin, async (req, res) => {
     try {

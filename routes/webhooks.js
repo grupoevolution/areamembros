@@ -333,9 +333,11 @@ router.post('/stripe', webhookLimiter, async (req, res) => {
             (async () => {
                 let name = null;
                 try { const { rows: [p] } = await db.query(`SELECT name FROM products WHERE id = $1`, [summary.granted_product_ids[0]]); name = p && p.name; } catch (_) {}
+                const src = await require('../lib/pay-page').sourceFor(normalized.data.sale_id);
+                if (src && src.skip) { logger.info(`[stripe] Purchase não enviado (página do Pix não exibiu): ${normalized.data.sale_id}`); return; }
                 const ok = await require('../lib/meta-pixel').sendServerPurchase({
                     email: normalized.data.customer.email, visitorId: normalized.data.vid, saleId: normalized.data.sale_id,
-                    value: normalized.data.sale_amount, currency: 'BRL', contentName: name, gateway: 'stripe',
+                    value: normalized.data.sale_amount, currency: 'BRL', contentName: name, gateway: 'stripe', sourceUrl: src && src.url,
                 });
                 logger.info(`[stripe] Purchase pro Facebook ${ok ? 'enviado' : 'NÃO enviado (pixel/token desligado?)'}: ${normalized.data.sale_id}`);
             })().catch(() => {});

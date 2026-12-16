@@ -21897,6 +21897,7 @@ window.MVCk = (function () {
                 S = { url: p.u, email: p.email || '', ref: p.ref, ck: { cat: p.cat, variant: p.variant, enter: p.enter }, step: 'paid', pix: p.pix };
                 try { window.TRACK && TRACK.event('pix_app_paid', { cat: p.cat, v: p.variant, bg: 1 }); } catch (_) {}
                 screenPaid(r.status === 'review');
+                pgPaid(p.pix);
             }).catch(() => {});
         }
         bgT = setTimeout(bgWatch, 8000);
@@ -22030,12 +22031,12 @@ window.MVCk = (function () {
             + (p.locked && !copied ? '<div class="err" style="display:block;color:#f5d067;border-color:#6b5a2a;background:rgba(245,208,103,.08)">Você já gerou vários Pix. Pague este pra liberar e depois você pode comprar outras coisas.</div>' : '')
             + ((p.items || []).length > 1 ? '<div class="items">' + p.items.map(i => '<div><span>' + esc(i.name) + '</span><b>' + brl(i.amount) + '</b></div>').join('') + '</div>' : '')
             + (fail ? '<div class="err" style="display:block">Seu celular não deixou copiar sozinho. Segure o dedo no código abaixo → Selecionar tudo → Copiar</div><textarea class="cbt" readonly onclick="this.select()">' + esc(p.code) + '</textarea>'
-                    : '<div class="cb">' + esc(p.code) + '</div>')
+                    : '<div id="ckNat"><div class="cb">' + esc(p.code) + '</div>')
             + '<button class="btn' + (copied ? ' cp' : '') + '" data-a="copy">' + (copied ? 'COPIADO ✓ · COPIAR DE NOVO' : 'COPIAR CÓDIGO PIX') + '</button>'
             + '<div class="ss">' + (copied ? '<div class="s1" style="opacity:.5"><div class="n ok">✓</div><div><b>Código copiado</b></div></div>' : '<div class="s1"><div class="n">1</div><div><b>Toque em copiar o código</b></div></div>')
             + '<div class="s1"><div class="n">2</div><div><b>No app do banco: Pix → Copia e Cola</b></div></div>'
             + '<div class="s1"><div class="n">3</div><div><b>Cole, pague e volte pra cá</b></div></div></div>'
-            + '<div class="wn"><svg width="16" height="16" viewBox="0 0 24 24" fill="#f5d067" style="flex:0 0 16px"><path d="M12 2L1 21h22zM11 9h2v6h-2zm0 8h2v2h-2z"/></svg><div><b>Não é chave Pix!</b> Não use "Pagar com chave" nem "Transferir". Use a opção <b>Copia e Cola</b>.</div></div>'
+            + '<div class="wn"><svg width="16" height="16" viewBox="0 0 24 24" fill="#f5d067" style="flex:0 0 16px"><path d="M12 2L1 21h22zM11 9h2v6h-2zm0 8h2v2h-2z"/></svg><div><b>Não é chave Pix!</b> Não use "Pagar com chave" nem "Transferir". Use a opção <b>Copia e Cola</b>.</div></div>' + (fail ? '' : '</div>')
             + '<div class="tm" id="ckTm"></div><div class="wt"><span class="dt"></span>Esperando seu pagamento…</div>'
             + '<button class="btn2" data-a="paidq" style="color:#3ee07f;border-color:#2a6b45">JÁ PAGUEI</button><div class="okm" id="ckPq" style="display:none"></div>'
             + (S.url && !p.locked ? '<button class="lnk" data-a="redo">Quero mudar meu pedido</button>' : '')
@@ -22043,6 +22044,55 @@ window.MVCk = (function () {
             + (S.email ? '<div class="mail">Acesse usando o seu e-mail ' + esc(maskMail(S.email)) + '</div>' : '')
             + '</div></div>';
         tick();
+        if (!fail) pgAttach(copied === true);
+    }
+    // ── PÁGINA DO PIX (domínio de pagamento, lib/pay-page.js) ──
+    // O trecho do código aparece na hora pela tela do app; o quadro carrega escondido e, quando avisa
+    // "pronto", troca de lugar com ele (mesmo visual). Sem "pronto" em 20s → fica a tela do app.
+    function pgAttach(copied) {
+        const p = S && S.pix, nat = document.getElementById('ckNat');
+        if (!p || !p.pg || p.pgOff || !nat) return;
+        const f = document.createElement('iframe');
+        f.id = 'ckPg'; f.setAttribute('allow', 'clipboard-write'); f.setAttribute('scrolling', 'no'); f.setAttribute('title', 'Pix');
+        f.style.cssText = 'display:block;border:0;background:transparent;position:absolute;left:0;top:0;height:10px;opacity:0;pointer-events:none;width:' + (nat.offsetWidth + 36) + 'px';
+        f.src = p.pg + (copied ? '#c' : '');
+        nat.parentNode.insertBefore(f, nat.nextSibling);
+        setTimeout(() => { if (f.isConnected && !f.dataset.ok) f.remove(); }, 20000);
+    }
+    window.addEventListener('message', e => {
+        const d = e.data;
+        if (!d || d.mvpg !== 1) return;
+        if (d.t === 'fired') { const h = document.getElementById('ckPgPaid'); if (h && e.source === h.contentWindow) h.remove(); return; }
+        if (!S || !S.pix || !S.pix.pg || d.pi !== S.pix.id) return;
+        const f = document.getElementById('ckPg'), nat = document.getElementById('ckNat');
+        if (!f || e.source !== f.contentWindow) return;
+        try { if (e.origin !== new URL(S.pix.pg).origin) return; } catch (_) { return; }
+        if (d.t === 'ready' && nat && d.h > 40) {
+            f.dataset.ok = '1';
+            nat.style.display = 'none';
+            f.style.cssText = 'display:block;border:0;background:transparent;width:calc(100% + 36px);margin:0 -18px;height:' + d.h + 'px';
+            f.contentWindow.postMessage({ mvpg: 1, pi: S.pix.id, t: 'ok' }, e.origin);
+        } else if (d.t === 'h' && f.dataset.ok && d.h > 40) f.style.height = d.h + 'px';
+        else if (d.t === 'copied') {
+            try { window.TRACK && TRACK.event('pix_app_copy', { cat: S.ck.cat, ok: true, pg: 1 }); } catch (_) {}
+            const r = document.querySelector('#mvCk .ring'), h2 = document.querySelector('#mvCk h2'), sb = document.querySelector('#mvCk .sub');
+            if (r) r.innerHTML = '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#3ee07f" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg>';
+            if (h2) h2.textContent = 'Código copiado!';
+            if (sb) sb.textContent = 'Agora abra o app do seu banco';
+        } else if (d.t === 'copyfail') { S.pix.pgOff = true; screenPix('fail'); } // celular não deixou copiar no quadro → tela do app com o código inteiro
+    });
+    // Pagou: a página que exibiu o Pix avisa o Facebook (quadro escondido, some sozinho). Não segura a tela de "pago".
+    function pgPaid(p) {
+        try {
+            if (!p || !p.pg) return;
+            const old = document.getElementById('ckPgPaid'); if (old) old.remove();
+            const f = document.createElement('iframe');
+            f.id = 'ckPgPaid'; f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1;
+            f.style.cssText = 'position:fixed;left:0;bottom:0;width:1px;height:1px;border:0;opacity:0;pointer-events:none';
+            f.src = p.pg;
+            document.body.appendChild(f);
+            setTimeout(() => { if (f.isConnected) f.remove(); }, 15000);
+        } catch (_) {}
     }
     function screenPaid(review) {
         if (review) {
@@ -22097,10 +22147,10 @@ window.MVCk = (function () {
                 }
             }
             if (!r || !r.success || !r.code) throw new Error((r && r.error) || 'x');
-            S.pix = { id: r.id, code: r.code, exp: r.expires_at, qr: r.qr, total: r.total, items: r.items, at: Math.floor(Date.now() / 1000), locked: !!r._locked };
+            S.pix = { id: r.id, code: r.code, exp: r.expires_at, qr: r.qr, total: r.total, items: r.items, at: Math.floor(Date.now() / 1000), locked: !!r._locked, pg: r.pg || null };
             S.step = 'pix';
             if (S.pix.locked) S.ck = Object.assign({}, S.ck, { enter: '/?go=compras' }); // o Pix mostrado pode ser de outro produto
-            try { localStorage.setItem('mv_ck_open', JSON.stringify({ u: S.url, ref: S.ref || '', pix: { id: S.pix.id, code: S.pix.code, exp: S.pix.exp, qr: S.pix.qr, total: S.pix.total, items: S.pix.items, at: S.pix.at, locked: S.pix.locked }, email: S.email, enter: S.ck.enter, cat: S.ck.cat, variant: S.ck.variant, at: Date.now() })); } catch (_) {}
+            try { localStorage.setItem('mv_ck_open', JSON.stringify({ u: S.url, ref: S.ref || '', pix: { id: S.pix.id, code: S.pix.code, exp: S.pix.exp, qr: S.pix.qr, total: S.pix.total, items: S.pix.items, at: S.pix.at, locked: S.pix.locked, pg: S.pix.pg }, email: S.email, enter: S.ck.enter, cat: S.ck.cat, variant: S.ck.variant, at: Date.now() })); } catch (_) {}
             try { window.TRACK && TRACK.event(S.pix.locked ? 'pix_app_locked' : 'pix_app_generated', { cat: S.ck.cat, v: S.ck.variant }); } catch (_) {}
             screenPix(false);
             poll();
@@ -22131,6 +22181,7 @@ window.MVCk = (function () {
                     try { window.TRACK && TRACK.event('pix_app_paid', { cat: me.ck.cat, v: me.ck.variant }); } catch (_) {}
                     me.step = 'paid';
                     screenPaid(r.status === 'review');
+                    pgPaid(me.pix);
                 } else if (r && r.status === 'canceled') clearInterval(me.pix.poll);
                 return r && r.status;
             } catch (_) { return null; }

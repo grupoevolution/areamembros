@@ -143,6 +143,9 @@ app.set('trust proxy', 1);
 // Middlewares de segurança e performance
 // ----------------------------------------------------------------------------
 
+// DOMÍNIO DE PAGAMENTO (lib/pay-page.js): antes de TUDO — pedido pra ele nunca chega no app
+app.use(require('./lib/pay-page').middleware);
+
 // Helmet — headers de segurança HTTP
 app.use(helmet({
     contentSecurityPolicy: false, // configurado manualmente mais adiante

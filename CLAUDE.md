@@ -903,3 +903,21 @@ NÃO FAZER: mandar evento com endereço de outro site "de fachada" (falsear a or
 perder pixel/BM; regra do CLAUDE.md de não inventar comportamento enganoso). Caminhos reais (decisão do dono): página de
 pagamento em domínio próprio de checkout (como era com a Kirvano), ou voltar a Kirvano pra parte do tráfego, + pedir
 análise da categoria na Meta.
+
+**15/12 — PÁGINA DO PIX EM DOMÍNIO DE PAGAMENTO (pronto pra deploy, testado local, NASCE DESLIGADA):** solução pro bloqueio
+do Face (copiada do app de um amigo do dono, que funcionou lá). O trecho do código Pix do popup (código, copiar, passos,
+aviso) passa a ser servido por um domínio só de pagamento, num quadro dentro do MESMO popup; o lead não vê diferença.
+Evento vai com o endereço da página que realmente exibiu o Pix (`https://<domínio>/p/<pi>`): servidor via Argos + pixel
+no navegador da página, mesmo event_id, só no pixel da BM do lead. `lib/pay-page.js` (middleware ANTES de tudo no
+server.js: nesse domínio só `/`, `/robots.txt` e `/p/<pi>[/v|/s|/d]`, resto 404), tabela `pay_page_orders`, config
+`system_settings.pay_page {on, host, pct}`, painel Gateways → "Página do Pix (domínio de pagamento)" com contadores 24h.
+App: `pgAttach`/`pgPaid` no MVCk (tela nativa aparece na hora; quadro troca de lugar quando avisa "pronto"; 20s sem
+aviso = fica a nativa; copiar falhou no quadro = tela nativa com o código inteiro). PLANO A (decisão do dono): Pix que a
+página não exibiu (app antigo em cache, quadro não carregou) NÃO é enviado ao Face; sem reenvio ao reabrir o app.
+ORDEM DE SUBIDA (importa): deploy com chave desligada → gravar o domínio no painel → SÓ ENTÃO adicionar o domínio no
+EasyPanel → conferir de fora que `/admin`, `/api`, `/sw.js` dão 404 nele → ligar. Se a Meta bloquear o domínio novo:
+desligar e PARAR (não trocar de domínio em sequência). Nunca mandar evento com endereço que não exibiu o Pix.
+Aplicativo oficial "Meta" instalado na Stripe (conectado a BM 01 / PERFIL 01; só aceita 1 pixel): conferir se enviou
+venda; se enviou, desligar um dos dois caminhos nesse pixel pra não contar em dobro. Popup antigo dos pares do Clube
+fica fora (tudo passa pelo checkout novo). Recomendação feita ao dono (aguarda OK): venda de lead SEM campanha conhecida
+não ir pra pixel nenhum.

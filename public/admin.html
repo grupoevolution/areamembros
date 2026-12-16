@@ -4970,6 +4970,27 @@ a { color: inherit; text-decoration: none; }
                     <div id="bpRecent" style="margin-top:14px;font-size:12px;"></div>
                 </div>
 
+                <!-- Página do Pix em domínio de pagamento (15/12) -->
+                <div class="form-card" style="padding:20px;margin-bottom:18px;">
+                    <div class="form-card-head" style="margin-bottom:14px;">
+                        <div class="form-card-title">Página do Pix (domínio de pagamento)</div>
+                        <div class="form-card-sub">O trecho do código Pix do popup passa a vir deste domínio, e é ele que avisa o Facebook da venda. O lead não vê diferença. Desligado = tudo como antes. ORDEM: salve o domínio aqui ANTES de adicioná-lo no EasyPanel.</div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Domínio de pagamento <span class="form-hint-inline">só o endereço, sem https://</span></label>
+                        <input class="form-input" id="ppHost" placeholder="exemplo.com">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Alcance (% dos leads)</label>
+                        <input class="form-input" id="ppPct" type="number" min="0" max="100" style="max-width:120px">
+                    </div>
+                    <label style="display:flex;gap:8px;align-items:center;font-size:14px;margin-bottom:12px;"><input type="checkbox" id="ppOn"> Ligado</label>
+                    <button class="btn-primary" onclick="PayPage.save()">Salvar</button>
+                    <button class="btn-secondary" onclick="PayPage.load()" style="margin-left:6px;">Atualizar</button>
+                    <span id="ppMsg" style="margin-left:10px;font-size:13px;"></span>
+                    <div id="ppStats" style="margin-top:14px;font-size:13px;line-height:1.7;"></div>
+                </div>
+
                 <!-- Trava de reembolso -->
                 <div class="form-card" style="padding:20px;margin-bottom:18px;">
                     <div class="form-card-head" style="margin-bottom:12px;">
@@ -20377,6 +20398,26 @@ window.StripeSplit = (function () {
         },
     };
 })();
+window.PayPage = (() => {
+    async function load() {
+        const h = document.getElementById('ppHost'); if (!h) return;
+        const d = await fetch('/api/admin/settings/pay-page', { credentials: 'include' }).then(r => r.json()).catch(() => null);
+        if (!d || !d.success) return;
+        h.value = d.host || ''; document.getElementById('ppPct').value = d.pct; document.getElementById('ppOn').checked = !!d.on;
+        const s = d.stats, el = document.getElementById('ppStats');
+        el.innerHTML = s ? '<b>Últimas 24h</b><br>Pix que usaram a página: ' + s.pix + '<br>Página exibiu o código: ' + s.shown
+            + '<br>Vendas desses Pix: ' + s.paid + ' (com a página exibida: ' + s.paid_shown + ')'
+            + '<br>Vendas enviadas pelo servidor: ' + s.capi + '<br>Vendas enviadas pelo navegador: ' + s.browser : '';
+    }
+    async function save() {
+        const msg = document.getElementById('ppMsg');
+        const body = { host: document.getElementById('ppHost').value, pct: document.getElementById('ppPct').value, on: document.getElementById('ppOn').checked };
+        const d = await fetch('/api/admin/settings/pay-page', { method: 'PUT', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(r => r.json()).catch(() => null);
+        msg.textContent = d && d.success ? 'Salvo' : ((d && d.error) || 'Erro ao salvar');
+        if (d && d.success) load();
+    }
+    return { load, save };
+})();
 window.BmPixels = (() => {
     const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     async function load(fresh) {
@@ -20427,7 +20468,7 @@ window.BmPixels = (() => {
     return { load, save, test };
 })();
 document.addEventListener('click', e => {
-    if (e.target.closest && e.target.closest('[data-screen="gateways"],[onclick*="gateways"]')) setTimeout(() => window.BmPixels.load(), 150);
+    if (e.target.closest && e.target.closest('[data-screen="gateways"],[onclick*="gateways"]')) setTimeout(() => { window.BmPixels.load(); window.PayPage.load(); }, 150);
 });
 document.addEventListener('click', e => {
     if (e.target.closest && e.target.closest('[data-screen="gateways"],[onclick*="gateways"]')) setTimeout(() => window.StripeSplit.load(), 100);
