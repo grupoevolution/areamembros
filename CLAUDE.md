@@ -923,3 +923,18 @@ pixel da BM dela; lead sem campanha (ou campanha que o Argos não conhece) → o
 não arquivada no Argos + com lead de campanha dela nos últimos 7 dias; pixel antigo (meta_pixel) e "pixel padrão" não
 recebem mais nada (campo escondido no painel). Arquivar a BM no Argos = ela sai sozinha. Histórico: capi_sends.how =
 'bm' | 'todas' | 'nenhum'.
+
+**16/12 (madrugada) — PÁGINA DO PIX LIGADA EM PRODUÇÃO (100%, domínio `acessopago.com`, mesmo serviço no EasyPanel):**
+1ª hora: 34 Pix, 33 exibidos pela página, 9 vendas (9 enviadas pelo servidor, 4 também pelo navegador). No Gerenciador de
+Eventos (pixel BM 02-A 1510764377630927) a Compra voltou a contar (594→595 no horário da 1ª venda) e as "Amostras de
+atividades" mostram compras com URL `acessopago.com`. FALTA CONFIRMAR (manhã de 16/12): campanhas marcando (Argos mostrava
+0 ainda, vendas com <1h), `acessopago.com` em "Sites" e sem bloqueio em categorias, outros pixels (01-A, 01-B, 02-B).
+Desligar = painel Gateways → "Página do Pix". Se a Meta bloquear o domínio: desligar e PARAR.
+**FILA DO DONO (16/12):** (1) trocar de novo os nomes discretos que vão pra Andrômeda (ele diz quais); (2) delays das
+conversas que chegam depois do e-mail (hoje uma atropela a outra) → pensar juntos e TESTAR espaçamento maior × atual
+(ROI > 2: tudo vira teste, mantém o que ganhar); (3) pontos de atenção que ele notou testando no Android (vai listar).
+Antigas: Pix→pago da chamada (~4%); toques em "Prefiro cartão" (vão pra Kirvano); A/B do vitalício; Sheila fora do começo
+do funil; fábrica de chats (liberar 386/387/388/390/391 + áudios; convites Tainá/Bruna/Paty/Lívia); rotina de 10 dias (4
+respostas em docs/ROTINA-10-DIAS.md); popup de grupo com Passe (prévia aguardando OK); textos antigos "upgrade R$ 30" →
+24,90; renomear produtos "Clube Cs…" na Stripe; link Kirvano errado do produto 41; fluidez do app (lista de conversas
+5x→1, teste de carga); roleta/popups "do nada"; depois: quiz, IA, ofertas paralelas, Europa.
