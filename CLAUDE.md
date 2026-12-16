@@ -918,5 +918,8 @@ ORDEM DE SUBIDA (importa): deploy com chave desligada → gravar o domínio no p
 EasyPanel → conferir de fora que `/admin`, `/api`, `/sw.js` dão 404 nele → ligar. Se a Meta bloquear o domínio novo:
 desligar e PARAR (não trocar de domínio em sequência). Nunca mandar evento com endereço que não exibiu o Pix.
 Aplicativo oficial "Meta" da Stripe: dono instalou, não enviou nenhuma venda e ele DESINSTALOU (15/12); a página do Pix é o caminho principal. Popup antigo dos pares do Clube
-fica fora (tudo passa pelo checkout novo). Recomendação feita ao dono (aguarda OK): venda de lead SEM campanha conhecida
-não ir pra pixel nenhum.
+fica fora (tudo passa pelo checkout novo). REGRA DOS PIXELS (decisão do dono 15/12, `resolveTargets` em lib/meta-pixel.js): lead com campanha conhecida → SÓ o
+pixel da BM dela; lead sem campanha (ou campanha que o Argos não conhece) → o pixel escolhido de CADA BM ATIVA; BM ativa =
+não arquivada no Argos + com lead de campanha dela nos últimos 7 dias; pixel antigo (meta_pixel) e "pixel padrão" não
+recebem mais nada (campo escondido no painel). Arquivar a BM no Argos = ela sai sozinha. Histórico: capi_sends.how =
+'bm' | 'todas' | 'nenhum'.
