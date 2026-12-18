@@ -981,3 +981,9 @@ Argos (horas ímpares, mesma VPS); 22:00, 00:00 e 10:00 SEM causa provada.
 - 56 fotos do dia: linha principal 25–45% ocupada; `writev` (envio de dados: respostas + consultas ao banco) = 17–24% do núcleo em TODAS,
   quase sem variar com o movimento; processo inteiro gasta ~2x a linha principal. Próximo passo proposto (precisa de deploy pequeno):
   medir por minuto iowait/steal, CPU por linha de execução (/proc/self/task), nº de consultas ao banco e bytes enviados.
+- 18/12 (tarde) PRONTO PRA DEPLOY (testado local): (1) alarme: fila do banco só conta se a resposta também passou de 0,8s
+  (`poolSlowMs`) ou se a fila passar de 80 (`poolHuge`); (2) `ops_minutes.extra` (JSONB) por minuto: `iowait`/`steal` (% da máquina
+  esperando disco / processador tomado por vizinho), `threads` {main, libuv, v8, outros} (CPU do app por linha, 100 = 1 núcleo),
+  `tx_mb`/`rx_mb` (dados enviados/recebidos), `db_acq` (vezes que pegou conexão do banco), `heap_mb`/`rss_mb`, `lag_at` (segundo exato
+  do maior engasgo, Brasília). Ler a noite toda: `GET /api/admin/push/ops/minutes?hours=N` (ou from/to, máx. 48h).
+  PRÓXIMO: depois da meia-noite, ler a noite de 18/12 e decidir a correção pelo número.

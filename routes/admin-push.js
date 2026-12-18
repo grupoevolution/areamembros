@@ -371,6 +371,20 @@ router.get('/ops', requireAdmin, async (req, res) => {
         return res.status(500).json({ success: false });
     }
 });
+// Raio-x minuto a minuto (ops_minutes): ?from=&to= (ISO) ou ?hours=N (padrão 6, máx. 48h por pedido)
+router.get('/ops/minutes', requireAdmin, async (req, res) => {
+    try {
+        const to = req.query.to ? new Date(String(req.query.to)) : new Date();
+        const hours = Math.min(48, Math.max(1, parseInt(req.query.hours, 10) || 6));
+        const from = req.query.from ? new Date(String(req.query.from)) : new Date(to.getTime() - hours * 3600000);
+        if (isNaN(from) || isNaN(to) || to - from > 48 * 3600000) return res.status(400).json({ success: false, error: 'período inválido' });
+        const { rows } = await db.reportQuery(
+            `SELECT at, reqs, p90, chats_avg, errors, pool_waiting, loop_lag, load1, pushes, app_cpu, host_cpu, pool_total, pool_idle, extra
+               FROM ops_minutes WHERE at >= $1 AND at <= $2 ORDER BY at`, [from, to]);
+        return res.json({ success: true, minutes: rows });
+    } catch (err) { return res.status(500).json({ success: false, error: err.message }); }
+});
+
 // Foto do processador (lib/ops-profile.js): últimas fotos + tirar uma agora
 router.get('/ops/profiles', requireAdmin, async (req, res) => {
     try {
