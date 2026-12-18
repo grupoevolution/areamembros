@@ -962,3 +962,9 @@ Argos (horas ímpares, mesma VPS); 22:00, 00:00 e 10:00 SEM causa provada.
   Corrigido (commit seguinte, PRECISA DE DEPLOY, testado local, resultado idêntico): token conferido fica guardado 5 min;
   sorteios calculam o md5 1x por chat (mesma ordem, 200 sorteios comparados); formatador de hora criado 1x.
   Depois do deploy: tirar outra foto e comparar; ler as fotos `pico`/`virada` da noite.
+- 18/12 01:30 (pós-deploy do fdb0919, conferido em produção): as contas de login/md5 SUMIRAM do topo da foto. Leituras logo
+  após o reinício não servem de comparação (caches frios). PISTA PRA INVESTIGAR: `app_cpu` (processo inteiro) dá ~2x o
+  tempo ocupado da linha principal (ex.: 78% x 37%) → metade do processador do app é gasta FORA da linha principal;
+  suspeito nº 1 = compactação (gzip) das respostas (`compression()`: app.html de 1,37 MB a cada abertura sem cache via
+  /f/, listas, abertura de grupo ~130 KB). Topo da linha principal agora = `writev` (envio de resposta) e leitura do banco.
+  Próximo: ler as fotos `pico`/`virada` da noite de 18/12 e comparar minuto a minuto com 17/12.
