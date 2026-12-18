@@ -13813,7 +13813,12 @@ function mvRefreshChatList(force) {
             chatState = nextState;
         } catch (_) {}
     }
+    // Avisos do painel mudam raramente: confere no máx. 1x a cada 75s (era a cada
+    // 25s por aparelho, ~160 pedidos/min no pico com o app no limite do processador).
+    let CAMP_AT = 0;
     async function pollCampaigns() {
+        if (Date.now() - CAMP_AT < 75000) return;
+        CAMP_AT = Date.now();
         try {
             const r = await fetch('/api/user/notifications/feed?visitor_id=' + vid(), { credentials: 'include' });
             const data = await r.json();

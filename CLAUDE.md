@@ -938,3 +938,21 @@ do funil; fábrica de chats (liberar 386/387/388/390/391 + áudios; convites Tai
 respostas em docs/ROTINA-10-DIAS.md); popup de grupo com Passe (prévia aguardando OK); textos antigos "upgrade R$ 30" →
 24,90; renomear produtos "Clube Cs…" na Stripe; link Kirvano errado do produto 41; fluidez do app (lista de conversas
 5x→1, teste de carga); roleta/popups "do nada"; depois: quiz, IA, ofertas paralelas, Europa.
+
+**18/12 — 8 alarmes em 17/12 (00:16, 10:01, 10:45, 21:01, 21:31, 22:03, 23:21, 00:01) + pronto pra deploy (testado local):**
+causa provada pelo raio-x: o APP no limite de 1 núcleo (app_cpu 50–75% a noite toda com 1.800–2.800 pedidos/min, 95–118%
+nos engasgos), banco parado (0–4 consultas) com as 35 conexões presas esperando o app. 0 erros. Os engasgos grandes caem na
+virada da hora/meia hora (21:00, 21:30, 22:00, 23:30, 00:00): 23:30 = início da notificação; 21:00 = leitura completa do
+Argos (horas ímpares, mesma VPS); 22:00, 00:00 e 10:00 SEM causa provada.
+- FOTO DO PROCESSADOR (`lib/ops-profile.js`, tabela `ops_profiles`, 14 dias): o Node se fotografa (amostragem do V8) e guarda
+  as funções que mais gastaram CPU. Dispara sozinho com app ≥90% por 2s (1 a cada 10 min, motivo `pico`), 10s antes de cada
+  virada de hora/meia hora se o app estiver ≥35% (25s, `virada`) e a pedido (`POST /api/admin/push/ops/profile {secs}`,
+  `painel`). Ler: `GET /api/admin/push/ops/profiles`. PRÓXIMO PASSO: depois do deploy, ler as fotos do pico da noite e
+  otimizar pelo número (não por palpite) — só então decidir o que mexer na lista de conversas.
+- Grupos: recorte da fita guardado por grupo (`agendaWindow`, já inclui os próximos 45s) em vez de refeito a cada pedido
+  (lista de grupos refazia 1x por grupo; poll a cada 4s por lead). Resultado idêntico ao antigo (480 janelas comparadas).
+  As mensagens do recorte são compartilhadas entre pedidos: não alterar o objeto.
+- App: avisos do painel (`/notifications/feed`) conferidos no máx. 1x a cada 75s por aparelho (era 25s).
+- ARGOS (radar-trafego, precisa de deploy dele): leitura completa a partir do minuto 40 da hora marcada (era minuto 0).
+- ADIADO (dono ainda vai decidir): rodar 2–3 cópias do app (1 por núcleo). Delicado: notificações, chat-worker e alarme têm
+  de rodar em 1 cópia só; caches em memória ficam por cópia. É o que resolve a escala de verdade.

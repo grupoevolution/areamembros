@@ -371,6 +371,19 @@ router.get('/ops', requireAdmin, async (req, res) => {
         return res.status(500).json({ success: false });
     }
 });
+// Foto do processador (lib/ops-profile.js): últimas fotos + tirar uma agora
+router.get('/ops/profiles', requireAdmin, async (req, res) => {
+    try {
+        return res.json({ success: true, profiles: await require('../lib/ops-profile').recent(parseInt(req.query.limit, 10) || 20) });
+    } catch (err) { return res.status(500).json({ success: false }); }
+});
+router.post('/ops/profile', requireAdmin, async (req, res) => {
+    try {
+        const out = await require('../lib/ops-profile').run(parseInt(req.body && req.body.secs, 10) || 10, 'painel');
+        if (!out) return res.status(409).json({ success: false, error: 'Já tem uma foto em andamento' });
+        return res.json({ success: true, profile: out });
+    } catch (err) { return res.status(500).json({ success: false }); }
+});
 router.post('/ops/test', requireAdmin, async (req, res) => {
     try {
         const sent = await require('../lib/ops-monitor').notify('test', '🔔 Teste do alarme',

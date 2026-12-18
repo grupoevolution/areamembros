@@ -715,6 +715,7 @@ let server;
     // Worker de push agendado do funil (envia mesmo com o app do cliente fechado)
     try {
         try { require('./lib/ops-monitor').start(); } catch (err) { logger.warn('ops-monitor não iniciou: ' + err.message); }
+        try { require('./lib/ops-profile').start(); } catch (err) { logger.warn('ops-profile não iniciou: ' + err.message); }
         const { startPushWorker } = require('./lib/push-worker');
         startPushWorker();
     } catch (err) {

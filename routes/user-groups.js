@@ -601,12 +601,40 @@ async function broadcastsWindow(groupId, fromMs, toMs) {
 }
 
 // Janela compartilhada completa (fita cortada + broadcast), ordenada
+// RECORTE GUARDADO (dez/2026): o recorte da fita é IGUAL pra todos, mas era refeito do zero
+// (fita inteira + milhares de cópias) a cada pedido — lista de grupos fazia isso 1x POR GRUPO
+// e o poll a cada 4s por lead. Foto do processador: era o trecho mais caro do app. Agora cada
+// grupo guarda a janela já recortada e ordenada, incluindo os próximos 45s; cada pedido só
+// pega a fatia (fromMs, toMs] dela. Resultado idêntico ao recorte direto, sem atraso.
+// As mensagens são COMPARTILHADAS entre pedidos: quem recebe não pode alterar o objeto.
+const _winCache = new Map();
+const WIN_AHEAD_MS = 45000;
+const bySidT = (a, b) => (a.t - b.t) || (a.sid < b.sid ? -1 : 1);
+function agendaWindow(group, fita, fromMs, toMs) {
+    const hours = windowHours(group);
+    const floor = toMs - hours * 3600000;
+    if (fromMs < floor - 1000 || toMs > Date.now() + 5000) return sliceFita(group, fita, fromMs, toMs).sort(bySidT); // fora do padrão: recorte direto
+    const anchor = anchorMs(group), cyc = group.cycle_days | 0;
+    let w = _winCache.get(group.id);
+    if (!w || w.fita !== fita || w.hours !== hours || w.anchor !== anchor || w.cyc !== cyc || toMs > w.to || fromMs < w.from) {
+        const from = Math.min(fromMs, floor), to = toMs + WIN_AHEAD_MS;
+        w = { fita, hours, anchor, cyc, from, to, list: sliceFita(group, fita, from, to).sort(bySidT) };
+        _winCache.set(group.id, w);
+    }
+    const list = w.list;
+    let lo = 0, hi = list.length;
+    while (lo < hi) { const mid = (lo + hi) >> 1; if (list[mid].t > fromMs) hi = mid; else lo = mid + 1; }
+    let end = list.length;
+    while (end > lo && list[end - 1].t > toMs) end--;
+    return list.slice(lo, end);
+}
 async function servedShared(group, fromMs, toMs) {
     const fita = await getFita(group);
-    const agenda = sliceFita(group, fita, fromMs, toMs);
+    const agenda = agendaWindow(group, fita, fromMs, toMs);
     const casts = await broadcastsWindow(group.id, fromMs, toMs);
+    if (!casts.length) return agenda;
     const all = agenda.concat(casts);
-    all.sort((a, b) => (a.t - b.t) || (a.sid < b.sid ? -1 : 1));
+    all.sort(bySidT);
     return all;
 }
 
@@ -1501,3 +1529,4 @@ module.exports = router;
 // usados pelo admin (invalidar cache da agenda ao salvar) e pela galeria
 module.exports.invalidateAgenda = invalidateAgenda;
 module.exports.hydrateGroupMedia = hydrateGroupMedia;
+module.exports._t = { sliceFita, agendaWindow, getFita, windowHours };
