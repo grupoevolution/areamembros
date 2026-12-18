@@ -968,3 +968,16 @@ Argos (horas ímpares, mesma VPS); 22:00, 00:00 e 10:00 SEM causa provada.
   suspeito nº 1 = compactação (gzip) das respostas (`compression()`: app.html de 1,37 MB a cada abertura sem cache via
   /f/, listas, abertura de grupo ~130 KB). Topo da linha principal agora = `writev` (envio de resposta) e leitura do banco.
   Próximo: ler as fotos `pico`/`virada` da noite de 18/12 e comparar minuto a minuto com 17/12.
+
+**18/12 (tarde) — análise pós-deploy (só leitura, nada mudado):** 6 alarmes em 18/12 (01:01, 02:02, 09:16, 10:01, 11:01, 12:39), 0 erros.
+- 3 deles (02:02, 09:16, 12:39) = só "fila do banco" com resposta RÁPIDA (p90 0,15–0,24s): o limite `poolWaiting` 12 olha o PICO do
+  minuto; o lead não sentiu nada. Proposto: fila só alarma se a resposta também estiver lenta.
+- Os reais (10:01, 11:01, 00:01, 01:01) caem na VIRADA DA HORA, pares e ímpares: no minuto :00 os pedidos caem (~1550→1116), o servidor
+  fica ~1,1s sem atender e a carga da VPS sobe (load 8–11 em 8 núcleos com host_cpu só ~30%). As 3 fotos `virada` NÃO mostram nenhuma
+  função do app fora do normal → o congelamento não é código do app; suspeita = algo na máquina na hora cheia (disco/vizinho). Argos não é
+  (só horas ímpares, e já foi pro minuto 40). NÃO PROVADO: falta medir espera de disco/roubo de CPU (`/proc/stat` iowait/steal).
+- Ganho do deploy de 18/12 (token/md5): sumiram da foto, mas o consumo por pedido NÃO caiu de forma visível (~50% do núcleo com
+  ~1.700 pedidos/min de dia; 17/12 ~62% com ~2.300). Comparação justa = pico da noite.
+- 56 fotos do dia: linha principal 25–45% ocupada; `writev` (envio de dados: respostas + consultas ao banco) = 17–24% do núcleo em TODAS,
+  quase sem variar com o movimento; processo inteiro gasta ~2x a linha principal. Próximo passo proposto (precisa de deploy pequeno):
+  medir por minuto iowait/steal, CPU por linha de execução (/proc/self/task), nº de consultas ao banco e bytes enviados.
