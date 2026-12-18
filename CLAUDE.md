@@ -956,3 +956,9 @@ Argos (horas ímpares, mesma VPS); 22:00, 00:00 e 10:00 SEM causa provada.
 - ARGOS (radar-trafego, precisa de deploy dele): leitura completa a partir do minuto 40 da hora marcada (era minuto 0).
 - ADIADO (dono ainda vai decidir): rodar 2–3 cópias do app (1 por núcleo). Delicado: notificações, chat-worker e alarme têm
   de rodar em 1 cópia só; caches em memória ficam por cópia. É o que resolve a escala de verdade.
+- 18/12 01:25 (pós-deploy do 35950ef): 1ª foto do processador em produção (15s, app a 52%). Do tempo ocupado: ~16%
+  era conferir a assinatura do token de login A CADA pedido (`verifyUserToken`), + md5 dentro do sort do baralho dos
+  Encontros e do sorteio da lista de conversas (milhares por pedido), + `Intl.DateTimeFormat` criado a cada card.
+  Corrigido (commit seguinte, PRECISA DE DEPLOY, testado local, resultado idêntico): token conferido fica guardado 5 min;
+  sorteios calculam o md5 1x por chat (mesma ordem, 200 sorteios comparados); formatador de hora criado 1x.
+  Depois do deploy: tirar outra foto e comparar; ler as fotos `pico`/`virada` da noite.

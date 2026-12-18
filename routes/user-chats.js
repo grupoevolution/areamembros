@@ -909,7 +909,8 @@ router.get('/chats', optionalUser, async (req, res) => {
             if (size > 0 && pool.length > size) {
                 const seedKey = (ident.email || ident.visitor || 'anon') + ':' + brtDay();
                 const h = (id) => parseInt(require('crypto').createHash('md5').update(seedKey + ':' + id).digest('hex').slice(0, 8), 16);
-                picked = pool.slice().sort((x, y) => h(x.id) - h(y.id)).slice(0, size);
+                // sorteio calculado 1x por chat (dentro do sort eram milhares de md5 por pedido); mesma ordem
+                picked = pool.map(c => [h(c.id), c]).sort((x, y) => x[0] - y[0]).slice(0, size).map(x => x[1]);
             }
             chats = fixed.concat(picked);
         }

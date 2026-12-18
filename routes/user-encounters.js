@@ -91,7 +91,8 @@ router.get('/encounters/state', optionalUser, async (req, res) => {
         const crypto = require('crypto');
         const rnd = (cid) => parseInt(crypto.createHash('md5').update(id.key + ':' + cid).digest('hex').slice(0, 8), 16);
         const pinned = chats.filter(c => (c.enc_order | 0) !== 0);
-        const rest = chats.filter(c => (c.enc_order | 0) === 0).sort((a, b) => rnd(a.id) - rnd(b.id));
+        // sorteio calculado 1x por chat (dentro do sort eram milhares de md5 por pedido); mesma ordem
+        const rest = chats.filter(c => (c.enc_order | 0) === 0).map(c => [rnd(c.id), c]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
         // LOTES: manda só os próximos 30 cards (o app pede mais quando faltam
         // poucos). Com 300+ perfis, mandar tudo pesava no servidor e no
         // celular (e o aviso de curtidas consulta isso a cada 45s).
