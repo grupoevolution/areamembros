@@ -987,3 +987,19 @@ Argos (horas ímpares, mesma VPS); 22:00, 00:00 e 10:00 SEM causa provada.
   `tx_mb`/`rx_mb` (dados enviados/recebidos), `db_acq` (vezes que pegou conexão do banco), `heap_mb`/`rss_mb`, `lag_at` (segundo exato
   do maior engasgo, Brasília). Ler a noite toda: `GET /api/admin/push/ops/minutes?hours=N` (ou from/to, máx. 48h).
   PRÓXIMO: depois da meia-noite, ler a noite de 18/12 e decidir a correção pelo número.
+
+**20/12 (madrugada) — análise de 18–20/12 (só leitura):**
+- ⚠️ O commit 6c3fc48 (medição nova + alarme de fila) NÃO ESTÁ NO AR: em 20/12 01:45 o app rodava há 48h sem reiniciar (último deploy = fdb0919,
+  18/12 01:28); `/api/admin/push/ops/minutes` dá 404. Dono precisa refazer o deploy (conferir erro de token no EasyPanel).
+- Ganho do deploy de 18/12 CONFIRMADO no pico: 3.300–3.600 pedidos/min com app a 56–66% e resposta (p90) de 0,05–0,1s (17/12: 2.300 pedidos a ~62%).
+- VIRADA DA HORA, causa vista no raio-x do banco (alarmes 18/12 23:01, 19/12 21:00, 20/12 00:01): em hh:00:03–20 o banco fica com 11–25
+  GRAVAÇÕES paradas esperando disco (`LWLock`/`IO`, COMMIT de 0,3s; em 00:00 de 20/12, 1,3–4,8s) → as 35 conexões ficam presas em gravações
+  → leituras entram na fila (até 272) → 1–3 min de app lento. Algo pesa o DISCO da VPS toda hora cheia (não identificado: conferir tarefas
+  agendadas/backups no EasyPanel, do dono e do sócio). Agravante do app: `UPDATE push_log SET delivered/opened = +1` — todos os aparelhos da
+  rotina gravam na MESMA linha (espera de trava de até 4,8s).
+- PROPOSTO (aguarda OK): juntar em memória e gravar 1x a cada poucos segundos os contadores (push_log delivered/opened, tab_time_daily,
+  usage_minutes, last_seen_at, tracking_events de contagem) → uma parada do disco prende 1–2 conexões em vez de 25.
+- CHECKOUT 13–20/12 (1.121 vendas pelo Pix do app): caixinha (order bump) em 105 = 9,4% (grupos 10,8% · catálogo 11,3% · chamada 8,5% ·
+  chats 7,6%). Vitalício: A (caixinha na tela) 37 de 481 = 7,7%; B (oferta antes do Pix) 195 de 423 = 46%. A/B por quem abriu: chats A R$1,55 ×
+  B R$1,74 (+12%, mas 221 × 187 vendas); grupos A 2,34 × B 2,42 (empate, 239 × 216); passe/vídeos sem volume. B gera mais toques em "Prefiro
+  cartão" (chats 803 × 529), vendas que vão pra Kirvano e NÃO entram nessa conta. Sem diferença firme ainda. Chamada: Pix→pago 11% (era ~4%).
