@@ -1003,3 +1003,16 @@ Argos (horas ímpares, mesma VPS); 22:00, 00:00 e 10:00 SEM causa provada.
   chats 7,6%). Vitalício: A (caixinha na tela) 37 de 481 = 7,7%; B (oferta antes do Pix) 195 de 423 = 46%. A/B por quem abriu: chats A R$1,55 ×
   B R$1,74 (+12%, mas 221 × 187 vendas); grupos A 2,34 × B 2,42 (empate, 239 × 216); passe/vídeos sem volume. B gera mais toques em "Prefiro
   cartão" (chats 803 × 529), vendas que vão pra Kirvano e NÃO entram nessa conta. Sem diferença firme ainda. Chamada: Pix→pago 11% (era ~4%).
+
+**20/12 02:00 — deploy 6c3fc48 NO AR + EasyPanel olhado (só leitura, http://46.202.150.129:3000, ~70 serviços: iago 18, danilo 31, geral 18):**
+- CAUSA DA VIRADA DA HORA (medida ao vivo às 02:00): `steal` (processador que a Hostinger tira da VPS) fica em 10–13% O TEMPO TODO e sobe
+  pra 24–30% nos minutos :00–:01; `iowait` fica em 1–2% (NÃO é disco da nossa VPS). Engasgo às 02:00:08. No EasyPanel, às 02:00:10–15
+  disparam juntos: area-teste2 do sócio (336%), nosso app (204%), traefik (185%) e os dois bancos = todo mundo recuperando o atraso.
+  Nenhuma tarefa agendada/backup de hora em hora no EasyPanel (Ações só tem deploys; eventos do Docker só healthchecks).
+  Conclusão: a máquina física da Hostinger é dividida e fica disputada na hora cheia. Saída = plano/servidor com processador dedicado
+  ou reclamar na Hostinger; o app só pode ficar mais resistente.
+- Maior vizinho dentro da VPS: `danilo/area-teste2` (50–76% de 1 núcleo o tempo todo) + `areademmebros-teste2-db` (20–120%, 16,4 GB de
+  memória, 22,8 GB em disco). Nosso: app 20–50%, banco 10–25% (5,3 GB). VPS total: carga ~3,5 em 8 núcleos, memória 22%.
+- ACHADO DE OTIMIZAÇÃO: o app pega conexão do banco 24–28 MIL vezes por minuto pra ~2.000 pedidos = ~13 consultas por pedido (430/s);
+  recebe 30–45 MB/min do banco. É o maior gasto do app (o `writev` das fotos). Próximo: contar consultas POR ROTA e cortar nas que mais
+  repetem (polls). Nomes das linhas do processo são todos "node" → `threads` só separa main × outros (main 20–25%, outros 7–12%).
