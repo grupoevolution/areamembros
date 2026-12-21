@@ -5434,6 +5434,15 @@ a { color: inherit; text-decoration: none; }
                     <div id="tabTimeReport" style="margin-top:12px;font-size:12.5px;color:var(--text-muted);overflow-x:auto;">Carregando…</div>
                 </div>
 
+                <!-- ===== TEMPO NO APP EM FAIXAS ===== -->
+                <div class="form-card" style="padding:20px;margin-bottom:18px;">
+                    <div class="form-card-head" style="margin-bottom:6px;">
+                        <div class="form-card-title">⏱ Quanto tempo cada pessoa fica no app (por dia) e quem compra</div>
+                        <div class="form-card-sub">Cada pessoa conta 1 vez por dia. <b>Compraram</b> = fez uma compra paga naquele mesmo dia. <b>Chegaram no dia</b> = lead novo (ainda sem e-mail, ou e-mail criado no dia). Os minutos passaram a ser contados certo em 21/12; antes disso cada abertura do app contava 1 minuto. Mesmo período do relatório acima.</div>
+                    </div>
+                    <div id="usageTimeReport" style="margin-top:12px;font-size:12.5px;color:var(--text-muted);overflow-x:auto;">Carregando…</div>
+                </div>
+
                 <!-- ===== QR PREVIEW MODAL ===== -->
                 <div id="previewQrModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:99999;align-items:center;justify-content:center;padding:20px;">
                     <div style="background:#1a0a0a;border:1px solid var(--border);border-radius:14px;max-width:360px;width:100%;padding:24px;text-align:center;">
@@ -13107,8 +13116,32 @@ async function loadTabTime() {
                 + '<td style="padding:7px 8px;' + R + '">' + (x.visits ? dur(x.ms / x.visits) : '—') + '</td></tr>').join('')
             + '</table>';
     } catch (_) { box.textContent = 'Erro de rede.'; }
+    loadUsageTime();
 }
 window.loadTabTime = loadTabTime;
+async function loadUsageTime() {
+    const box = document.getElementById('usageTimeReport');
+    if (!box) return;
+    try {
+        const r = await fetch('/api/admin/push/usage-time?days=' + _pushRepDays, { credentials: 'include' }).then(r => r.json());
+        if (!r.success) { box.textContent = 'Erro ao carregar.'; return; }
+        if (!r.rows.length) { box.textContent = 'Sem dados nesse período.'; return; }
+        const R = 'text-align:right;padding:7px 8px;', pc = (a, b) => b ? (Math.round(a / b * 1000) / 10 + '%').replace('.', ',') : '—';
+        const table = (title, pick) => {
+            const g = r.labels.map((_, i) => r.rows.filter(x => x.b === i && pick(x)).reduce((a, x) => ({ people: a.people + x.people, buyers: a.buyers + x.buyers, minutes: a.minutes + x.minutes }), { people: 0, buyers: 0, minutes: 0 }));
+            const tp = g.reduce((a, x) => a + x.people, 0), tb = g.reduce((a, x) => a + x.buyers, 0), tm = g.reduce((a, x) => a + x.minutes, 0);
+            if (!tp) return '';
+            return '<div style="font-weight:800;color:var(--text);margin:14px 0 4px;">' + title + ' <span style="font-weight:400;color:var(--text-dim);">· ' + tp.toLocaleString('pt-BR') + ' pessoas-dia · média ' + (Math.round(tm / tp * 10) / 10).toString().replace('.', ',') + ' min</span></div>'
+                + '<table style="width:100%;border-collapse:collapse;min-width:560px;"><tr style="text-align:left;color:var(--text-dim);font-size:11px;text-transform:uppercase;letter-spacing:.06em;">'
+                + '<th style="padding:6px 8px;">Ficou no app</th><th style="' + R + '">Pessoas</th><th style="' + R + '">% das pessoas</th><th style="' + R + '">Compraram</th><th style="' + R + '">% que comprou</th><th style="' + R + '">% das compras</th></tr>'
+                + g.map((x, i) => '<tr style="border-top:1px solid var(--border);"><td style="padding:7px 8px;color:var(--text);">' + r.labels[i] + '</td><td style="' + R + 'font-weight:700;">' + x.people.toLocaleString('pt-BR')
+                    + '</td><td style="' + R + '">' + pc(x.people, tp) + '</td><td style="' + R + '">' + x.buyers + '</td><td style="' + R + 'color:#22c55e;font-weight:700;">' + pc(x.buyers, x.people) + '</td><td style="' + R + '">' + pc(x.buyers, tb) + '</td></tr>').join('')
+                + '</table>';
+        };
+        box.innerHTML = table('Todo mundo', () => true) + table('Chegaram no dia (lead novo)', x => x.is_new) + table('Já eram da base', x => !x.is_new);
+    } catch (_) { box.textContent = 'Erro de rede.'; }
+}
+window.loadUsageTime = loadUsageTime;
 
 
 // Destino rápido: preenche a URL de clique conforme o preset escolhido

@@ -570,6 +570,46 @@ router.get('/tab-time', requireAdmin, async (req, res) => {
     }
 });
 
+// TEMPO NO APP EM FAIXAS (21/12) — por pessoa×dia: quantos ficaram <1, 1–2, 3–5… minutos e quantos COMPRARAM naquele dia.
+// Anônimo que depois deu e-mail é somado ao e-mail (ad_attributions). "novo" = chegou naquele dia (anônimo ou e-mail criado no dia).
+router.get('/usage-time', requireAdmin, async (req, res) => {
+    const re = /^\d{4}-\d{2}-\d{2}$/;
+    const today = new Date(Date.now() - 3 * 3600000).toISOString().slice(0, 10);
+    const to = re.test(req.query.to || '') ? req.query.to : today;
+    const days = Math.max(1, Math.min(31, parseInt(req.query.days, 10) || 7));
+    const from = re.test(req.query.from || '') ? req.query.from : new Date(Date.parse(to) - (days - 1) * 86400000).toISOString().slice(0, 10);
+    try {
+        const { rows } = await db.reportQuery(`
+            WITH u AS (
+                SELECT CASE WHEN um.identity LIKE 'v:%' THEN COALESCE(
+                           (SELECT LOWER(a.email) FROM ad_attributions a WHERE a.visitor_id = substr(um.identity, 3) AND a.email IS NOT NULL LIMIT 1),
+                           um.identity) ELSE LOWER(um.identity) END AS person,
+                       um.day_key, um.minutes
+                  FROM usage_minutes um WHERE um.day_key >= $1::date AND um.day_key <= $2::date),
+            pd AS (SELECT person, day_key, SUM(minutes)::int AS m FROM u GROUP BY 1, 2),
+            buy AS (
+                SELECT LOWER(email) AS email, (created_at AT TIME ZONE 'America/Sao_Paulo')::date AS d, COUNT(DISTINCT COALESCE(sale_id, id::text))::int AS n
+                  FROM user_access
+                 WHERE granted_by = 'webhook' AND status NOT IN ('refunded', 'chargeback')
+                   AND created_at >= ($1::date)::timestamp AT TIME ZONE 'America/Sao_Paulo'
+                   AND created_at < (($2::date + 1))::timestamp AT TIME ZONE 'America/Sao_Paulo'
+                 GROUP BY 1, 2),
+            x AS (
+                SELECT pd.m, (pd.person LIKE 'v:%') AS anon, (b.email IS NOT NULL) AS bought,
+                       (pd.person LIKE 'v:%' OR EXISTS (SELECT 1 FROM customers c WHERE LOWER(c.email) = pd.person
+                            AND (c.created_at AT TIME ZONE 'America/Sao_Paulo')::date = pd.day_key)) AS is_new
+                  FROM pd LEFT JOIN buy b ON b.email = pd.person AND b.d = pd.day_key)
+            SELECT CASE WHEN m < 1 THEN 0 WHEN m <= 2 THEN 1 WHEN m <= 5 THEN 2 WHEN m <= 10 THEN 3 WHEN m <= 20 THEN 4 WHEN m <= 40 THEN 5 ELSE 6 END AS b,
+                   is_new, COUNT(*)::int AS people, COUNT(*) FILTER (WHERE anon)::int AS anon, COUNT(*) FILTER (WHERE bought)::int AS buyers,
+                   COALESCE(SUM(m), 0)::int AS minutes
+              FROM x GROUP BY 1, 2 ORDER BY 1, 2`, [from, to]);
+        return res.json({ success: true, from, to, labels: ['menos de 1 min', '1 a 2 min', '3 a 5 min', '6 a 10 min', '11 a 20 min', '21 a 40 min', 'mais de 40 min'], rows });
+    } catch (err) {
+        logger.error('usage-time:', err);
+        return res.status(500).json({ success: false, error: 'Erro interno' });
+    }
+});
+
 router.get('/subscribers', requireAdmin, async (req, res) => {
     try {
         const { rows } = await db.query(`

@@ -414,11 +414,21 @@ router.post('/heartbeat', requireUser, async (req, res) => {
         const identity = req.user.anonymous
             ? ('v:' + String(req.body?.visitor_id || req.user.email).replace(/[^a-zA-Z0-9_:@.-]/g, '').slice(0, 80))
             : email;
-        await db.query(`
-            INSERT INTO usage_minutes (identity, day_key, minutes)
-            VALUES ($1, (NOW() AT TIME ZONE 'America/Sao_Paulo')::date, 1)
-            ON CONFLICT (identity, day_key) DO UPDATE SET minutes = usage_minutes.minutes + 1
-        `, [identity]);
+        // t:0 = chegou / voltou pra tela (só marca presença, 0 min) · t:1 = 1 minuto inteiro na tela
+        // app antigo em cache não manda "t" → conta como antes
+        if (req.body?.t === 0) {
+            await db.query(`
+                INSERT INTO usage_minutes (identity, day_key, minutes)
+                VALUES ($1, (NOW() AT TIME ZONE 'America/Sao_Paulo')::date, 0)
+                ON CONFLICT (identity, day_key) DO NOTHING
+            `, [identity]);
+        } else {
+            await db.query(`
+                INSERT INTO usage_minutes (identity, day_key, minutes)
+                VALUES ($1, (NOW() AT TIME ZONE 'America/Sao_Paulo')::date, 1)
+                ON CONFLICT (identity, day_key) DO UPDATE SET minutes = usage_minutes.minutes + 1
+            `, [identity]);
+        }
     } catch (_) { /* tabela pode não existir no 1º boot — inofensivo */ }
     if (req.user.anonymous) return res.json({ success: true, ignored: 'anonymous' });
     try {

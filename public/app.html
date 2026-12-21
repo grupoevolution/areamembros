@@ -19595,14 +19595,16 @@ window.HEARTBEAT = (function() {
     let timer = null;
     let running = false;
 
-    async function ping() {
+    // tick = batida do relógio (1 minuto inteiro de app na tela) → soma 1 minuto.
+    // Batida de chegada / volta pra tela só marca presença (t:0): antes cada uma contava 1 minuto e inflava o tempo.
+    async function ping(tick) {
         if (document.hidden) return; // economiza bateria/banda em background
         try {
             await fetch('/api/user/heartbeat', {
                 method: 'POST',
                 credentials: 'include',
                 headers: { 'Content-Type': 'application/json' },
-                body: '{}',
+                body: JSON.stringify({ t: tick === true ? 1 : 0, visitor_id: window.VID || undefined }),
                 keepalive: true, // permite enviar mesmo durante navegação saindo
             });
         } catch(_) { /* silencioso — heartbeat não é crítico */ }
@@ -19613,7 +19615,7 @@ window.HEARTBEAT = (function() {
         running = true;
         // Primeira batida imediata (marca "online agora" no instante do login)
         ping();
-        timer = setInterval(ping, INTERVAL_MS);
+        timer = setInterval(() => ping(true), INTERVAL_MS);
         // Quando a aba volta ao foreground, força um ping pra atualizar last_seen.
         document.addEventListener('visibilitychange', () => {
             if (!document.hidden) ping();

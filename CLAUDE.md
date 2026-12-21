@@ -1061,3 +1061,13 @@ Tempo no app (7 dias): 10,7 min por pessoa por dia (26 mil pessoas); metade do t
 entrada, vídeos 56s. O app só guarda a MÉDIA por dia; a distribuição (quantos ficam 1, 5, 20 min; quanto tempo na 1ª visita) dá pra tirar de
 `usage_minutes` com um relatório novo (a fazer). Pedidos do dono em aberto: análise da roleta (cumpre o papel ou atrapalha?), Pix gerado e não pago,
 chats pros grupos que convertem, o que a maioria dos leads quer (novos produtos na esteira).
+
+**21/12 (madrugada) — pronto pra deploy (testado local), vai junto com o 4cf7c47: TEMPO NO APP EM FAIXAS + contagem de minutos corrigida.**
+- ERRO ACHADO: `usage_minutes` somava 1 minuto a cada ABERTURA do app e a cada volta pra tela (a 1ª batida era imediata), além do minuto real.
+  Quem abria 5 vezes por 10s contava 5 min. A média de "10,7 min por pessoa por dia" dita ao dono está INFLADA. Corrigido: o app manda `t:0` na
+  chegada/volta (só marca presença, 0 min) e `t:1` a cada minuto inteiro na tela; app antigo em cache (sem `t`) conta como antes. O "tempo médio"
+  do painel vai CAIR depois do deploy: é a correção, não queda real. Anônimo agora é gravado como `v:<visitante>` (antes `v:anon_…@preview.local`).
+- Relatório novo (Growth, abaixo de "Tempo por aba"): `GET /api/admin/push/usage-time?days=|from=&to=` → por pessoa×dia, faixas (<1, 1–2, 3–5, 6–10,
+  11–20, 21–40, 40+ min), % das pessoas, quantos COMPRARAM no mesmo dia e % das compras; 3 tabelas: todo mundo / chegaram no dia / já eram da base.
+  Anônimo que deu e-mail é somado ao e-mail (ad_attributions). Só vale ler a partir do dia seguinte ao deploy.
+- Cuidado ao ler: quem compra fica mais tempo PORQUE comprou (usa o que pagou). O relatório mostra relação, não causa; pra funil olhar "chegaram no dia".
