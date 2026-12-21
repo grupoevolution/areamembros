@@ -60,6 +60,15 @@ O dono é **LEIGO em programação**. Toda explicação precisa ser:
    DONO. Você entrega a ESTRUTURA/sistema/painel/ferramentas para ele preencher.
 6. **Compliance Meta:** o funil não pode ter comportamento que queime conta de
    anúncio. Não force navegador, não invente comportamento enganoso.
+7. **TUDO É TESTE, DECIDIDO POR DADO (regra do dono, 20/12/2026).** Nada muda por
+   achismo, nem quando "faz sentido": a ideia nova roda AO LADO do que já existe
+   (A/B, A/B/C ou mais), os leads são divididos, e ganha o que render mais. Ganhou →
+   vira o padrão; perdeu → fica como estava. Toda funcionalidade nova já nasce com
+   liga/desliga, divisão de leads e relatório que compara. Fixou um lado? Acompanhar
+   os dias seguintes e voltar ao teste se o resultado cair.
+   **META: R$ 200 mil de LUCRO por mês, sustentado por 3 meses** (depois sobe a régua).
+   Os caminhos: conversão, Pix gerado→pago, ticket médio, recompra, mais produtos na
+   esteira, ROI, tráfego orgânico/indicação. Lucro é o critério, não faturamento.
 
 ## ⚠️ TRAVA ANTI-DESKTOP (leia antes de diagnosticar "site fora do ar")
 
@@ -1042,3 +1051,13 @@ Argos (horas ímpares, mesma VPS); 22:00, 00:00 e 10:00 SEM causa provada.
   (critério = R$ da caixinha por quem viu). `GET /api/admin/settings/app-checkout/report` devolve `bumps`. Conta só a partir do deploy.
 - APÓS O DEPLOY (painel): marcar o esconder-cartão e preencher os testes (sugestão: chats = Grupinho cidade 14,90 × chamada Amandinha 14,90 × Clube
   14,90 × Grupinho cidade 19,90). Pendente de resposta: fixar o B do vitalício. Próximo: investigar o Pix gerado e não pago; chats pros grupos.
+
+**20/12 (noite, 23h) — feito em produção pelo painel:** teste do vitalício FIXADO em "Só B" (oferta antes de pagar) em TODAS as categorias
+(decisão do dono; antes 50/50). Acompanhar R$ por quem abriu nos próximos dias; se cair, voltar pro 50/50. Com o B a tela tem 1 caixinha
+(order bump) e o vitalício vem antes do Pix. O deploy do 4cf7c47 AINDA NÃO ESTAVA NO AR às 23h: depois dele, preencher no painel (dono aprovou):
+esconder o botão do cartão + testes de caixinha → chats: Amandinha 198 @14,90 · Clube 177 @14,90 · Grupinho cidade 204 @19,90;
+grupos: 204 @19,90 · 198 @14,90; catálogo: 198 @19,90 · 204 @14,90. ATENÇÃO: salvar a config pelo painel ANTES do deploy apaga os testes.
+Tempo no app (7 dias): 10,7 min por pessoa por dia (26 mil pessoas); metade do tempo é dentro de conversa (47s por entrada), grupo 55s por
+entrada, vídeos 56s. O app só guarda a MÉDIA por dia; a distribuição (quantos ficam 1, 5, 20 min; quanto tempo na 1ª visita) dá pra tirar de
+`usage_minutes` com um relatório novo (a fazer). Pedidos do dono em aberto: análise da roleta (cumpre o papel ou atrapalha?), Pix gerado e não pago,
+chats pros grupos que convertem, o que a maioria dos leads quer (novos produtos na esteira).
