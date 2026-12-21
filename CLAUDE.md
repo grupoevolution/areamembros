@@ -1016,3 +1016,16 @@ Argos (horas ímpares, mesma VPS); 22:00, 00:00 e 10:00 SEM causa provada.
 - ACHADO DE OTIMIZAÇÃO: o app pega conexão do banco 24–28 MIL vezes por minuto pra ~2.000 pedidos = ~13 consultas por pedido (430/s);
   recebe 30–45 MB/min do banco. É o maior gasto do app (o `writev` das fotos). Próximo: contar consultas POR ROTA e cortar nas que mais
   repetem (polls). Nomes das linhas do processo são todos "node" → `threads` só separa main × outros (main 20–25%, outros 7–12%).
+
+**20/12 (noite) — análise do dia + painel (só leitura, nada mudado; aguardando decisões do dono):**
+- App hoje: 3 alarmes, TODOS na virada da hora (00:01, 20:01, 21:01; filas 142–173), 0 erros. Medição nova em 20 horas seguidas: a Hostinger tira
+  10–16% do processador o dia todo, com pico de 21–43% em TODA hora; às 21h a média foi 24%. Padrão da virada confirmado. ~14 idas ao banco por pedido o dia todo.
+- Checkout 13–20/12 (1.271 vendas no Pix do app): caixinha em 120 = 9,4% (catálogo/chamada da Amandinha 12,7% · grupos/Grupinho da cidade 10,7% ·
+  chamada/Dudinha 7,5% · chats/Grupinho da cidade 7,4%). Na variante B a caixinha vende menos (3 dias: chats 3,5% × 9,5%; grupos 4% × 16,5%) porque o lead já aceitou o vitalício.
+- A/B vitalício, R$ por quem abriu: chats A 1,59 × B 1,79 (3 dias: 1,40 × 1,76; hoje 1,18 × 1,52); grupos A 2,30 × B 2,42 (3 dias 2,02 × 2,25; hoje 1,58 × 2,11).
+  Nº de vendas empatou nos últimos 3 dias (chats 116 × 113; grupos 109 × 120). B na frente em todas as janelas. Ressalva: toques em cartão (chats 894 × 591) não entram.
+- Vazamentos: Pix→pago chats 16,6% · chamada 11% · catálogo 31% · grupos 41%. Hoje 458 pessoas geraram Pix, 127 pagaram (28%). "Prefiro cartão": 2.514 toques na
+  semana em chats+grupos (mais que as vendas), destino Kirvano, resultado não medido.
+- Conversas 7d: Raquel 96 vendas (1,5%) · Carolina 41 (1,0%) · Carol 39 (2,1%) · Eliene 31 (0,6% de 4.967) · Sheila 3.157 conversaram, 0 vendas · Bianca 3.059 → 4 · Cinthia 1.869 → 14.
+- Grupos 7d: Grupinho da cidade 119 compras (5,4%) · Clube 105 (3,9%) · Só pra Conversar 4,8% e Novinhas 4,0% com pouca visita · Só Vale Nudes 1,3% · Cornos 1,9%.
+- Proposto: fixar B em chats e grupos; tirar a Sheila do funil e pôr chat de venda novo em teste; medir o destino do "Prefiro cartão"; testar caixinha da chamada nos chats.
