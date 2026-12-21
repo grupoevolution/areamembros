@@ -1071,3 +1071,9 @@ chats pros grupos que convertem, o que a maioria dos leads quer (novos produtos 
   11–20, 21–40, 40+ min), % das pessoas, quantos COMPRARAM no mesmo dia e % das compras; 3 tabelas: todo mundo / chegaram no dia / já eram da base.
   Anônimo que deu e-mail é somado ao e-mail (ad_attributions). Só vale ler a partir do dia seguinte ao deploy.
 - Cuidado ao ler: quem compra fica mais tempo PORQUE comprou (usa o que pagou). O relatório mostra relação, não causa; pra funil olhar "chegaram no dia".
+
+**21/12 01:45 — deploy do 4cf7c47 + daf4561 NO AR (o 1º aperto no EasyPanel não entrou; conferir sempre pelo `/health` uptime).** Feito em produção pelo
+painel logo depois: `no_card=true` (botão "Prefiro pagar no cartão" escondido) e 1ª rodada do teste de caixinhas — chats: 204@14,90 (principal) ×
+198@14,90 × 177@14,90 × 204@19,90 · grupos: 204@14,90 × 204@19,90 × 198@14,90 · catálogo: 198@14,90 × 198@19,90 × 204@14,90. Resto da config idêntico.
+Ler o relatório "Caixinhas: qual rende mais" com 3–4 dias (critério = R$ da caixinha por quem viu). Sem o cartão, acompanhar: vendas da Kirvano caem
+(esperado), Pix gerado→pago e R$ por quem abriu; se o total cair, religar o botão. Tempo em faixas: ler a partir de 22/12 (1º dia inteiro na contagem nova).
