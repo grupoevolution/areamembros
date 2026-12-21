@@ -21911,7 +21911,7 @@ window.MVCk = (function () {
     setTimeout(bgWatch, 3000); // abriu o app de novo com Pix pendente
     function ev(step, extra) {
         if (!S || !S.ck) return;
-        const body = Object.assign({ step, vid: vid(), email: S.email || '', cat: S.ck.cat, variant: S.ck.variant, product_id: S.ck.product_id }, extra || {});
+        const body = Object.assign({ step, vid: vid(), email: S.email || '', cat: S.ck.cat, variant: S.ck.variant, product_id: S.ck.product_id, bk: S.ck.bk || undefined }, extra || {});
         try {
             const blob = new Blob([JSON.stringify(body)], { type: 'application/json' });
             if (navigator.sendBeacon && navigator.sendBeacon('/api/user/checkout/event', blob)) return;
@@ -21954,7 +21954,7 @@ window.MVCk = (function () {
             + (opts.no ? '<button class="btn2" data-a="close">' + opts.no + '</button>' : '')
             + (S.email ? '<div class="mail">Acesse usando o seu e-mail ' + esc(maskMail(S.email)) + '</div>' : '')
             + '<div class="err" id="ckErr" style="display:none"></div>'
-            + '<button class="lnk" data-a="card">Prefiro pagar no cartão</button>';
+            + (S.ck.no_card ? '' : '<button class="lnk" data-a="card">Prefiro pagar no cartão</button>');
     }
     function priceHtml(p, old) { return '<div class="price">' + (old ? '<s>' + brl(old) + '</s>' : '') + '<b>' + brl(p) + '</b></div>'; }
     function hero(ph, tag, h) {

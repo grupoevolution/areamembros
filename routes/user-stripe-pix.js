@@ -96,6 +96,8 @@ function publicView(r) {
     };
     if (r.plans) v.plans = { vip: { price: r.plans.vip.price, old: r.plans.vip.old, url: r.plans.vip.url || null }, prem: { price: r.plans.prem.price, old: r.plans.prem.old, url: r.plans.prem.url || null } }; // url = link do cartão do plano escolhido
     if (r.upgrade && r.items && r.items[0]) v.card_url = 'https://pay.kirvano.com/' + r.items[0].offer_id; // upgrade VIP→Premium
+    if (r.bk) v.bk = r.bk;
+    if (r.no_card) v.no_card = true;
     if (r.bump) v.bump = { price: r.bump.price, old: r.bump.old, title: r.bump.title, sub: r.bump.sub, img: r.bump.img, rb: r.bump.rb, name: r.bump.name };
     return v;
 }
@@ -159,7 +161,7 @@ router.post('/checkout/pix', optionalUser, async (req, res) => {
             extra: { vid: String(b.vid || '').slice(0, 80), cat: r.cat, var: r.variant, base: String(Math.round((items[0].amount - (items[0].vit_extra || 0)) * 100)) },
         });
         ck.logEvent({ vid: b.vid, email, cat: r.cat, variant: r.variant, product_id: r.product_id, step: 'pix',
-                      amount: total, bump: items.length > 1, vit: items[0].lifetime === true, pi: out.pi.id });
+                      amount: total, bump: items.length > 1, vit: items[0].lifetime === true, pi: out.pi.id, bk: r.bk });
         if (out.pi.status === 'requires_action') {
             const sale = sp.saleFromPI(out.pi, 'pending');
             if (sale) require('../lib/sales-processor').processSale(sale)
@@ -187,7 +189,7 @@ router.post('/checkout/event', optionalUser, async (req, res) => {
     const b = req.body || {};
     if (['open', 'pre_yes', 'pre_no', 'card'].includes(b.step)) {
         require('../lib/app-checkout').logEvent({ vid: b.vid, email: leadEmail(req, b.email), cat: b.cat, variant: b.variant,
-            product_id: b.product_id, step: b.step, amount: b.amount, bump: b.bump === true, vit: b.vit === true });
+            product_id: b.product_id, step: b.step, amount: b.amount, bump: b.bump === true, vit: b.vit === true, bk: b.bk });
     }
     res.json({ success: true });
 });

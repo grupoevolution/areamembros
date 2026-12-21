@@ -1029,3 +1029,16 @@ Argos (horas ímpares, mesma VPS); 22:00, 00:00 e 10:00 SEM causa provada.
 - Conversas 7d: Raquel 96 vendas (1,5%) · Carolina 41 (1,0%) · Carol 39 (2,1%) · Eliene 31 (0,6% de 4.967) · Sheila 3.157 conversaram, 0 vendas · Bianca 3.059 → 4 · Cinthia 1.869 → 14.
 - Grupos 7d: Grupinho da cidade 119 compras (5,4%) · Clube 105 (3,9%) · Só pra Conversar 4,8% e Novinhas 4,0% com pouca visita · Só Vale Nudes 1,3% · Cornos 1,9%.
 - Proposto: fixar B em chats e grupos; tirar a Sheila do funil e pôr chat de venda novo em teste; medir o destino do "Prefiro cartão"; testar caixinha da chamada nos chats.
+
+**20/12 (noite) — pronto pra deploy (testado local): botão do cartão com liga/desliga + TESTE DE CAIXINHAS.**
+- Decisões do dono: Sheila (392) FICA (é cadastro em casa de aposta, não vende; ele acompanha os cadastros). Tirar o "Prefiro pagar no cartão" como
+  teste (as vendas da Kirvano são quase todas Pix de quem tocou nele: taxa maior e reembolso). Grupos que convertem (Só pra Conversar, Novinhas) ganham
+  CHATS de convite/saída em vez de mexer na ordem da lista. Meta: Pix gerado→pago de ~24% pra 30–35% sem dificultar gerar; ticket de 25 pra 30–40.
+- `app_checkout.no_card` (painel Gateways → Checkout no app → "Esconder o botão Prefiro pagar no cartão"): popup só com Pix. Nasce DESLIGADO (botão
+  aparece) — ligar no painel após o deploy. Falha ao gerar Pix continua caindo na Kirvano. Popup antigo dos pares do Clube não foi mexido.
+- Teste de caixinhas: `cats.<cat>.tests` (até 3, painel: "Teste de caixinhas" dentro de cada categoria). Principal + testes dividem os leads por igual,
+  fixo por lead (md5 visitante+categoria); a que ele não pode ver passa a vez, por último a reserva. Mesma oferta com outro preço = teste de preço.
+  `checkout_events.bump_key` = "oferta@preço" que o lead VIU (open/pix/paid). Relatório no mesmo card: "Caixinhas: qual rende mais"
+  (critério = R$ da caixinha por quem viu). `GET /api/admin/settings/app-checkout/report` devolve `bumps`. Conta só a partir do deploy.
+- APÓS O DEPLOY (painel): marcar o esconder-cartão e preencher os testes (sugestão: chats = Grupinho cidade 14,90 × chamada Amandinha 14,90 × Clube
+  14,90 × Grupinho cidade 19,90). Pendente de resposta: fixar o B do vitalício. Próximo: investigar o Pix gerado e não pago; chats pros grupos.

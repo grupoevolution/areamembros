@@ -4917,6 +4917,9 @@ a { color: inherit; text-decoration: none; }
                         <label><input type="radio" name="acAb" value="A"> Só A (2 caixinhas)</label>
                         <label><input type="radio" name="acAb" value="B"> Só B (oferta antes de pagar)</label>
                     </div>
+                    <div style="margin-bottom:12px;font-size:14px;">
+                        <label><input type="checkbox" id="acNoCard"> Esconder o botão "Prefiro pagar no cartão" <span style="color:var(--text-muted);font-size:12px;">(o popup fica só com Pix; se o Pix falhar ao gerar, o lead ainda vai pra Kirvano)</span></label>
+                    </div>
                     <div class="form-group">
                         <label class="form-label">Upgrade VIP → Premium no Pix <span class="form-hint-inline">quanto o VIP paga pra virar Premium (R$)</span></label>
                         <input class="form-input" id="acUpgrade" placeholder="24,90" style="max-width:140px">
@@ -20484,13 +20487,14 @@ window.AppCheckout = (() => {
     function fill(cfg, cats) {
         document.querySelectorAll('input[name=acMode]').forEach(i => { i.checked = i.value === cfg.mode; });
         document.querySelectorAll('input[name=acAb]').forEach(i => { i.checked = i.value === cfg.ab; });
+        { const nc = document.getElementById('acNoCard'); if (nc) nc.checked = cfg.no_card === true; }
         { const ue = document.getElementById('acUpgrade'); if (ue) ue.value = cfg.upgrade_price ? String(cfg.upgrade_price).replace('.', ',') : ''; }
         const pct = document.getElementById('acPct'); if (pct) pct.value = String(cfg.pct || 30);
         document.getElementById('acExclude').value = (cfg.exclude || []).join(', ');
         const opt = sel => '<option value="">— sem caixinha —</option>' + offers.map(o => '<option value="' + o.id + '"' + (String(sel) === String(o.id) ? ' selected' : '') + '>'
             + esc(o.product_name) + ' · ' + esc(o.offer_name || ('oferta ' + o.id)) + (o.duration_days ? ' (' + o.duration_days + 'd)' : '') + '</option>').join('');
         document.getElementById('acCats').innerHTML = cats.map(k => {
-            const c = (cfg.cats || {})[k] || {}, b = c.bump || {}, b2 = c.bump2 || {};
+            const c = (cfg.cats || {})[k] || {}, b = c.bump || {}, b2 = c.bump2 || {}, ts = c.tests || [];
             const bumpRow = (x, sfx, lbl) => '<div style="font-size:12px;margin:8px 0 3px;font-weight:700;">' + lbl + '</div><div style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:6px;font-size:12px;">'
                 + '<select class="form-input ac-bo' + sfx + '" style="padding:4px 8px;">' + opt(x.offer) + '</select>'
                 + '<input class="form-input ac-bp' + sfx + '" style="padding:4px 8px;" placeholder="preço +R$" value="' + (x.price || '') + '">'
@@ -20508,6 +20512,10 @@ window.AppCheckout = (() => {
                     + ' · Sem o vitalício o acesso vale <input class="form-input ac-days" style="width:60px;padding:4px 8px;" value="' + (c.days || '') + '"> dias <span style="color:var(--text-muted)">(vazio = pra sempre, e aí o vitalício NÃO aparece)</span></div>')
                 + bumpRow(b, '', 'Caixinha de oferta')
                 + bumpRow(b2, '2', 'Caixinha reserva <span style="font-weight:400;color:var(--text-muted)">(aparece quando ele está comprando o produto da 1ª, ou já tem)</span>')
+                + '<details' + (ts.length ? ' open' : '') + ' style="margin-top:8px;"><summary style="font-size:12px;font-weight:700;cursor:pointer;">Teste de caixinhas'
+                + (ts.length ? ' <span style="color:#22c55e">● ' + (ts.length + 1) + ' disputando</span>' : ' <span style="font-weight:400;color:var(--text-muted)">(desligado)</span>') + '</summary>'
+                + '<div style="font-size:12px;color:var(--text-muted);margin-top:4px;">Preencha até 3. Elas dividem os leads por igual com a "Caixinha de oferta" de cima; cada lead vê sempre a mesma. Pode repetir a mesma oferta com outro preço. Vazio = sem teste.</div>'
+                + bumpRow(ts[0] || {}, 'T1', 'Teste 1') + bumpRow(ts[1] || {}, 'T2', 'Teste 2') + bumpRow(ts[2] || {}, 'T3', 'Teste 3') + '</details>'
                 + '<div style="font-size:12px;margin-top:6px;">Fotos do topo <span style="color:var(--text-muted)">(até 3 links https, separados por espaço; vazio = automático)</span>'
                 + '<input class="form-input ac-ph" style="padding:4px 8px;margin-top:3px;" placeholder="automático" value="' + esc((c.photos || []).join(' ')) + '"></div></div>';
         }).join('');
@@ -20532,11 +20540,12 @@ window.AppCheckout = (() => {
             const v = s => { const i = el.querySelector(s); return i ? i.value.trim() : ''; };
             cats[el.dataset.k] = { off: el.querySelector('.ac-off').checked, vit: v('.ac-vit'), vit_vip: v('.ac-vitv'), days: v('.ac-days'),
                 photos: v('.ac-ph'), bump: { offer: v('.ac-bo'), price: v('.ac-bp'), old: v('.ac-bold'), title: v('.ac-bt'), sub: v('.ac-bs'), img: v('.ac-bimg'), rb: v('.ac-brb') },
-                bump2: { offer: v('.ac-bo2'), price: v('.ac-bp2'), old: v('.ac-bold2'), title: v('.ac-bt2'), sub: v('.ac-bs2'), img: v('.ac-bimg2'), rb: v('.ac-brb2') } };
+                bump2: { offer: v('.ac-bo2'), price: v('.ac-bp2'), old: v('.ac-bold2'), title: v('.ac-bt2'), sub: v('.ac-bs2'), img: v('.ac-bimg2'), rb: v('.ac-brb2') },
+                tests: ['T1', 'T2', 'T3'].map(x => ({ offer: v('.ac-bo' + x), price: v('.ac-bp' + x), old: v('.ac-bold' + x), title: v('.ac-bt' + x), sub: v('.ac-bs' + x), img: v('.ac-bimg' + x), rb: v('.ac-brb' + x) })) };
         });
         const mode = (document.querySelector('input[name=acMode]:checked') || {}).value || 'off';
         const ab = (document.querySelector('input[name=acAb]:checked') || {}).value || 'split';
-        const body = { mode, ab, pct: document.getElementById('acPct').value, exclude: document.getElementById('acExclude').value, cats,
+        const body = { mode, ab, no_card: !!(document.getElementById('acNoCard') || {}).checked, pct: document.getElementById('acPct').value, exclude: document.getElementById('acExclude').value, cats,
                        photos_by_product: document.getElementById('acPhotosProd').value,
                        upgrade_price: (document.getElementById('acUpgrade') || {}).value || '' };
         const msg = document.getElementById('acMsg');
@@ -20561,6 +20570,14 @@ window.AppCheckout = (() => {
         box.innerHTML = '<table class="data-table" style="width:100%;min-width:760px;"><thead><tr><th>Categoria</th><th>Abriram</th><th>Pix gerado</th><th>Pagaram</th><th>Conversão</th><th>Faturou</th><th>Ticket</th><th>R$ por quem abriu</th><th>c/ caixinha</th><th>c/ vitalício</th><th>Oferta antes (sim/viu)</th><th>Tocou em cartão (Kirvano)</th></tr></thead><tbody>'
             + row('<b>TOTAL A</b> · 2 caixinhas', tot.A, true) + row('<b>TOTAL B</b> · oferta antes', tot.B, true)
             + d.rows.map(r => row(esc(NAMES[r.cat] || r.cat) + ' · ' + r.variant, r)).join('') + '</tbody></table>';
+        // Teste de caixinhas: quanto cada caixinha rende por quem viu
+        if (d.bumps && d.bumps.length) {
+            box.innerHTML += '<div style="margin-top:16px;font-weight:800">Caixinhas: qual rende mais <span style="font-weight:400;color:var(--text-muted);font-size:12px;">(conta a partir de 21/12; compare dentro da mesma categoria)</span></div>'
+                + '<table class="data-table" style="width:100%;min-width:680px;"><thead><tr><th>Categoria</th><th>Caixinha</th><th>Preço</th><th>Viram</th><th>Vendas</th><th>Com a caixinha</th><th>% das vendas</th><th style="color:#22c55e">R$ da caixinha por quem viu</th><th>R$ total por quem viu</th></tr></thead><tbody>'
+                + d.bumps.map(r => '<tr><td>' + esc(NAMES[r.cat] || r.cat) + '</td><td>' + esc(r.name) + '</td><td>' + brl(r.price) + '</td><td>' + r.opens + '</td><td>' + r.paid + '</td><td>' + r.paid_bump
+                    + '</td><td>' + pc(r.paid_bump, r.paid) + '</td><td style="color:#22c55e">' + (r.opens ? 'R$ ' + r.bump_per_open.toFixed(3).replace('.', ',') : '—') + '</td><td>' + (r.opens ? brl(r.per_open) : '—') + '</td></tr>').join('')
+                + '</tbody></table>';
+        }
         // Pix por pessoa
         const pp = await fetch('/api/admin/settings/app-checkout/pix-people' + q, { credentials: 'include' }).then(r => r.json()).catch(() => null);
         if (pp && pp.success && pp.rows.length) {

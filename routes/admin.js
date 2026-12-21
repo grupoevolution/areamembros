@@ -547,7 +547,9 @@ router.get('/settings/app-checkout/report', requireAdmin, async (req, res) => {
         const today = new Date(Date.now() - 3 * 3600000).toISOString().slice(0, 10);
         const to = re.test(req.query.to || '') ? req.query.to : today;
         const from = re.test(req.query.from || '') ? req.query.from : new Date(Date.parse(to) - 6 * 86400000).toISOString().slice(0, 10);
-        return res.json({ success: true, from, to, rows: await require('../lib/app-checkout').report(from, to) });
+        const ck = require('../lib/app-checkout');
+        const [rows, bumps] = await Promise.all([ck.report(from, to), ck.bumpReport(from, to).catch(() => [])]);
+        return res.json({ success: true, from, to, rows, bumps });
     } catch (e) { logger.error('app-checkout report:', e); return res.status(500).json({ success: false, error: 'Erro interno' }); }
 });
 
