@@ -1107,3 +1107,8 @@ Ler o relatório "Caixinhas: qual rende mais" com 3–4 dias (critério = R$ da 
 - Produção (feito pelo painel, sem deploy): modelo cobra o Pix em 2–4 min (`chat_triggers.pix_model.delay_min` 5 → 2; base pra comparar: 25–28% das pessoas
   pagam, 18% de quem gera 1 Pix só). Caixinha do Grupinho da cidade (204) a 19,90 em TUDO (chats, grupos, encontros = principal; catálogo = teste); o teste
   14,90 × 19,90 foi encerrado por decisão do dono com poucos dados (5 × 5 vendas nos grupos, 6 × 4 nos chats). Voltar = preço 14,90 no painel.
+
+**23/12 (~02h) — TESTE A/B DA RAQUEL LIGADO em produção** (deploy do 60d8d74 no ar): funil 8 `chatonline2`, A = conversa 7, B = cópia 393, 50%, 3s.
+Conferido com leads simulados (lado A vê 7/24/73; lado B vê 393/24/73, recebe o oi como não lida) e os primeiros leads reais já respondendo no B.
+A cópia 393 ficou com `display_order = -1` pra ocupar o 1º lugar da lista como a original. O relatório tem 5 visitantes meus de teste
+(`zzclaudeteste1–5`: 4 no B, 1 no A, sem conversa) — descontar na leitura. Desligar = painel Funis → chatonline2 → "Teste A/B de conversa" → desmarcar.
