@@ -1093,3 +1093,17 @@ Ler o relatório "Caixinhas: qual rende mais" com 3–4 dias (critério = R$ da 
   usada; como tráfego orgânico não funciona (0,25% das visitas).
 - Proposto (aguarda o dono): teste na Raquel (ela manda a 1ª msg / botões de resposta pronta); teste de lembrete do Pix mais cedo pra quem gerou 1 só;
   subir preço da caixinha do Grupinho se confirmar em 3–4 dias; rever a oferta de chamada (2,7% de quem abre paga).
+
+**23/12 (01:40) — TESTE A/B DE CONVERSA NO FUNIL pronto pra deploy (commit 60d8d74, testado local; em produção NASCE DESLIGADO):**
+- `lib/funnel-ab.js` + `funnels.ab_test` {on, from, to, pct, delay} + tabela `funnel_ab_visits`. No `GET /api/user/chats` do lead anônimo do funil: lado B
+  (md5 do visitante, fixo) vê a CÓPIA no lugar da conversa original e a resposta leva `greet` → o app espera N s e chama `POST /chats/:id/start` (a cópia
+  manda a 1ª mensagem em 2º plano, chega como não lida e sobe pro topo). Só entra no teste lead NOVO (sem conversa com nenhuma das duas). Quem conversou com
+  a cópia nunca vê a original (nem depois do e-mail). Painel: Funis → editar funil → "Teste A/B de conversa" (botão próprio; salvar o funil não mexe no teste)
+  + relatório por lado (leads, conversaram, e-mail, compraram, R$ por lead = critério). `GET/PUT /api/admin/funnels/:id/ab-test`.
+- Produção (feito, escondido): chat **393 "Raquel"** = cópia do 7 sem os 2 primeiros blocos (liberar resposta + espera 3s) → começa com "Oie gatinho, tudo
+  bem?"; os outros 115 blocos idênticos. listed=false, fora de funil e do Encontros. Funil chatonline2 = id 8, visíveis [7, 24, 73].
+- APÓS O DEPLOY: no funil 8 ligar o teste (A = 7, B = 393, 50%, 3s). Conferir 1 lead de cada lado e o relatório. Ler "conversaram" em 1 dia e venda em 4–5 dias.
+  Atenção: no B os "sumiu?"/esperas do roteiro passam a rodar pra todo lead que recebeu o oi (faz parte do teste).
+- Produção (feito pelo painel, sem deploy): modelo cobra o Pix em 2–4 min (`chat_triggers.pix_model.delay_min` 5 → 2; base pra comparar: 25–28% das pessoas
+  pagam, 18% de quem gera 1 Pix só). Caixinha do Grupinho da cidade (204) a 19,90 em TUDO (chats, grupos, encontros = principal; catálogo = teste); o teste
+  14,90 × 19,90 foi encerrado por decisão do dono com poucos dados (5 × 5 vendas nos grupos, 6 × 4 nos chats). Voltar = preço 14,90 no painel.
