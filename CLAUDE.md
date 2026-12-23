@@ -1077,3 +1077,19 @@ painel logo depois: `no_card=true` (botão "Prefiro pagar no cartão" escondido)
 198@14,90 × 177@14,90 × 204@19,90 · grupos: 204@14,90 × 204@19,90 × 198@14,90 · catálogo: 198@14,90 × 198@19,90 × 204@14,90. Resto da config idêntico.
 Ler o relatório "Caixinhas: qual rende mais" com 3–4 dias (critério = R$ da caixinha por quem viu). Sem o cartão, acompanhar: vendas da Kirvano caem
 (esperado), Pix gerado→pago e R$ por quem abriu; se o total cair, religar o botão. Tempo em faixas: ler a partir de 22/12 (1º dia inteiro na contagem nova).
+
+**23/12 (madrugada) — análise de 21–22/12 (só leitura, nada mudado):**
+- 22/12 = recorde do mês: 224 vendas, R$6.442, com MENOS visita que 21/12 (7.950 × 8.534) → conversão 2,8% (21/12: 2,3%), ticket 28,8, recompra recorde
+  (97 vendas, R$2.846 = 44% do dia), 127 primeiras compras. Um dia só não prova que foi das mudanças. 0 alarmes de lentidão em 21 e 22/12.
+- Botão do cartão: os ~400 toques/dia viravam só ~15 Pix e 5–7 vendas na Kirvano. Sem ele: Pix do app 206→218→215 vendas/dia, Kirvano 7→7→5 (essas vêm
+  de outro caminho). Tirar não custou venda; manter escondido.
+- Caixinhas (2,5 dias, 2–6 vendas cada, cedo): Grupinho da cidade ganha em chats e grupos; a 19,90 vende igual a 14,90 (grupos R$0,19 × 0,11 por quem
+  viu); Amandinha fraca fora do catálogo, e no catálogo a 19,90 rende mais que a 14,90. Chamada/Dudinha: 1.170 viram, 2 compraram.
+- Pix por pessoa: 25–28% pagam, parado. Quem gera 1 Pix só paga 18% (386 pessoas/dia); quem gera 2–3 paga 43–45%.
+- Tempo em faixas (22/12, lead novo, 2.501 pessoas medidas de 7.950 visitas — cobertura a conferir): 37% <1 min, 51% até 2 min; NENHUMA compra abaixo
+  de 3 min; 59 de 75 compradores novos ficaram 21+ min (são 11% dos leads).
+- Raquel (entrada do funil): 5.402 abriram, 2.111 conversaram (39%); Eliene 75%, Carolina 71%. Maior vazamento do funil = quem abre e não manda a 1ª msg.
+- Roleta: ~680 pessoas giram/dia, 22% tocam em convidar, mas 15 dias = 1.716 convidaram → 270 visitas → 103 cadastros → 7 compras. Como experiência é
+  usada; como tráfego orgânico não funciona (0,25% das visitas).
+- Proposto (aguarda o dono): teste na Raquel (ela manda a 1ª msg / botões de resposta pronta); teste de lembrete do Pix mais cedo pra quem gerou 1 só;
+  subir preço da caixinha do Grupinho se confirmar em 3–4 dias; rever a oferta de chamada (2,7% de quem abre paga).
