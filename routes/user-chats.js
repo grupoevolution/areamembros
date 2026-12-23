@@ -895,6 +895,28 @@ router.get('/chats', optionalUser, async (req, res) => {
                 ids.forEach(id => interacted.add(id));
             } catch (_) {}
         }
+        // TESTE A/B DE CONVERSA NO FUNIL (lib/funnel-ab.js): no lado B a cópia
+        // ocupa o lugar da conversa original e manda a 1ª mensagem sozinha.
+        // Quem já conversou com a cópia nunca vê a original junto (2 "Raquel").
+        let greet = null, _fabHide = null;
+        try {
+            const fab = await require('../lib/funnel-ab').load();
+            if (fab.list.length) {
+                const FAB = require('../lib/funnel-ab');
+                const t = (onlyIds && funnelSlug) ? fab.bySlug.get(funnelSlug) : null;
+                if (t && ident.visitor && onlyIds.includes(t.from)) {
+                    const fresh = !interacted.has(t.from) && !interacted.has(t.to);
+                    const arm = interacted.has(t.to) ? 'B' : (interacted.has(t.from) ? 'A' : FAB.armFor(t, ident.visitor));
+                    if (fresh) FAB.noteVisit(t, ident.visitor, arm);
+                    if (arm === 'B') {
+                        onlyIds = onlyIds.map(id => (id === t.from ? t.to : id));
+                        if (fresh && !light) greet = { chat_id: t.to, delay: t.delay };
+                    }
+                }
+                for (const x of fab.list) if (interacted.has(x.to)) interacted.delete(x.from);
+                _fabHide = new Set(fab.list.filter(x => interacted.has(x.to)).map(x => x.from));
+            }
+        } catch (_) {}
         let chats;
         if (onlyIds) {
             chats = all.filter(c => onlyIds.includes(c.id) && (!light || interacted.has(c.id)));
@@ -914,6 +936,7 @@ router.get('/chats', optionalUser, async (req, res) => {
             }
             chats = fixed.concat(picked);
         }
+        if (_fabHide && _fabHide.size && !onlyIds) chats = chats.filter(c => !_fabHide.has(c.id));
         chats.sort((x, y) => ((x.display_order | 0) - (y.display_order | 0)) || (x.id - y.id));
         // "Sumir pra VIP/Premium": se algum chat pede isso, calcula 1x se este
         // cliente é Premium (leva-tudo). O VIP-daquela-conversa já vem do `owns`.
@@ -1075,6 +1098,7 @@ router.get('/chats', optionalUser, async (req, res) => {
             chats: out,
             vip: vipUser,
             paywall_unlock: vipUser ? null : await loadUnlock(globalPlanId, null),
+            ...(greet ? { greet } : {}),
         });
     } catch (err) {
         logger.error('Erro listando chats:', err);

@@ -302,6 +302,54 @@ router.get('/:id/stats', requireAdmin, async (req, res) => {
 
 
 // =============================================================================
+// TESTE A/B DE CONVERSA (lib/funnel-ab.js): metade dos leads vê a conversa
+// atual, metade vê a cópia que manda a 1ª mensagem. Config + relatório.
+// Fica FORA do salvar do funil de propósito: salvar o funil não mexe no teste.
+// =============================================================================
+router.get('/:id/ab-test', requireAdmin, async (req, res) => {
+    const id = parseInt(req.params.id, 10);
+    if (!id) return res.status(400).json({ success: false, error: 'ID inválido' });
+    try {
+        const FAB = require('../lib/funnel-ab');
+        const { rows } = await db.query(`SELECT ab_test, visible_chat_ids FROM funnels WHERE id = $1`, [id]);
+        if (!rows.length) return res.status(404).json({ success: false, error: 'Não encontrado' });
+        const re = /^\d{4}-\d{2}-\d{2}$/;
+        const today = new Date(Date.now() - 3 * 3600000).toISOString().slice(0, 10);
+        const to = re.test(req.query.to || '') ? req.query.to : today;
+        const from = re.test(req.query.from || '') ? req.query.from : new Date(Date.parse(to) - 6 * 86400000).toISOString().slice(0, 10);
+        const report = await FAB.report(id, from, to).catch(e => { logger.warn('[funnel-ab] relatório: ' + e.message); return []; });
+        return res.json({ success: true, config: FAB.sanitize(rows[0].ab_test), from, to, report });
+    } catch (err) {
+        logger.error('Erro no teste A/B do funil:', err);
+        return res.status(500).json({ success: false, error: 'Erro interno' });
+    }
+});
+router.put('/:id/ab-test', requireAdmin, async (req, res) => {
+    const id = parseInt(req.params.id, 10);
+    if (!id) return res.status(400).json({ success: false, error: 'ID inválido' });
+    try {
+        const FAB = require('../lib/funnel-ab');
+        const cfg = FAB.sanitize(req.body || {});
+        if (cfg.on) {
+            // a cópia precisa existir, estar ATIVA e a original precisa estar entre as conversas do funil
+            const { rows: f } = await db.query(`SELECT visible_chat_ids FROM funnels WHERE id = $1`, [id]);
+            if (!f.length) return res.status(404).json({ success: false, error: 'Não encontrado' });
+            const vis = Array.isArray(f[0].visible_chat_ids) ? f[0].visible_chat_ids.map(Number) : [];
+            if (!vis.includes(cfg.from)) return res.status(400).json({ success: false, error: 'A conversa atual não está entre as conversas visíveis deste funil' });
+            const { rows: c } = await db.query(`SELECT id FROM chats WHERE id = $1 AND active = true`, [cfg.to]);
+            if (!c.length) return res.status(400).json({ success: false, error: 'A conversa de teste não existe ou está inativa' });
+        }
+        await db.query(`UPDATE funnels SET ab_test = $2::jsonb, updated_at = NOW() WHERE id = $1`, [id, JSON.stringify(cfg)]);
+        FAB.invalidate();
+        logger.info(`Teste A/B do funil ${id} salvo por ${req.admin && req.admin.username}: ${JSON.stringify(cfg)}`);
+        return res.json({ success: true, config: cfg });
+    } catch (err) {
+        logger.error('Erro salvando teste A/B do funil:', err);
+        return res.status(500).json({ success: false, error: 'Erro interno' });
+    }
+});
+
+// =============================================================================
 // MÉTRICAS DETALHADAS — funil de conversão (chegou → email → PWA → comprou),
 // receita, série por dia, distribuição por hora, progresso no chat e leads.
 // =============================================================================

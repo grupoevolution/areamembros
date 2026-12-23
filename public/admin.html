@@ -7158,6 +7158,22 @@ a { color: inherit; text-decoration: none; }
                                 <div id="funnelVisibleChats" style="display:flex; flex-wrap:wrap; gap:8px;"><span style="font-size:11px; color:rgba(255,255,255,.4);">Carregando conversas…</span></div>
                             </div>
 
+                            <!-- TESTE A/B DE CONVERSA (lib/funnel-ab.js) -->
+                            <div id="fabBox" style="display:none; background:rgba(34,197,94,.05); border:1px solid rgba(34,197,94,.3); border-radius:10px; padding:12px;">
+                                <label style="display:block; font-size:13px; color:#fff; font-weight:700; margin-bottom:4px;">Teste A/B de conversa</label>
+                                <div style="font-size:11px; color:rgba(255,255,255,.55); line-height:1.5; margin-bottom:8px;">Parte dos leads novos vê a conversa atual (A). A outra parte vê a conversa de teste no lugar dela (B), e ela manda a 1ª mensagem sozinha segundos depois de ele chegar. O lado é fixo por aparelho. Salvar o funil não mexe neste teste: use o botão daqui.</div>
+                                <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:flex-end;">
+                                    <label style="font-size:11px; color:rgba(255,255,255,.7);"><input type="checkbox" id="fabOn" style="vertical-align:middle;"> Teste ligado</label>
+                                    <label style="font-size:11px; color:rgba(255,255,255,.7);">Conversa atual (A)<br><select id="fabFrom" class="form-input" style="width:170px;"></select></label>
+                                    <label style="font-size:11px; color:rgba(255,255,255,.7);">Conversa de teste (B)<br><select id="fabTo" class="form-input" style="width:170px;"></select></label>
+                                    <label style="font-size:11px; color:rgba(255,255,255,.7);">% dos leads no B<br><input type="number" id="fabPct" class="form-input" min="1" max="100" value="50" style="width:80px;"></label>
+                                    <label style="font-size:11px; color:rgba(255,255,255,.7);">Manda a 1ª msg após (s)<br><input type="number" id="fabDelay" class="form-input" min="0" max="60" value="3" style="width:80px;"></label>
+                                    <button type="button" class="btn btn-primary" onclick="saveFunnelAb()" style="padding:8px 12px;">Salvar teste</button>
+                                    <span id="fabMsg" style="font-size:11px; color:rgba(255,255,255,.6);"></span>
+                                </div>
+                                <div id="fabReport" style="margin-top:10px; font-size:12px; color:rgba(255,255,255,.8);"></div>
+                            </div>
+
                             <!-- COMPORTAMENTO DO FUNIL (isca 9,90 e afins) -->
                             <div style="background:rgba(245,158,11,.06); border:1px solid rgba(245,158,11,.3); border-radius:10px; padding:12px;">
                                 <label style="display:block; font-size:13px; color:#fff; font-weight:700; margin-bottom:8px;">⚙️ Comportamento deste funil</label>
@@ -16199,6 +16215,7 @@ window.updateFunnelEntryFields = function() {
 };
 
 function openFunnelModal() {
+    try { const fb = document.getElementById('fabBox'); if (fb) fb.style.display = 'none'; } catch (_) {}
     document.getElementById('funnelModalTitle').textContent = 'Novo Funíl';
     document.getElementById('funnelId').value = '';
     document.getElementById('funnelForm').reset();
@@ -16284,7 +16301,59 @@ function editFunnel(f) {
     });
     // Carrega etapas
     loadFunnelSteps(f.id);
+    loadFunnelAb(f.id);
     document.getElementById('funnelModalBackdrop').style.display = 'flex';
+}
+// ── Teste A/B de conversa do funil ──
+async function loadFunnelAb(id) {
+    const box = document.getElementById('fabBox'); if (!box) return;
+    box.style.display = id ? 'block' : 'none';
+    if (!id) return;
+    const $ = x => document.getElementById(x);
+    $('fabMsg').textContent = ''; $('fabReport').innerHTML = 'Carregando…';
+    try {
+        const [d, chs] = await Promise.all([
+            fetch('/api/admin/funnels/' + id + '/ab-test', { credentials: 'include' }).then(r => r.json()),
+            fetch('/api/admin/chats', { credentials: 'include' }).then(r => r.json()).catch(() => ({})),
+        ]);
+        const opts = '<option value="">— selecione —</option>' + ((chs.chats) || []).map(c => '<option value="' + c.id + '">' + escHtmlAdmin(c.name) + ' (nº ' + c.id + ')' + (c.active === false ? ' ⚠ inativa' : '') + '</option>').join('');
+        $('fabFrom').innerHTML = opts; $('fabTo').innerHTML = opts;
+        const c = (d && d.config) || {};
+        $('fabOn').checked = c.on === true;
+        $('fabFrom').value = c.from || ''; $('fabTo').value = c.to || '';
+        $('fabPct').value = c.pct || 50; $('fabDelay').value = (c.delay === 0 || c.delay) ? c.delay : 3;
+        const rows = (d && d.report) || [];
+        if (!rows.length) { $('fabReport').innerHTML = '<span style="color:rgba(255,255,255,.45);">Sem leads no teste ainda (últimos 7 dias).</span>'; return; }
+        const pc = (a, b) => b ? (100 * a / b).toFixed(1).replace('.', ',') + '%' : '—';
+        const brl = v => 'R$ ' + (Number(v) || 0).toFixed(2).replace('.', ',');
+        const td = 'padding:5px 8px; border-bottom:1px solid rgba(255,255,255,.08); text-align:right;';
+        $('fabReport').innerHTML = '<div style="margin-bottom:4px; color:rgba(255,255,255,.55);">Últimos 7 dias (' + d.from + ' a ' + d.to + '). Vale o <b>R$ por lead</b>.</div>'
+            + '<table style="border-collapse:collapse; width:100%;"><tr style="color:rgba(255,255,255,.55);">'
+            + ['Lado', 'Leads', 'Conversaram com ela', 'Conversaram (qualquer)', 'Deram e-mail', 'Compraram', 'Vendas', 'Faturou', 'R$ por lead'].map((h, i) => '<th style="' + td + (i ? '' : 'text-align:left;') + ' font-weight:600;">' + h + '</th>').join('') + '</tr>'
+            + rows.map(r => '<tr><td style="' + td + ' text-align:left;"><b>' + (r.arm === 'B' ? 'B (ela chama)' : 'A (atual)') + '</b></td>'
+                + '<td style="' + td + '">' + r.visitors + '</td>'
+                + '<td style="' + td + '">' + r.talked + ' (' + pc(r.talked, r.visitors) + ')</td>'
+                + '<td style="' + td + '">' + r.talked_any + ' (' + pc(r.talked_any, r.visitors) + ')</td>'
+                + '<td style="' + td + '">' + r.emails + ' (' + pc(r.emails, r.visitors) + ')</td>'
+                + '<td style="' + td + '">' + r.buyers + ' (' + pc(r.buyers, r.visitors) + ')</td>'
+                + '<td style="' + td + '">' + r.sales + '</td>'
+                + '<td style="' + td + '">' + brl(r.gross) + '</td>'
+                + '<td style="' + td + '"><b>' + brl(r.per_visitor) + '</b></td></tr>').join('') + '</table>';
+    } catch (e) { $('fabReport').innerHTML = '<span style="color:#f87171;">Não carregou.</span>'; }
+}
+async function saveFunnelAb() {
+    const $ = x => document.getElementById(x);
+    const id = $('funnelId').value; if (!id) return;
+    $('fabMsg').textContent = 'Salvando…';
+    try {
+        const r = await fetch('/api/admin/funnels/' + id + '/ab-test', {
+            method: 'PUT', credentials: 'include', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ on: $('fabOn').checked, from: $('fabFrom').value, to: $('fabTo').value, pct: $('fabPct').value, delay: $('fabDelay').value }),
+        });
+        const d = await r.json();
+        $('fabMsg').textContent = d.success ? (d.config.on ? 'Salvo: teste LIGADO' : 'Salvo: teste desligado') : (d.error || 'Erro');
+        if (d.success) $('fabOn').checked = d.config.on === true;
+    } catch (e) { $('fabMsg').textContent = 'Erro de conexão'; }
 }
 document.addEventListener('input', e => {
     if (e.target && e.target.id === 'funnelSlug') {

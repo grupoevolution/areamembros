@@ -10744,6 +10744,22 @@ window.ChatApp = (function() {
 
     // Vários gatilhos ao abrir/voltar pro app (foco, visibilidade, pageshow)
     // chamavam a lista junto: se já tem uma carregando, usa a mesma.
+    // A modelo do teste manda a 1ª mensagem em 2º plano (fica como não lida) e
+    // a lista recarrega: a conversa sobe pro topo com a bolinha. 1 vez por conversa.
+    const GREETED = {};
+    function greetFirst(g) {
+        const cid = parseInt(g && g.chat_id, 10);
+        if (!cid || GREETED[cid]) return;
+        GREETED[cid] = 1;
+        setTimeout(() => {
+            fetch('/api/user/chats/' + cid + '/start', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                credentials: 'include', body: JSON.stringify({ visitor_id: VID }),
+            }).then(r => r.json()).then(d => {
+                if (d && d.started) { try { loadList(); } catch (_) {} }
+            }).catch(() => { GREETED[cid] = 0; });
+        }, Math.max(0, parseInt(g.delay, 10) || 0) * 1000);
+    }
     let LIST_P = null;
     function loadList() {
         if (LIST_P) return LIST_P;
@@ -10764,6 +10780,8 @@ window.ChatApp = (function() {
                 (livesEnabled && livesStale) ? fetch('/api/user/lives?visitor_id=' + VID, { credentials: 'include' }).catch(() => null) : Promise.resolve(null),
             ]);
             const data = await r.json();
+            // Teste A/B do funil: a conversa do lado B manda a 1ª mensagem sozinha
+            try { if (data && data.greet) greetFirst(data.greet); } catch (_) {}
             try { const sd = sr && await sr.json(); STORIES = (sd && sd.success && Array.isArray(sd.stories)) ? sd.stories : []; } catch (_) { STORIES = []; }
             // lives no ar → bolinhas AO VIVO na frente da fileira de status
             try {
