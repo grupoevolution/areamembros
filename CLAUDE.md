@@ -1112,3 +1112,11 @@ Ler o relatório "Caixinhas: qual rende mais" com 3–4 dias (critério = R$ da 
 Conferido com leads simulados (lado A vê 7/24/73; lado B vê 393/24/73, recebe o oi como não lida) e os primeiros leads reais já respondendo no B.
 A cópia 393 ficou com `display_order = -1` pra ocupar o 1º lugar da lista como a original. O relatório tem 5 visitantes meus de teste
 (`zzclaudeteste1–5`: 4 no B, 1 no A, sem conversa) — descontar na leitura. Desligar = painel Funis → chatonline2 → "Teste A/B de conversa" → desmarcar.
+
+**23/12 (noite) — POPUP DO VITALÍCIO NOVO pronto pra deploy (testado local com Stripe simulada; decisão do dono: entra direto, SEM A/B de layout):**
+`screenPre` no MVCk (app.html) virou o cartão dourado "MEMBRO VITALÍCIO / VALIDADE: SEM FIM" (sem foto, sem emoji), etiqueta "SÓ AGORA", "por só mais R$ X",
+botões "QUERO MEU VITALÍCIO" e "Não, obrigado" ("Não, só o passe" no passe). Por produto muda só a linha de cima do cartão (CHAT VIP / CHAT PREMIUM / nome do
+grupo / PASSE DE TODOS OS GRUPOS) e a frase. Mesmos `data-a` (preyes/preno) e eventos (pre_yes/pre_no): relatório do checkout segue igual. Testado: grupo +
+caixinha + vitalício = R$ 49,70, grupo sem prazo e caixinha 30 dias; VIP sem vitalício = 30 dias; Premium e passe com vitalício = sem prazo; cabe em 375×812 e
+360×640. Prévias: `previas/previa-vitalicio.html` e `previas/simulador-vitalicio.html`. Comparar o aceite do vitalício antes × depois (base: ~46% no B).
+Próximo teste combinado: PREÇOS (ticket), não layout. Teste local: launch "checkout-teste" precisa do preload fake-stripe no scratchpad (some a cada sessão; recriar).

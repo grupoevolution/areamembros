@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Prévia: popup do vitalício</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,Segoe UI,Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+html,body{background:#000;color:#fff;min-height:100%}
+.menu{position:sticky;top:0;z-index:50;background:#0b0b0e;border-bottom:1px solid #222;padding:8px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.menu::-webkit-scrollbar{display:none}
+.menu button{flex:0 0 auto;border:1px solid #333;background:#151515;color:#ccc;border-radius:20px;padding:8px 13px;font-size:13px;font-weight:800}
+.menu button.on{background:#e50914;border-color:#e50914;color:#fff}
+.opts{display:flex;gap:6px;justify-content:center;padding:7px;background:#0b0b0e;border-bottom:1px solid #1a1a1a}
+.opts button{border:1px solid #333;background:#151515;color:#ccc;border-radius:8px;padding:5px 10px;font-size:12px;font-weight:700}
+.opts button.on{background:#2a2a2a;color:#fff;border-color:#666}
+.stage{position:relative;min-height:calc(100vh - 88px);display:flex;align-items:center;justify-content:center;padding:14px 12px 24px;overflow:hidden}
+.stage .bg{position:absolute;inset:0;background-size:cover;background-position:center;filter:blur(12px) brightness(.3);transform:scale(1.15)}
+.m{position:relative;width:100%;max-width:340px;background:#141414;border-radius:24px;overflow:hidden;animation:pop .35s cubic-bezier(.2,1.3,.4,1)}
+@keyframes pop{from{transform:scale(.85);opacity:0}}
+.x{position:absolute;top:8px;right:8px;width:36px;height:36px;border-radius:50%;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:6}
+.bd{padding:12px 18px 18px;text-align:center}
+h2{font-size:22px;font-weight:900;line-height:1.15}
+.sub{color:#999;font-size:13px;margin-top:6px}
+.btn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;border:0;border-radius:16px;padding:16px;font-size:17px;font-weight:900;margin-top:14px;animation:p 1.4s infinite}
+@keyframes p{50%{transform:scale(1.03)}}
+.goldb{background:linear-gradient(90deg,#f5d067,#e8a93b);color:#000;box-shadow:0 6px 24px rgba(245,208,103,.35)}
+.btn2{display:block;width:100%;border:1.5px solid #3a3a3a;border-radius:14px;padding:13px;font-size:14px;font-weight:800;color:#aaa;background:transparent;margin-top:8px}
+.lnk{display:block;width:100%;background:none;border:0;color:#8a8a8a;font-size:13.5px;margin-top:12px;text-decoration:underline;padding:6px}
+.g{color:#f5d067}
+/* ATUAL */
+.old{border:1px solid rgba(229,9,20,.35);box-shadow:0 0 50px rgba(229,9,20,.28)}
+.old .vp{height:150px;background-size:cover;background-position:center 25%;position:relative}
+.old .vp:after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 35%,#141414)}
+.old .inf{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);z-index:2;width:66px;height:66px;border-radius:50%;background:linear-gradient(135deg,#f5d067,#e8a93b);display:flex;align-items:center;justify-content:center;font-size:32px}
+.old .hd{display:inline-block;background:#f5d067;color:#000;font-size:11px;font-weight:900;padding:4px 10px;border-radius:8px}
+/* base dourada das novas */
+.gold{border:1.5px solid rgba(245,208,103,.55);box-shadow:0 0 60px rgba(245,208,103,.22);background:linear-gradient(170deg,#241a08 0%,#141414 38%)}
+.rib{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(90deg,#f5d067,#e8a93b);color:#000;font-size:11px;font-weight:900;padding:5px 12px;border-radius:20px;letter-spacing:.3px}
+/* OPÇÃO 1: comparação */
+.o1 .top{padding:22px 18px 0;text-align:center}
+.cmp{display:grid;grid-template-columns:1fr 1.12fr;gap:8px;margin-top:14px;align-items:stretch}
+.cmp .c{border-radius:16px;padding:12px 8px 12px;position:relative}
+.cmp .a{background:#101010;border:1.5px solid #2c2c2c;color:#8a8a8a}
+.cmp .b{background:linear-gradient(160deg,rgba(245,208,103,.2),rgba(245,208,103,.05));border:2px solid #f5d067;box-shadow:0 0 22px rgba(245,208,103,.28)}
+.cmp .t{font-size:11px;font-weight:800;letter-spacing:.4px}
+.cmp .big{font-size:23px;font-weight:900;line-height:1.05;margin:6px 0 4px}
+.cmp .a .big{color:#aaa}.cmp .b .big{color:#f5d067}
+.cmp .d{font-size:11.5px;line-height:1.3}
+.cmp .b .d{color:#e9e2cf}
+.cmp .best{position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:#f5d067;color:#000;font-size:9.5px;font-weight:900;padding:2px 9px;border-radius:7px;white-space:nowrap}
+.plus{margin-top:14px;font-size:14px;color:#ddd}.plus b{font-size:26px;font-weight:900;color:#f5d067}
+.plus small{display:block;color:#8f8f8f;font-size:12px;margin-top:2px}
+/* OPÇÃO 2: foto grande */
+.o2 .ph{height:230px;background-size:cover;background-position:center 22%;position:relative}
+.o2 .ph:after{content:'';position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.05) 40%,#16130c 98%)}
+.o2 .ph .rib{position:absolute;top:12px;left:12px;z-index:2}
+.o2 .ph .cap{position:absolute;left:0;right:0;bottom:8px;z-index:2;text-align:center;padding:0 14px}
+.o2 .ph .cap h2{font-size:25px;text-shadow:0 2px 12px #000}
+.o2 ul{list-style:none;text-align:left;margin:6px 0 0}
+.o2 li{display:flex;gap:9px;align-items:center;font-size:13.5px;color:#e6e6e6;padding:6px 0}
+.o2 li svg{flex:0 0 18px}
+.o2 .pr{display:flex;align-items:center;justify-content:space-between;background:rgba(245,208,103,.09);border:1px dashed rgba(245,208,103,.55);border-radius:14px;padding:10px 14px;margin-top:10px;text-align:left}
+.o2 .pr span{font-size:12.5px;color:#cfcfcf;line-height:1.3}.o2 .pr b{font-size:24px;font-weight:900;color:#f5d067;white-space:nowrap}
+/* OPÇÃO 3: cartão */
+.o3 .top{padding:20px 18px 0;text-align:center}
+.card{position:relative;margin:14px auto 0;width:74%;aspect-ratio:1.7;border-radius:16px;overflow:hidden;background:linear-gradient(125deg,#7a5a16 0%,#f5d067 32%,#b8862a 55%,#f7e19a 78%,#8a6418 100%);box-shadow:0 14px 34px rgba(0,0,0,.6),0 0 30px rgba(245,208,103,.25);color:#1a1204;text-align:left;padding:11px 13px;transform:rotate(-2deg)}
+.card:after{content:'';position:absolute;top:-40%;left:-60%;width:45%;height:180%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);transform:rotate(18deg);animation:sh 2.8s infinite}
+@keyframes sh{to{left:130%}}
+.card .l1{display:flex;justify-content:space-between;align-items:center;font-size:9.5px;font-weight:900;letter-spacing:1px}
+.card .av{position:absolute;right:14px;bottom:14px;width:62px;height:62px;border-radius:50%;background-size:cover;background-position:center 20%;border:3px solid rgba(26,18,4,.75)}
+.card .nm{position:absolute;left:13px;bottom:28px;font-size:16px;font-weight:900;line-height:1.05}
+.card .vl{position:absolute;left:13px;bottom:11px;font-size:9.5px;font-weight:800;letter-spacing:.6px;opacity:.85}
+.note{font-size:11.5px;color:#777;text-align:center;padding:0 16px 20px}
+</style></head><body>
+<div class="menu" id="menu"></div>
+<div class="opts" id="opts"></div>
+<div class="stage"><div class="bg" id="bg"></div><div id="box" style="position:relative;width:100%;display:flex;justify-content:center"></div></div>
+<div class="note">Prévia. O valor e os dias são exemplos; no app vêm do painel.</div>
+<script>
+const PH='https://a.arquivosvip.site/m/V4xb8B9.jpeg';
+const CATS={chats:{nome:'Conversa com a Raquel',cartao:'CHAT VIP',o_que:'Seu plano VIP',nao:'Não, obrigado',lista:['Conversa com todas as modelos, sem prazo','Nunca mais paga pra continuar','Paga uma vez só, hoje']},
+            grupos:{nome:'Grupinho da sua cidade',cartao:'GRUPINHO DA SUA CIDADE',o_que:'O grupo',nao:'Não, obrigado',lista:['Fotos e vídeos novos todo dia, sem prazo','Nunca mais paga pra continuar','Paga uma vez só, hoje']},
+            passe:{nome:'Passe de todos os grupos',cartao:'PASSE DE TODOS OS GRUPOS',o_que:'Todos os grupos',nao:'Não, só o passe',lista:['Todos os grupos liberados, sem prazo','Os grupos novos que entrarem também','Paga uma vez só, hoje']}};
+const V='R$ 9,90', D=30;
+let tab='n3', cat='chats';
+const X='<div class="x"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></div>';
+const INF=(s,c)=>'<svg width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="'+(c||'#000')+'" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12c-2-2.7-4-4-6-4a4 4 0 000 8c2 0 4-1.3 6-4zm0 0c2 2.7 4 4 6 4a4 4 0 000-8c-2 0-4 1.3-6 4z"/></svg>';
+const CK='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f5d067" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>';
+function render(){
+  const c=CATS[cat]; let h='';
+  if(tab==='old') h='<div class="m old">'+X+'<div class="vp" style="background-image:url('+PH+')"><div class="inf">♾️</div></div><div class="bd" style="padding-top:14px"><div class="hd">ESPERA! SÓ AGORA 🔥</div><h2 style="margin-top:8px">Por mais <span class="g">'+V+'</span><br>você nunca mais paga</h2><div class="sub">'+c.o_que+' liberado pra sempre (em vez de '+D+' dias)</div><button class="btn goldb">QUERO PRA SEMPRE</button><button class="btn2">'+c.nao+'</button></div></div>';
+  if(tab==='n1') h='<div class="m gold o1">'+X+'<div class="top"><div class="rib">'+INF(14)+' OFERTA ÚNICA</div><h2 style="margin-top:12px">Seu acesso vai<br>acabar em <span class="g">'+D+' dias</span></h2><div class="sub">Quer deixar liberado pra sempre?</div></div><div class="bd" style="padding-top:0"><div class="cmp"><div class="c a"><div class="t">COMO ESTÁ</div><div class="big">'+D+' dias</div><div class="d">Depois precisa<br>pagar de novo</div></div><div class="c b"><div class="best">MELHOR ESCOLHA</div><div class="t g">VITALÍCIO</div><div class="big">Pra sempre</div><div class="d">Paga hoje e<br>nunca mais</div></div></div><div class="plus">por só mais <b>'+V+'</b><small>uma vez só, junto no mesmo Pix</small></div><button class="btn goldb">'+INF(20)+' QUERO PRA SEMPRE</button><button class="lnk">Continuar só com '+D+' dias</button></div></div>';
+  if(tab==='n2') h='<div class="m gold o2">'+X+'<div class="ph" style="background-image:url('+PH+')"><div class="rib">'+INF(14)+' ACESSO VITALÍCIO</div><div class="cap"><h2>Fique com ela<br><span class="g">pra sempre</span></h2></div></div><div class="bd" style="padding-top:6px"><ul>'+c.lista.map(t=>'<li>'+CK+t+'</li>').join('')+'</ul><div class="pr"><span>Em vez de '+D+' dias,<br>liberado pra sempre</span><b>+ '+V+'</b></div><button class="btn goldb">QUERO PRA SEMPRE</button><button class="lnk">Não, quero só '+D+' dias</button></div></div>';
+  if(tab==='n3') h='<div class="m gold o3">'+X+'<div class="top"><div class="rib">SÓ AGORA</div><h2 style="margin-top:12px">Vire membro <span class="g">vitalício</span></h2><div class="sub">'+c.o_que+' liberado pra sempre, sem pagar de novo</div><div class="card"><div class="l1"><span>'+c.cartao+'</span>'+INF(20,'#1a1204')+'</div><div class="nm">MEMBRO<br>VITALÍCIO</div><div class="vl">VALIDADE: SEM FIM</div></div></div><div class="bd"><div class="plus" style="margin-top:4px">por só mais <b>'+V+'</b></div><button class="btn goldb">QUERO MEU VITALÍCIO</button><button class="btn2">'+c.nao+'</button></div></div>';
+  box.innerHTML=h; bg.style.backgroundImage='url('+PH+')';
+  menu.innerHTML=[['old','Atual'],['n1','Opção 1'],['n2','Opção 2'],['n3','Opção 3']].map(t=>'<button class="'+(tab===t[0]?'on':'')+'" onclick="tab=\''+t[0]+'\';render()">'+t[1]+'</button>').join('');
+  opts.innerHTML=[['chats','Conversas'],['grupos','Grupos'],['passe','Passe']].map(t=>'<button class="'+(cat===t[0]?'on':'')+'" onclick="cat=\''+t[0]+'\';render()">'+t[1]+'</button>').join('');
+}
+render();
+</script></body></html>
