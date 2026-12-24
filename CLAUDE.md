@@ -1139,3 +1139,27 @@ grátis); (4) 2–3 recepções sorteadas por grupo + relatório (textos do dono
 **24/12 — prévias APROVADAS pelo dono (`previas/previa-presente-convite.html`):** convite = ingresso dourado ("Você tem 1 vaga pra colocar um amigo" / "Faça uma surpresa");
 cartão do WhatsApp no modelo do convite ATUAL da roleta (foto grande + título + "Clique pra entrar"), trocando título/foto pelo NOME/capa do grupo quando for grupo.
 Presente refeito (aguarda OK final): "Você ganhou uma chamada de vídeo grátis" → "Com quem você quer falar agora?" → botão "LIGAR PRA <NOME> AGORA" (ele liga, ela atende).
+
+**24/12 (madrugada) — PACOTE PRONTO PRA DEPLOY (testado local em 375×812; junto vai o vitalício novo, cea7a99). TUDO NASCE DESLIGADO, menos o item 1:**
+1. ROLETA SEM "CONVIDAR AMIGOS" (`roulette.invite_on`, padrão desligado; sem botão no painel): somem os blocos de compartilhar, o lembrete "seus giros
+   acabaram" e o convite da Gabriela. Sem giro, o botão da roda vira "VER CHAMADAS DE VÍDEO" (vai pro catálogo no filtro de chamadas). Links antigos
+   `/?convite=` continuam funcionando. Os campos de convite do painel da roleta ficaram sem efeito (o cartão foto/título ainda vale pros links).
+2. TESTE ROLETA × PRESENTE (`lib/growth-tests.js`, `gamification_config.roulette_gift {on, pct}`, tabela `growth_events`): só o 1º prêmio da vida (sempre
+   chamada). Lado B = `MVPresente` no app (caixa "Você ganhou uma chamada de vídeo grátis" → escolhe a modelo → "LIGAR PRA X AGORA" → a chamada COMEÇA
+   na hora, via `/roulette/spin` + `/claim-call`). Lado fixo por e-mail. Espera chamada/checkout fechar antes de aparecer. Painel: Roleta → "Teste: roleta ×
+   presente" (viram, abriram, escolheram a modelo, compraram depois, R$ por quem viu = critério). `GET /api/admin/roulette/growth`.
+3. CONVITE DE QUEM COMPROU (`buyer_invite {on, pct, group_id, card_image}`): ~1,5s depois do "Pagamento confirmado" do Pix do app sobe o ingresso dourado
+   (`MVConvite`). A = amigo entra no GRUPO (o comprado; senão o do painel; senão o 1º da lista) · B = amigo ganha CHAMADA grátis. Link = `/?convite=<código>&k=g<id>`
+   ou `&k=c` (`roulette_ref_visits.kind`; não rende giro). Cartão do WhatsApp: grupo = nome + capa do grupo (ou a foto fixa do painel; capa com nudez pode marcar
+   o domínio) · chamada = cartão atual da roleta. Amigo sem conta: grupo → pede e-mail ("Seu amigo te chamou pro X") e cai dentro do grupo como lead normal;
+   chamada → popup "Seu amigo te mandou uma chamada de vídeo grátis" → e-mail → presente. Sem regra de dias grátis. Painel: mesmo card (viram, tocaram em enviar,
+   amigos que chegaram / deram e-mail / compraram, R$ dos amigos). Só aparece no checkout novo (Pix do app), não no popup antigo dos pares.
+4. RECEPÇÃO DO GRUPO EM VARIAÇÕES (`group_scenes.variant`, A/B/C; sem letra = A): grupo com cenas de entrada de letras diferentes sorteia UMA por lead
+   (fixo pela sessão, `state.entry_var`). Importar cenas com `"variant":"B"` SEM marcar "substituir" (`replace_variant:"B"` troca só as B). Relatório: Grupos →
+   editar → "Ver qual recepção vende mais" (`GET /api/admin/groups/entry-report`). Rascunho do lado B (mídia primeiro, mais curta) pros 11 grupos em
+   `docs/roteiro-vip/gerador/entradas-b.js` — dono revisa; importar em produção DEPOIS do deploy. ATENÇÃO: importar a AGENDA com cenas de entrada embutidas apaga as B.
+5. CAIXINHA POR PRODUTO (`app_checkout.bump_by_product`, painel Gateways → Checkout no app → "Caixinha por produto"): quem compra o produto X vê a oferta Y;
+   se já tem, cai na caixinha da categoria. Entra no relatório "Caixinhas: qual rende mais". ATENÇÃO: salvar o checkout numa aba antiga do painel apaga essas linhas.
+NÃO testado: Stripe real, share nativo do celular (simulado), cartão no WhatsApp de verdade, telas do painel no navegador (rotas e HTML conferidos, sem clicar).
+`/?go=chamadas` não abre nada (não existe tela "calls") — bug antigo, usado em botões do suporte; ver depois.
+APÓS O DEPLOY: conferir `/health`; ligar no painel os dois testes (sugestão 50%); escolher o grupo padrão do convite; conferir a foto do cartão; importar as recepções B aprovadas.

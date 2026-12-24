@@ -231,6 +231,30 @@ async function inviteCardCfg() {
 function escAttr(v) {
     return String(v || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
+// Convite de quem comprou: &k=g<id> troca título/foto pelo nome e capa do grupo; &k=c usa o cartão da chamada.
+function inviteKind(req) {
+    const k = String(req.query.k || '');
+    return /^(c|g\d{1,6})$/.test(k) ? k : '';
+}
+const _inviteCards = new Map();
+async function inviteCardFor(req) {
+    const cfg = await inviteCardCfg();
+    const k = inviteKind(req);
+    if (k[0] !== 'g') return cfg;
+    const hit = _inviteCards.get(k);
+    if (hit && Date.now() - hit.at < 60000) return hit.cfg;
+    let out = cfg;
+    try {
+        const c = await require('./routes/user-roulette').inviteGroupCard(parseInt(k.slice(1), 10), req);
+        if (c) out = Object.assign({}, cfg, { share_title: String(c.title).slice(0, 80), share_desc: 'Clique pra entrar.', share_image: /^https:\/\//.test(String(c.image || '')) ? c.image : cfg.share_image });
+    } catch (_) {}
+    _inviteCards.set(k, { at: Date.now(), cfg: out });
+    return out;
+}
+function inviteUrl(req) {
+    const k = inviteKind(req);
+    return 'https://' + req.get('host') + '/?convite=' + encodeURIComponent(String(req.query.convite).slice(0, 40)) + (k ? '&k=' + k : '');
+}
 function inviteOgTags(cfg, url) {
     const t = escAttr(cfg.share_title), d = escAttr(cfg.share_desc), i = escAttr(cfg.share_image), u = escAttr(url);
     return `<meta property="og:type" content="website">`
@@ -253,8 +277,8 @@ function appHtmlCached() {
 app.get('/', async (req, res, next) => {
     if (!req.query.convite || !PREVIEW_BOT_RE.test(req.headers['user-agent'] || '')) return next();
     try {
-        const cfg = await inviteCardCfg();
-        const url = 'https://' + req.get('host') + '/?convite=' + encodeURIComponent(String(req.query.convite).slice(0, 40));
+        const cfg = await inviteCardFor(req);
+        const url = inviteUrl(req);
         res.setHeader('Cache-Control', 'public, max-age=300');
         return res.send(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>${escAttr(cfg.share_title)}</title><meta name="robots" content="noindex,nofollow">${inviteOgTags(cfg, url)}</head><body></body></html>`);
     } catch (err) {
@@ -416,8 +440,8 @@ app.get('/', async (req, res) => {
     // etiquetas do cartão com foto no <head>.
     if (req.query.convite) {
         try {
-            const cfg = await inviteCardCfg();
-            const url = 'https://' + req.get('host') + '/?convite=' + encodeURIComponent(String(req.query.convite).slice(0, 40));
+            const cfg = await inviteCardFor(req);
+            const url = inviteUrl(req);
             // Convidado SEM conta (nem e-mail): entra no app como o lead do funil
             // (sem tela de login) pelo funil automático 'convite-roleta' — cai na
             // aba Grupos, vê o popup do giro grátis e o e-mail é pedido no GIRAR.

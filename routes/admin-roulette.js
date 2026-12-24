@@ -22,6 +22,28 @@ const { requireAdmin } = require('../lib/auth');
 const TODAY_BR = `(NOW() AT TIME ZONE 'America/Sao_Paulo')::date`;
 const DAY_BR = `(created_at AT TIME ZONE 'America/Sao_Paulo')::date`;
 
+// Testes de crescimento (roleta × presente; convite de quem comprou): config + relatório por lado
+router.get('/growth', requireAdmin, async (req, res) => {
+    try {
+        const growth = require('../lib/growth-tests');
+        const re = /^\d{4}-\d{2}-\d{2}$/;
+        const today = new Date(Date.now() - 3 * 3600000).toISOString().slice(0, 10);
+        const from = re.test(req.query.from || '') ? req.query.from : new Date(Date.now() - 3 * 3600000 - 13 * 86400000).toISOString().slice(0, 10);
+        const to = re.test(req.query.to || '') ? req.query.to : today;
+        const { rows: cfg } = await db.query(`SELECT key, value FROM gamification_config WHERE key IN ('roulette_gift', 'buyer_invite')`);
+        const val = k => (cfg.find(r => r.key === k) || {}).value || {};
+        const { rows: groups } = await db.query(`SELECT id, name FROM groups WHERE active = true AND is_free = false AND product_id IS NOT NULL ORDER BY pinned DESC, display_order, id`);
+        return res.json({
+            success: true, from, to, groups,
+            gift: { config: growth.sanitizeGift(val('roulette_gift')), rows: await growth.reportGift(from, to) },
+            invite: { config: Object.assign(growth.sanitizeInvite(val('buyer_invite')), { card_image: String(val('buyer_invite').card_image || '') }), rows: await growth.reportInvite(from, to) },
+        });
+    } catch (err) {
+        require('../lib/logger').logger.error('[testes] relatório:', err);
+        return res.status(500).json({ success: false, error: 'Erro interno' });
+    }
+});
+
 router.get('/stats', requireAdmin, async (req, res) => {
     try {
         const { rows: [p] } = await db.query(`

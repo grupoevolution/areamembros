@@ -9733,7 +9733,7 @@ window.MVDiscount = (function () {
       <canvas id="rlWheel" width="636" height="636"></canvas>
       <div class="rl-hub" onclick="Roulette.spin()">GIRAR</div>
     </div>
-    <div class="rl-spins" id="rlSpins">Você tem <b>1 giro</b> · compartilhe o app e ganhe mais</div>
+    <div class="rl-spins" id="rlSpins">Você tem <b>1 giro</b></div>
     <button class="rl-btn rl-red" id="rlSpinBtn" onclick="Roulette.spin()">GIRAR A ROLETA</button>
     <button class="rl-later" onclick="Roulette.close()">agora não</button>
   </div>
@@ -22150,6 +22150,18 @@ window.MVCk = (function () {
         ov().innerHTML = '<div class="ckm"><div class="conf">' + Array.from({ length: 22 }, (_, i) => '<i style="left:' + (i * 4.5) + '%;background:' + cols[i % 4] + ';animation-delay:' + ((i % 7) * .25) + 's"></i>').join('') + '</div>'
             + '<div class="bd"><div class="okc"><svg width="40" height="40" viewBox="0 0 24 24" fill="#000"><path d="M9 16.2l-4.2-4.2L3.4 13.4 9 19 21 7l-1.4-1.4z"/></svg></div>'
             + '<h2>Pagamento confirmado!</h2><div class="sub">Tudo liberado na sua conta</div><button class="btn" style="animation:none" data-a="enter">ENTRAR AGORA</button><div style="height:6px"></div></div></div>';
+        // CONVITE DE QUEM COMPROU (teste do painel): sobe por cima ~1,5s depois; "entrar" dele é o mesmo daqui
+        const me = S;
+        setTimeout(() => {
+            try {
+                if (S !== me || !window.MVConvite) return;
+                MVConvite.show({
+                    product: me.ck && me.ck.product_id, enterLabel: me.ck && me.ck.cat === 'grupos' ? 'ENTRAR NO GRUPO' : 'ENTRAR AGORA',
+                    still: () => S === me && !!document.getElementById('mvCk'),
+                    onEnter: () => { const b = document.querySelector('#mvCk [data-a=enter]'); if (b) b.click(); },
+                });
+            } catch (_) {}
+        }, 1500);
     }
     function tick() {
         const el = document.getElementById('ckTm');
@@ -25356,7 +25368,7 @@ window.Roulette = (function () {
             // roleta é a isca) — o botão vira GANHAR GIROS e só o toque nele
             // mostra a tela de compartilhar. Nada de popup quebrando a mágica.
             var b = $('rlSpinBtn');
-            if (b) { b.textContent = S.spins > 0 ? 'GIRAR A ROLETA' : 'GANHAR GIROS'; b.style.opacity = 1; }
+            if (b) { b.textContent = S.spins > 0 ? 'GIRAR A ROLETA' : (S.shareOff ? 'VER CHAMADAS DE VÍDEO' : 'GANHAR GIROS'); b.style.opacity = 1; }
             renderSpins();
         }
         if (n === 5 || n === 6) { try { renderRef(); } catch (_) {} }
@@ -25387,10 +25399,16 @@ window.Roulette = (function () {
         S.refCap = d.ref_cap_today === true;
         S.refEnabled = d.ref_enabled !== false;
         S.invited = d.invited === true;
+        S.shareOff = d.share_off === true;   // convidar amigos pela roleta: desligado no servidor
     }
     function renderSpins() {
         var el = $('rlSpins');
         if (!el) return;
+        if (S.shareOff) {
+            el.innerHTML = S.spins > 0 ? 'Você tem <b>' + S.spins + ' giro' + (S.spins === 1 ? '' : 's') + '</b>'
+                : 'Você já usou seu giro · tem modelo online te esperando';
+            return;
+        }
         el.innerHTML = S.spins > 0
             ? 'Você tem <b>' + S.spins + ' giro' + (S.spins === 1 ? '' : 's') + '</b> · compartilhe o app e ganhe mais'
             : 'Você está <b>sem giros</b> · toque no botão e veja como ganhar mais';
@@ -25416,6 +25434,7 @@ window.Roulette = (function () {
     // "fechar" discreto: sai sem sair da tela em que ele estava.
     function dismiss() { S.won = false; close(); }
     function isOpen() {
+        if (document.getElementById('mvGw')) return true;   // popup do presente / convite
         for (var i = 1; i <= TELAS; i++) { var el = $('rlS' + i); if (el && el.classList.contains('rl-on')) return true; }
         return false;
     }
@@ -25430,7 +25449,21 @@ window.Roulette = (function () {
     function spin() {
         if (spinning) return;
         // Sem giro, o botão é o GANHAR GIROS: abre a tela de compartilhar.
-        if (S.spins <= 0) { go(6); return; }
+        if (S.spins <= 0) {
+            // convite desligado: sem giro o botão leva pras chamadas (nada de tela de compartilhar)
+            if (S.shareOff) {
+                S.won = false; close();
+                try {
+                    if (typeof switchScreen === 'function') switchScreen('home');
+                    setTimeout(function () {
+                        var c = [].slice.call(document.querySelectorAll('.chip')).filter(function (x) { return /chamada/i.test(x.textContent); })[0];
+                        if (c) { c.click(); try { c.scrollIntoView({ block: 'center' }); } catch (_) {} }
+                    }, 250);
+                } catch (_) {}
+                return;
+            }
+            go(6); return;
+        }
         spinning = true;
         var btn = $('rlSpinBtn');
         if (btn) { btn.textContent = 'GIRANDO...'; btn.style.opacity = .65; }
@@ -25634,6 +25667,7 @@ window.Roulette = (function () {
     function readState(cb) {
         api('/api/user/roulette/state?peek=1').then(function (d) {
             d = d || {};
+            S.last = d;
             stateFetched = true;
             S.enabled = (d.success === true && d.enabled === true);
             S.spins = d.spins || 0;
@@ -25660,6 +25694,19 @@ window.Roulette = (function () {
         renderModels();
         go(4);
         return true;
+    }
+
+    // TESTE ROLETA × PRESENTE (24/12): no lado B o 1º prêmio (sempre a chamada) vem numa caixa de
+    // presente em vez da roda. Devolve true se o presente assumiu a tela. No lado A só avisa que mostrou.
+    function giftTest(d) {
+        if (!d || !d.gift_arm) return false;
+        if (d.gift_arm === 'B' && window.MVPresente) {
+            if (S.pending && S.pending.prize_id) { var p = S.pending; S.pending = null; MVPresente.pick(p.prize_id, p.options || []); return true; }
+            if (d.gift_new) { MVPresente.show(); return true; }
+            return false;
+        }
+        if (d.gift_new) api('/api/user/roulette/gift-event', { step: 'shown' }).catch(function () {});
+        return false;
     }
 
     var BANNER = '<div class="rl-banner" onclick="Roulette.open()">'
@@ -25703,6 +25750,7 @@ window.Roulette = (function () {
                 try { banner(); } catch (_) {}   // sumiu do painel: some da tela
                 return;
             }
+            if (giftTest(S.last)) return;
             // 1º: prêmio pendente volta pra tela de escolher a modelo.
             if (resumePending()) return;
             // Com ou sem giro, abre a RODA (sem giro o botão vira GANHAR GIROS).
@@ -25736,7 +25784,7 @@ window.Roulette = (function () {
             // do dia — é dele, não é convite).
             if (S.pending && S.pending.prize_id) {
                 var dp = Math.max(0, Number(d.popup_delay_sec != null ? d.popup_delay_sec : 5)) * 1000;
-                setTimeout(function () { if (!isOpen()) resumePending(); }, dp);
+                setTimeout(function () { if (!isOpen() && !giftTest(d)) resumePending(); }, dp);
                 return;
             }
             // CONVIDADO (entrou pelo link de um amigo e ainda não girou): abre a
@@ -25750,7 +25798,7 @@ window.Roulette = (function () {
                     if (e1) e1.textContent = 'PRESENTE DE UM AMIGO';
                     if (t1) t1.innerHTML = 'SEU AMIGO TE DEU<br><b>1 GIRO GRÁTIS</b>';
                     if (s1) s1.innerHTML = 'Ele te convidou pra <b>Roleta VIP</b>. Gira agora: tem chamada de vídeo, conteúdo secreto e até <b style="color:#ffd75e">R$ 1.000 no Pix</b>.';
-                    setTimeout(function () { if (!isOpen()) go(1); }, 1200);
+                    setTimeout(function () { if (!isOpen() && !giftTest(d)) go(1); }, 1200);
                     return;
                 }
             }
@@ -25766,7 +25814,7 @@ window.Roulette = (function () {
             if (mode !== 'spin' && mode !== 'share') return;
             try { localStorage.setItem('rl_popup_day', todayKey()); } catch (_) {}
             var delay = Math.max(0, Number(d.popup_delay_sec != null ? d.popup_delay_sec : 5)) * 1000;
-            setTimeout(function () { if (!isOpen()) go(mode === 'share' ? 2 : 1); }, delay);
+            setTimeout(function () { if (isOpen()) return; if (mode === 'spin' && giftTest(d)) return; go(mode === 'share' ? 2 : 1); }, delay);
         }).catch(function () {});
     }
 
@@ -25876,6 +25924,11 @@ window.Roulette = (function () {
             var p = new URLSearchParams(window.location.search);
             var code = (p.get('convite') || '').trim();
             if (!code) return;
+            // convite de quem COMPROU: k=g<grupo> (entra no grupo) ou k=c (chamada grátis)
+            var k = (p.get('k') || '').trim();
+            if (!/^(c|g\d{1,6})$/.test(k)) k = '';
+            p.delete('k');
+            try { if (k) localStorage.setItem('rl_inv_k', k); } catch (_) {}
             p.delete('convite');
             var q = p.toString();
             window.history.replaceState({}, '', window.location.pathname + (q ? '?' + q : '') + window.location.hash);
@@ -25883,8 +25936,40 @@ window.Roulette = (function () {
             var vid = window.VID;
             if (!vid) { try { vid = localStorage.getItem('mv_chat_visitor'); } catch (_) {} }
             if (!vid) return;
-            api('/api/user/roulette/track-ref', { code: code, visitor_id: vid }).catch(function () {});
+            api('/api/user/roulette/track-ref', { code: code, visitor_id: vid, kind: k ? k.charAt(0) : undefined }).catch(function () {});
         } catch (_) {}
+    })();
+    function inviteKind() { try { return localStorage.getItem('rl_inv_k') || ''; } catch (_) { return ''; } }
+    // Convite de GRUPO: o amigo cai direto dentro do grupo (1 vez), como qualquer lead novo.
+    (function inviteToGroup() {
+        var k = inviteKind();
+        if (k.charAt(0) !== 'g') return;
+        var done = null; try { done = localStorage.getItem('rl_inv_g_done'); } catch (_) {}
+        if (done) return;
+        Promise.resolve(window.MV_BOOT_PROMISE).then(function () {
+            setTimeout(function () {
+                var gid = parseInt(k.slice(1), 10);
+                var enter = function () {
+                    try { localStorage.setItem('rl_inv_g_done', '1'); } catch (_) {}
+                    try { TRACK.event('invite_group_open', {}); } catch (_) {}
+                    try { if (typeof mvNavigate === 'function') mvNavigate('/?group=' + gid); } catch (_) {}
+                };
+                // sem conta: entrar em grupo pede o e-mail (regra do app). Aqui o pedido fala do convite.
+                if (window.MV_ANONYMOUS === true && typeof window.MV_askEmailThen === 'function') {
+                    var ask = function (nm) {
+                        window.MV_askEmailThen({
+                            title: nm ? 'Seu amigo te chamou pro ' + nm : 'Seu amigo te chamou pra um grupo',
+                            sub: 'Coloque seu e-mail pra entrar',
+                            btn: 'ENTRAR NO GRUPO',
+                            hint: '100% grátis · sem cartão',
+                        }, enter);
+                    };
+                    api('/api/user/groups/' + gid + '/offer').then(function (d) { ask(d && d.group && d.group.name); }).catch(function () { ask(''); });
+                    return;
+                }
+                enter();
+            }, 1800);
+        }).catch(function () {});
     })();
 
     // ── CONVIDADO SEM CONTA (prévia aprovada pelo dono 29/10) ───────────
@@ -25936,13 +26021,18 @@ window.Roulette = (function () {
         }
         var o = document.createElement('div');
         o.id = 'rlInvOv'; o.setAttribute('data-mv-own-flow', '1');
+        // convite de quem comprou (k=c): o amigo mandou uma CHAMADA, não um giro
+        var asCall = inviteKind() === 'c';
         o.innerHTML = '<div class="sh">'
-            + '<div class="ey">🎁 PRESENTE DE UM AMIGO</div>'
-            + '<div class="tt">Você ganhou <em>1 giro grátis</em> na Roleta VIP</div>'
-            + '<div class="sb">Gire a roleta e ganhe <b>chamada de vídeo</b>, <b>acessos VIP</b> e até <b style="color:#ffd75e">R$ 1.000 no Pix</b>.</div>'
+            + '<div class="ey">PRESENTE DE UM AMIGO</div>'
+            + (asCall
+                ? '<div class="tt">Seu amigo te mandou uma <em>chamada de vídeo grátis</em></div>'
+                  + '<div class="sb">Escolha com quem você quer falar. <b>Ela te atende na hora.</b></div>'
+                : '<div class="tt">Você ganhou <em>1 giro grátis</em> na Roleta VIP</div>'
+                  + '<div class="sb">Gire a roleta e ganhe <b>chamada de vídeo</b>, <b>acessos VIP</b> e até <b style="color:#ffd75e">R$ 1.000 no Pix</b>.</div>')
             + (cards ? '<div class="rl"><div class="tr">' + cards + '</div></div>' : '')
-            + '<button class="bt" type="button">GIRAR ROLETA</button>'
-            + '<div class="mi">Leva 5 segundos · grátis</div></div>';
+            + '<button class="bt" type="button">' + (asCall ? 'VER MEU PRESENTE' : 'GIRAR ROLETA') + '</button>'
+            + '<div class="mi">' + (asCall ? 'Grátis · você não paga nada' : 'Leva 5 segundos · grátis') + '</div></div>';
         document.body.appendChild(o);
         try { TRACK.event('invite_pop_shown', {}); } catch (_) {}
         o.addEventListener('click', function (e) { if (e.target === o) closeInvitePop(); });
@@ -25950,9 +26040,22 @@ window.Roulette = (function () {
             try { TRACK.event('invite_pop_spin', {}); } catch (_) {}
             closeInvitePop();
             try { localStorage.setItem('rl_invited_shown', '1'); } catch (_) {}
-            var openWheel = function () { open(); };
+            // chamada mandada pelo amigo: depois do e-mail abre direto o presente (escolher a modelo)
+            var openWheel = function () {
+                if (!asCall || !window.MVPresente) { open(); return; }
+                readState(function (d) {
+                    if (S.enabled && d.first_done === false && S.spins > 0 && !(S.pending && S.pending.prize_id)) { MVPresente.show({ silent: true }); return; }
+                    if (S.pending && S.pending.prize_id) { var pp = S.pending; S.pending = null; MVPresente.pick(pp.prize_id, pp.options || []); return; }
+                    open();
+                });
+            };
             if (typeof window.MV_askEmailThen === 'function') {
-                window.MV_askEmailThen({
+                window.MV_askEmailThen(asCall ? {
+                    title: 'Sua chamada grátis está te esperando',
+                    sub: 'Coloque seu e-mail pra liberar',
+                    btn: 'LIBERAR MINHA CHAMADA',
+                    hint: '100% grátis · sem cartão',
+                } : {
                     title: 'Seu giro grátis está te esperando 🎁',
                     sub: 'Coloque seu e-mail e gire agora',
                     btn: 'GIRAR AGORA',
@@ -25965,6 +26068,7 @@ window.Roulette = (function () {
         var fromInvite = false;
         try { fromInvite = localStorage.getItem('rl_from_invite') === '1' || /[?&]convite=/.test(window.location.search); } catch (_) {}
         if (!fromInvite || window.MV_FUNNEL_SLUG !== 'convite-roleta') return;
+        if (inviteKind().charAt(0) === 'g') return;   // convite de grupo: sem popup, ele já cai dentro do grupo
         Promise.resolve(window.MV_BOOT_PROMISE).then(function () {
             if (window.MV_ANONYMOUS !== true) return;
             return api('/api/user/roulette/invite-models').then(function (d) {
@@ -25982,6 +26086,247 @@ window.Roulette = (function () {
         claimCall: claimCall, share: share, copy: copy, maybeShow: maybeShow, isOpen: isOpen,
         open: open, banner: banner
     };
+})();
+
+// ═══════════════════════════════════════════════════════════════════════════
+// PRESENTE (lado B do teste roleta × presente) + CONVITE DE QUEM COMPROU (24/12)
+// Prévias aprovadas: previas/previa-presente-convite.html. Uma tela por vez no
+// #mvGw (data-mv-own-flow: o interceptor do lead anônimo não mexe).
+// ═══════════════════════════════════════════════════════════════════════════
+(function () {
+    'use strict';
+    function api(path, body) {
+        var opt = { credentials: 'include' };
+        if (body !== undefined) { opt.method = 'POST'; opt.headers = { 'Content-Type': 'application/json' }; opt.body = JSON.stringify(body || {}); }
+        return fetch(path, opt).then(function (r) { return r.json().catch(function () { return {}; }); });
+    }
+    function esc(x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+    function th(u, w, h) { try { return 'https://wsrv.nl/?url=' + encodeURIComponent(u) + '&w=' + w + '&h=' + h + '&fit=cover&q=70&output=webp'; } catch (_) { return u; } }
+    function img(u, w, h) {
+        if (!u) return '';
+        return '<img alt="" src="' + esc(th(u, w, h)) + '" data-o="' + esc(u) + '" onerror="if(this.dataset.f){this.style.display=\'none\'}else{this.dataset.f=1;this.src=this.dataset.o}">';
+    }
+    var XB = '<button class="gw-x" data-g="close" aria-label="Fechar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
+    var CAM = '<svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M17 10.5V7a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h12a1 1 0 001-1v-3.5l4 4v-11z"/></svg>';
+    var WA = '<svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.3-.5.1-1.1.1-1.8-.1-1.7-.6-3.8-2-5.3-4.4-.9-1.3-1.2-2.3-1.2-3.1 0-1.1.6-1.7.8-1.9.2-.2.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .6l-.6.9c-.1.2-.2.3 0 .6.6 1 1.800 2.200 3.300 2.800.3.1.4.1.6-.1l.8-1c.2-.2.4-.2.6-.1l2 .9c.2.1.4.2.4.3.1.2.1.6-.1 1.100z"/></svg>';
+    var OK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>';
+
+    function css() {
+        if (document.getElementById('mvGwCss')) return;
+        var st = document.createElement('style'); st.id = 'mvGwCss';
+        st.textContent = '#mvGw{position:fixed;inset:0;z-index:2147483620;background:rgba(0,0,0,.86);display:flex;align-items:center;justify-content:center;padding:12px;color:#fff;font-family:-apple-system,Segoe UI,Roboto,sans-serif;-webkit-tap-highlight-color:transparent}'
+            + '#mvGw *{box-sizing:border-box}'
+            + '#mvGw .gw-m{position:relative;width:100%;max-width:340px;max-height:100%;overflow-y:auto;background:#141414;border-radius:24px;text-align:center;animation:gwPop .35s cubic-bezier(.2,1.3,.4,1)}@keyframes gwPop{from{transform:scale(.85);opacity:0}}'
+            + '#mvGw .gw-red{border:1.5px solid rgba(229,9,20,.5);box-shadow:0 0 60px rgba(229,9,20,.28);background:linear-gradient(170deg,#2a0608 0%,#141414 40%)}'
+            + '#mvGw .gw-gld{border:1.5px solid rgba(245,208,103,.55);box-shadow:0 0 60px rgba(245,208,103,.2);background:linear-gradient(170deg,#241a08 0%,#141414 40%)}'
+            + '#mvGw .gw-x{position:absolute;top:8px;right:8px;width:36px;height:36px;border:0;border-radius:50%;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:6;padding:0}'
+            + '#mvGw .gw-pad{padding:22px 18px 18px}'
+            + '#mvGw .gw-rib{display:inline-block;max-width:calc(100% - 64px);font-size:11px;font-weight:900;padding:5px 12px;border-radius:20px;letter-spacing:.3px}'
+            + '#mvGw .gw-rib.r{background:#e50914;color:#fff}#mvGw .gw-rib.g{background:#3ee07f;color:#000}#mvGw .gw-rib.y{background:linear-gradient(90deg,#f5d067,#e8a93b);color:#000}'
+            + '#mvGw .gw-h{font-size:22px;font-weight:900;line-height:1.15;margin:12px 0 0}#mvGw .gw-yy{color:#f5d067}'
+            + '#mvGw .gw-sub{color:#a5a5a5;font-size:13.5px;margin-top:6px;line-height:1.35}'
+            + '#mvGw .gw-btn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;border:0;border-radius:16px;padding:16px;font-size:16.5px;font-weight:900;margin-top:14px;animation:gwP 1.5s infinite;color:#fff;font-family:inherit}@keyframes gwP{50%{transform:scale(1.03)}}'
+            + '#mvGw .gw-btn:disabled{opacity:.6;animation:none}'
+            + '#mvGw .gw-br{background:linear-gradient(90deg,#e50914,#ff3840);box-shadow:0 6px 24px rgba(229,9,20,.4)}'
+            + '#mvGw .gw-bg{background:linear-gradient(90deg,#1fc767,#3ee07f);animation:gwP 1.5s infinite,gwRg 1.5s infinite}@keyframes gwRg{0%{box-shadow:0 0 0 0 rgba(62,224,127,.55)}100%{box-shadow:0 0 0 16px rgba(62,224,127,0)}}'
+            + '#mvGw .gw-wa{background:linear-gradient(90deg,#1fa855,#25d366);box-shadow:0 6px 24px rgba(37,211,102,.35)}'
+            + '#mvGw .gw-btn2{display:block;width:100%;border:1.5px solid #3a3a3a;border-radius:14px;padding:13px;font-size:14px;font-weight:800;color:#aaa;background:transparent;margin-top:8px;font-family:inherit}'
+            + '#mvGw .gw-fine{font-size:11.5px;color:#8a8a8a;margin-top:10px}#mvGw .gw-err{font-size:12.5px;color:#ff8f95;margin-top:8px}'
+            // caixa de presente
+            + '#mvGw .gw-gift{position:relative;width:120px;height:112px;margin:18px auto 4px;animation:gwBob 1.6s ease-in-out infinite}@keyframes gwBob{50%{transform:translateY(-7px) rotate(-2deg)}}'
+            + '#mvGw .gw-gift .box{position:absolute;left:10px;right:10px;bottom:0;height:68px;border-radius:10px;background:linear-gradient(160deg,#ff3840,#a3060e)}'
+            + '#mvGw .gw-gift .lid{position:absolute;left:0;right:0;top:28px;height:26px;border-radius:8px;background:linear-gradient(160deg,#ff5a60,#c90812);box-shadow:0 4px 10px rgba(0,0,0,.4)}'
+            + '#mvGw .gw-gift .v{position:absolute;left:50%;top:28px;bottom:0;width:18px;transform:translateX(-50%);background:linear-gradient(#f5d067,#e8a93b)}'
+            + '#mvGw .gw-gift .bow{position:absolute;left:50%;top:4px;transform:translateX(-50%);width:64px;height:30px}'
+            + '#mvGw .gw-gift .bow:before,#mvGw .gw-gift .bow:after{content:"";position:absolute;top:0;width:30px;height:28px;border:7px solid #f5d067;border-radius:50% 50% 8px 50%}'
+            + '#mvGw .gw-gift .bow:before{left:0;transform:rotate(-20deg)}#mvGw .gw-gift .bow:after{right:0;transform:scaleX(-1) rotate(-20deg)}'
+            + '#mvGw .gw-gift .glow{position:absolute;inset:-30px;background:radial-gradient(circle,rgba(245,208,103,.28),transparent 62%);pointer-events:none}'
+            + '#mvGw .gw-gift .tagc{position:absolute;right:-6px;bottom:-4px;width:40px;height:40px;border-radius:50%;background:#3ee07f;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 4px #1a0a0b}'
+            // escolher a modelo
+            + '#mvGw .gw-live{display:inline-block;width:8px;height:8px;border-radius:50%;background:#3ee07f;margin-right:6px;animation:gwBk 1s infinite}@keyframes gwBk{50%{opacity:.25}}'
+            + '#mvGw .gw-pick{display:flex;gap:10px;justify-content:center;margin-top:16px}'
+            + '#mvGw .gw-pk{flex:1;max-width:96px;min-width:0}'
+            + '#mvGw .gw-pk .ph{width:100%;aspect-ratio:3/4;border-radius:14px;background:linear-gradient(160deg,#3a2228,#191114);border:2px solid #333;position:relative;overflow:hidden;transition:.15s}'
+            + '#mvGw .gw-pk .ph img{width:100%;height:100%;object-fit:cover;display:block}'
+            + '#mvGw .gw-pk.sel .ph{border-color:#3ee07f;box-shadow:0 0 16px rgba(62,224,127,.4);transform:scale(1.06)}'
+            + '#mvGw .gw-pk .on{position:absolute;top:6px;left:6px;background:#3ee07f;color:#000;font-size:8.5px;font-weight:900;padding:2px 6px;border-radius:6px;display:flex;align-items:center;gap:3px}'
+            + '#mvGw .gw-pk .on i{width:5px;height:5px;border-radius:50%;background:#000;animation:gwBk 1s infinite}'
+            + '#mvGw .gw-pk .chk{position:absolute;right:6px;bottom:6px;width:24px;height:24px;border-radius:50%;background:#3ee07f;display:none;align-items:center;justify-content:center}#mvGw .gw-pk.sel .chk{display:flex}'
+            + '#mvGw .gw-pk b{display:block;font-size:12.5px;margin-top:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+            // convite (ingresso dourado)
+            + '#mvGw .gw-okl{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:700;color:#3ee07f;margin-bottom:12px}'
+            + '#mvGw .gw-okl i{width:20px;height:20px;border-radius:50%;background:#3ee07f;display:flex;align-items:center;justify-content:center}'
+            + '#mvGw .gw-tkt{position:relative;display:flex;align-items:stretch;margin:16px 0 12px;border-radius:14px;overflow:hidden;background:linear-gradient(125deg,#7a5a16 0%,#f5d067 34%,#b8862a 58%,#f7e19a 80%,#8a6418 100%);color:#1a1204;text-align:left;box-shadow:0 12px 30px rgba(0,0,0,.55);transform:rotate(-1.5deg)}'
+            + '#mvGw .gw-tkt:after{content:"";position:absolute;top:-40%;left:-60%;width:40%;height:180%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent);transform:rotate(18deg);animation:gwSh 2.8s infinite}@keyframes gwSh{to{left:130%}}'
+            + '#mvGw .gw-tkt .cv{flex:0 0 66px;min-height:78px;background:linear-gradient(160deg,#3a2228,#191114);overflow:hidden}#mvGw .gw-tkt .cv img{width:100%;height:100%;object-fit:cover;display:block}'
+            + '#mvGw .gw-tkt .in{flex:1;padding:10px;min-width:0}'
+            + '#mvGw .gw-tkt small{font-size:8.5px;font-weight:900;letter-spacing:1px;display:block}'
+            + '#mvGw .gw-tkt b{font-size:16px;font-weight:900;line-height:1.1;display:block;margin:3px 0}'
+            + '#mvGw .gw-tkt span{font-size:11px;font-weight:700;opacity:.85}'
+            + '#mvGw .gw-tkt .st{flex:0 0 46px;border-left:2px dashed rgba(26,18,4,.55);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;writing-mode:vertical-rl;letter-spacing:2px}'
+            + '@media (max-height:620px){#mvGw .gw-gift{transform:scale(.8);margin:6px auto 0}#mvGw .gw-pad{padding:16px 16px 14px}#mvGw .gw-h{font-size:20px}}';
+        document.head.appendChild(st);
+    }
+    var onClose = null;
+    function ov() {
+        var o = document.getElementById('mvGw');
+        if (!o) {
+            css();
+            o = document.createElement('div'); o.id = 'mvGw'; o.setAttribute('data-mv-own-flow', '1');
+            o.addEventListener('click', function (e) {
+                var b = e.target.closest ? e.target.closest('[data-g]') : null;
+                if (b && HANDLERS[b.getAttribute('data-g')]) HANDLERS[b.getAttribute('data-g')](b);
+            });
+            document.body.appendChild(o);
+        }
+        return o;
+    }
+    function close() {
+        var o = document.getElementById('mvGw'); if (o) o.remove();
+        var f = onClose; onClose = null; if (f) { try { f(); } catch (_) {} }
+    }
+    function toast(t) { try { if (typeof showToast === 'function') showToast('library', '⚠️', t); } catch (_) {} }
+    var HANDLERS = { close: function () { close(); } };
+
+    // ── PRESENTE ──────────────────────────────────────────────────────────
+    var G = { prize: 0, options: [], sel: 0 };
+    // 1 popup por vez: com chamada tocando/rolando ou checkout aberto, o presente espera a vez
+    function busy() {
+        try {
+            var v = document.getElementById('videoCallOverlay');
+            if (v && v.classList.contains('is-open')) return true;
+            var c = document.getElementById('caCallScr');
+            if (c && c.offsetParent !== null) return true;
+            if (document.getElementById('mvCk') || document.getElementById('mvPix')) return true;
+        } catch (_) {}
+        return false;
+    }
+    function giftShow(opt, tries) {
+        if (document.getElementById('mvGw')) return;
+        if (busy()) { if ((tries || 0) < 75) setTimeout(function () { giftShow(opt, (tries || 0) + 1); }, 4000); return; }
+        onClose = null;
+        ov().innerHTML = '<div class="gw-m gw-red">' + XB + '<div class="gw-pad"><div class="gw-rib r">PRESENTE PRA VOCÊ</div>'
+            + '<div class="gw-gift"><div class="glow"></div><div class="box"></div><div class="lid"></div><div class="v"></div><div class="bow"></div><div class="tagc">' + CAM + '</div></div>'
+            + '<div class="gw-h">Você ganhou uma<br><span class="gw-yy">chamada de vídeo grátis</span></div>'
+            + '<div class="gw-sub">Tem modelo online esperando. Abra e escolha com quem falar.</div>'
+            + '<button class="gw-btn gw-br" data-g="gopen">ABRIR MEU PRESENTE</button>'
+            + '<div class="gw-err" id="gwErr" style="display:none"></div>'
+            + '<div class="gw-fine">Você não paga nada por esta chamada</div></div></div>';
+        if (!(opt && opt.silent)) api('/api/user/roulette/gift-event', { step: 'shown' }).catch(function () {});
+        try { window.TRACK && TRACK.event('gift_pop_shown', {}); } catch (_) {}
+    }
+    HANDLERS.gopen = function (btn) {
+        if (btn.disabled) return;
+        btn.disabled = true; btn.textContent = 'ABRINDO…';
+        var fail = function (msg) {
+            btn.disabled = false; btn.textContent = 'ABRIR MEU PRESENTE';
+            var e = document.getElementById('gwErr'); if (e) { e.style.display = 'block'; e.textContent = msg; }
+        };
+        // o 1º giro da vida é sempre a chamada: o servidor sorteia igual à roleta, só muda a embalagem
+        api('/api/user/roulette/spin', {}).then(function (d) {
+            if (d && d.success && d.prize && d.prize.kind === 'call' && (d.options || []).length) { giftPick(d.prize.prize_id || d.prize.id, d.options); return; }
+            if (d && d.success) { close(); try { if (window.Roulette) Roulette.open(); } catch (_) {} return; }   // caiu outro prêmio: segue pela roleta
+            fail((d && d.error) || 'Não consegui abrir agora. Tenta de novo.');
+        }).catch(function () { fail('Sem internet? Tenta de novo em instantes.'); });
+    };
+    // produto de chamada costuma se chamar "Chamada da Fulana": na tela vai só o nome dela
+    function mname(n) {
+        var x = String(n || '').replace(/^\s*(v[ií]deo\s*)?chamad(a|inha)(\s+de\s+v[ií]deo)?(\s+(com|da|de|do))?(\s+a)?\s+/i, '').trim();
+        return x || String(n || 'Ela');
+    }
+    function callLabel() {
+        var o = G.options[G.sel] || {};
+        return CAM + ' LIGAR PRA ' + esc(mname(o.name).toUpperCase().slice(0, 14)) + ' AGORA';
+    }
+    function giftPick(prizeId, options, tries) {
+        if (!document.getElementById('mvGw') && busy()) { if ((tries || 0) < 75) setTimeout(function () { giftPick(prizeId, options, (tries || 0) + 1); }, 4000); return; }
+        G.prize = prizeId; G.options = (options || []).slice(0, 3); G.sel = 0;
+        if (!G.options.length) { close(); return; }
+        onClose = null;
+        var n = G.options.length;
+        ov().innerHTML = '<div class="gw-m gw-red">' + XB + '<div class="gw-pad"><div class="gw-rib g">SUA CHAMADA GRÁTIS ESTÁ LIBERADA</div>'
+            + '<div class="gw-h">Com quem você quer<br>falar agora?</div>'
+            + '<div class="gw-sub"><span class="gw-live"></span>' + (n === 1 ? '1 modelo online · ela te atende na hora' : n + ' modelos online · ela te atende na hora') + '</div>'
+            + '<div class="gw-pick">' + G.options.map(function (o, i) {
+                return '<div class="gw-pk' + (i === 0 ? ' sel' : '') + '" data-g="gsel" data-i="' + i + '"><div class="ph">' + img(o.photo, 200, 267)
+                    + '<div class="on"><i></i>ONLINE</div><div class="chk">' + OK + '</div></div><b>' + esc(mname(o.name)) + '</b></div>';
+            }).join('') + '</div>'
+            + '<button class="gw-btn gw-bg" data-g="gcall" id="gwCall">' + callLabel() + '</button>'
+            + '<div class="gw-err" id="gwErr" style="display:none"></div>'
+            + '<div class="gw-fine">Grátis · só vocês dois · ninguém vê</div></div></div>';
+    }
+    HANDLERS.gsel = function (el) {
+        G.sel = parseInt(el.getAttribute('data-i'), 10) || 0;
+        var all = document.querySelectorAll('#mvGw .gw-pk');
+        for (var i = 0; i < all.length; i++) all[i].classList.toggle('sel', i === G.sel);
+        var b = document.getElementById('gwCall'); if (b && !b.disabled) b.innerHTML = callLabel();
+    };
+    HANDLERS.gcall = function (btn) {
+        var o = G.options[G.sel];
+        if (!o || btn.disabled) return;
+        btn.disabled = true; btn.textContent = 'LIGANDO…';
+        var fail = function (msg) {
+            btn.disabled = false; btn.innerHTML = callLabel();
+            var e = document.getElementById('gwErr'); if (e) { e.style.display = 'block'; e.textContent = msg; }
+        };
+        api('/api/user/roulette/claim-call', { prize_id: G.prize, product_id: o.id }).then(function (d) {
+            if (!d || !d.success) { fail((d && d.error) || 'Não consegui ligar agora. Tenta de novo.'); return; }
+            try { window.TRACK && TRACK.event('gift_pop_call', {}); } catch (_) {}
+            var pid = d.product_id || o.id;
+            var start = function () {
+                close();
+                try { if (window.Roulette) Roulette.banner(); } catch (_) {}
+                // ela "atende": a chamada começa direto; se não der, o prêmio está em Minhas Compras
+                try { if (typeof startLibraryCall === 'function') { startLibraryCall(pid); return; } } catch (_) {}
+                try { if (typeof switchScreen === 'function') switchScreen('library'); } catch (_) {}
+            };
+            try {
+                if (typeof loadLibrary === 'function') { loadLibrary().then(function () { try { if (typeof renderLibrary === 'function') renderLibrary(); } catch (_) {} start(); }).catch(start); return; }
+            } catch (_) {}
+            start();
+        }).catch(function () { fail('Sem internet? Tenta de novo em instantes.'); });
+    };
+    window.MVPresente = { show: giftShow, pick: giftPick, close: close };
+
+    // ── CONVITE DE QUEM COMPROU (por cima do "Pagamento confirmado") ──────
+    var I = null;
+    function inviteShow(opts) {
+        opts = opts || {};
+        api('/api/user/buyer-invite' + (opts.product ? '?product=' + encodeURIComponent(opts.product) : '')).then(function (d) {
+            if (!d || !d.on || !d.link || document.getElementById('mvGw')) return;
+            if (opts.still && !opts.still()) return;   // ele já saiu da tela de pagamento confirmado
+            I = { d: d, enter: opts.onEnter || null };
+            var grp = d.arm === 'A';
+            var okl = '<div class="gw-okl"><i>' + OK + '</i>Pagamento confirmado</div>';
+            var tkt = grp
+                ? '<div class="gw-tkt"><div class="cv">' + img(d.group.photo, 132, 160) + '</div><div class="in"><small>CONVITE DE MEMBRO</small><b>' + esc(d.group.name) + '</b><span>1 vaga · entra pelo seu link</span></div><div class="st">VIP</div></div>'
+                : '<div class="gw-tkt"><div class="cv">' + img(d.model.photo, 132, 160) + '</div><div class="in"><small>CHAMADA DE VÍDEO GRÁTIS</small><b>Uma modelo liga pra ele</b><span>1 chamada · por sua conta</span></div><div class="st">' + CAM.replace('#fff', '#1a1204') + '</div></div>';
+            onClose = null;
+            ov().innerHTML = '<div class="gw-m gw-gld">' + XB + '<div class="gw-pad">' + okl
+                + '<div class="gw-rib y">' + (grp ? 'SÓ MEMBRO PODE CONVIDAR' : 'SÓ MEMBRO PODE MANDAR') + '</div>'
+                + '<div class="gw-h">' + (grp ? 'Você tem <span class="gw-yy">1 vaga</span><br>pra colocar um amigo' : 'Faça uma <span class="gw-yy">surpresa</span><br>pra um amigo') + '</div>'
+                + tkt
+                + '<div class="gw-sub">' + (grp ? 'Quem é o parceiro que merece ver isso?' : 'Manda pra aquele amigo e vê a reação dele') + '</div>'
+                + '<button class="gw-btn gw-wa" data-g="isend">' + WA + ' ESCOLHER O AMIGO</button>'
+                + '<button class="gw-btn2" data-g="ienter">' + esc(opts.enterLabel || 'ENTRAR AGORA') + '</button></div></div>';
+            api('/api/user/buyer-invite/event', { step: 'shown', arm: d.arm }).catch(function () {});
+        }).catch(function () {});
+    }
+    HANDLERS.isend = function () {
+        if (!I) return;
+        api('/api/user/buyer-invite/event', { step: 'tap', arm: I.d.arm }).catch(function () {});
+        var link = window.location.origin + I.d.link;
+        var wa = function () { window.location.href = 'https://api.whatsapp.com/send?text=' + encodeURIComponent(link); };
+        // só o link: o cartão com foto do WhatsApp faz o convite
+        if (navigator.share) { navigator.share({ text: link }).catch(function (err) { if (err && err.name !== 'AbortError') wa(); }); return; }
+        wa();
+    };
+    HANDLERS.ienter = function () {
+        var f = I && I.enter; I = null;
+        close();
+        if (f) { try { f(); } catch (_) {} }
+    };
+    window.MVConvite = { show: inviteShow };
 })();
 </script>
 <script>

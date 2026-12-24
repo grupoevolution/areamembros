@@ -477,6 +477,27 @@ router.put('/:id/personas', requireAdmin, async (req, res) => {
     }
 });
 
+// GET /entry-report?days=N — recepção em variações: quantos leads caíram em cada letra e quantos compraram o grupo depois
+router.get('/entry-report', requireAdmin, async (req, res) => {
+    try {
+        const days = Math.min(60, Math.max(1, parseInt(req.query.days, 10) || 7));
+        const { rows } = await db.reportQuery(
+            `SELECT g.id AS group_id, g.name, s.state->>'entry_var' AS variant,
+                    COUNT(*)::int AS leads,
+                    COUNT(*) FILTER (WHERE s.customer_email IS NOT NULL AND s.customer_email NOT LIKE '%@preview.local')::int AS emails,
+                    COUNT(*) FILTER (WHERE g.product_id IS NOT NULL AND EXISTS (
+                        SELECT 1 FROM user_access ua WHERE LOWER(ua.email) = LOWER(s.customer_email) AND ua.product_id = g.product_id
+                           AND ua.granted_by = 'webhook' AND ua.status NOT IN ('refunded', 'chargeback') AND ua.created_at >= s.created_at))::int AS buyers
+               FROM group_sessions s JOIN groups g ON g.id = s.group_id
+              WHERE s.state ? 'entry_var' AND s.created_at >= NOW() - ($1 || ' days')::interval
+              GROUP BY 1, 2, 3 ORDER BY 1, 3`, [String(days)]);
+        return res.json({ success: true, days, rows });
+    } catch (err) {
+        logger.error('entry-report:', err);
+        return res.status(500).json({ success: false, error: 'Erro interno' });
+    }
+});
+
 // GET /:id/scenes — resumo por categoria
 router.get('/:id/scenes', requireAdmin, async (req, res) => {
     const id = parseInt(req.params.id, 10);
@@ -519,17 +540,20 @@ router.post('/:id/scenes/import', requireAdmin, async (req, res) => {
             const weight = intOr(s.weight, 1, 1, 100);
             const msgs = cleanMessages(s.messages);
             if (!msgs.length) continue;
-            clean.push({ category: cat, period: per, weight, messages: msgs });
+            clean.push({ category: cat, period: per, weight, messages: msgs, variant: /^[A-Ca-c]$/.test(String(s.variant || '')) ? String(s.variant).toUpperCase() : null });
         }
         if (!clean.length) return res.status(400).json({ success: false, error: 'Nenhuma cena válida no JSON' });
         if (req.body?.replace === true) {
             await db.query(`DELETE FROM group_scenes WHERE group_id = $1`, [id]);
         }
+        // replace_variant: troca só as cenas de ENTRADA daquela letra (pra reimportar uma variação sem mexer no resto)
+        const rv = String(req.body?.replace_variant || '').toUpperCase();
+        if (/^[BC]$/.test(rv)) await db.query(`DELETE FROM group_scenes WHERE group_id = $1 AND category = 'entrada' AND variant = $2`, [id, rv]);
         for (const s of clean) {
             await db.query(
-                `INSERT INTO group_scenes (group_id, category, period, weight, messages)
-                 VALUES ($1, $2, $3, $4, $5::jsonb)`,
-                [id, s.category, s.period, s.weight, JSON.stringify(s.messages)]
+                `INSERT INTO group_scenes (group_id, category, period, weight, messages, variant)
+                 VALUES ($1, $2, $3, $4, $5::jsonb, $6)`,
+                [id, s.category, s.period, s.weight, JSON.stringify(s.messages), s.variant]
             );
         }
         return res.json({ success: true, imported: clean.length });
@@ -701,16 +725,16 @@ router.post('/:id/schedule/import', requireAdmin, async (req, res) => {
                 const cat = CATEGORIES.includes(sc?.category) ? sc.category : 'papo';
                 const per = PERIODS.includes(sc?.period) ? sc.period : 'any';
                 const msgs = cleanMessages(sc?.messages);
-                if (msgs.length) cleanScenes.push({ cat, per, weight: intOr(sc?.weight, 1, 1, 100), msgs });
+                if (msgs.length) cleanScenes.push({ cat, per, weight: intOr(sc?.weight, 1, 1, 100), msgs, variant: /^[A-Ca-c]$/.test(String(sc?.variant || '')) ? String(sc.variant).toUpperCase() : null });
             }
             const cats = [...new Set(cleanScenes.map(sc => sc.cat))];
             if (cats.length) {
                 await db.query(`DELETE FROM group_scenes WHERE group_id = $1 AND category = ANY($2)`, [id, cats]);
                 for (const sc of cleanScenes) {
                     await db.query(
-                        `INSERT INTO group_scenes (group_id, category, period, weight, messages)
-                         VALUES ($1, $2, $3, $4, $5::jsonb)`,
-                        [id, sc.cat, sc.per, sc.weight, JSON.stringify(sc.msgs)]
+                        `INSERT INTO group_scenes (group_id, category, period, weight, messages, variant)
+                         VALUES ($1, $2, $3, $4, $5::jsonb, $6)`,
+                        [id, sc.cat, sc.per, sc.weight, JSON.stringify(sc.msgs), sc.variant]
                     );
                 }
                 if (cats.includes('entrada')) {

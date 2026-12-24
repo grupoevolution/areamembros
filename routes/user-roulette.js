@@ -33,6 +33,7 @@ const router = express.Router();
 const db = require('../db');
 const { logger } = require('../lib/logger');
 const { requireUser } = require('../lib/user-auth');
+const growth = require('../lib/growth-tests');
 
 // Pesos do sorteio (o 1º giro da vida do cliente é SEMPRE 'call', programado)
 const WEIGHTS = { call: 45, content: 30, spin: 25 };
@@ -62,7 +63,7 @@ async function loadConfig() {
     const fallback = {
         share_text: DEFAULT_SHARE_TEXT, share_image: DEFAULT_SHARE_IMAGE, share_title: DEFAULT_SHARE_TITLE, share_desc: DEFAULT_SHARE_DESC,
         ref_friends_per_spin: 2, ref_max_spins_per_day: 1,
-        enabled: false, popup_enabled: true, popup_delay_sec: 5, call_product_ids: [],
+        enabled: false, popup_enabled: true, popup_delay_sec: 5, call_product_ids: [], invite_on: false,
         content_product_id: null, no_spins_reminder_days: 3,
     };
     try {
@@ -74,6 +75,8 @@ async function loadConfig() {
             ? 3 : parseInt(v.no_spins_reminder_days, 10);
         return {
             enabled: v.enabled === true,
+            // Convidar amigos pela roleta: DESLIGADO (dono, 23/12: não trazia tráfego). Links antigos seguem valendo.
+            invite_on: v.invite_on === true,
             // A roleta abre sozinha em 2 momentos (decisão do dono): ao entrar
             // no CATÁLOGO e ao VOLTAR do checkout sem comprar (carrinho
             // abandonado). O banner de Minhas Compras continua sendo o caminho
@@ -261,7 +264,7 @@ router.get('/roulette/state', requireUser, async (req, res) => {
             );
             showPopup = rows.length > 0;
             if (showPopup) mode = 'spin';
-        } else if (!peek && st.spins <= 0 && cfg.no_spins_reminder_days > 0) {
+        } else if (!peek && st.spins <= 0 && cfg.invite_on && cfg.no_spins_reminder_days > 0) {
             const { rows } = await db.query(
                 `UPDATE roulette_state
                     SET last_share_popup_date = ${TODAY_BR}
@@ -294,9 +297,22 @@ router.get('/roulette/state', requireUser, async (req, res) => {
             }
         } catch (_) {}
 
+        // TESTE roleta × presente: só o 1º prêmio da vida (sempre chamada). Lado fixo por e-mail.
+        let giftArm = null, giftNew = false;
+        try {
+            const gt = await growth.config('roulette_gift');
+            if (gt.on) {
+                giftArm = growth.arm('roulette_gift', email, gt.pct);
+                giftNew = st.first_spin_done !== true && st.spins > 0;
+            }
+        } catch (_) {}
+
         return res.json({
             success: true,
             enabled: true,
+            gift_arm: giftArm,
+            gift_new: giftNew,
+            share_off: !cfg.invite_on,
             spins: st.spins,
             show_popup: showPopup,
             mode,
@@ -309,7 +325,7 @@ router.get('/roulette/state', requireUser, async (req, res) => {
             ref_pending: Math.min(st.ref_pending || 0, cfg.ref_friends_per_spin),
             ref_needed: cfg.ref_friends_per_spin,
             ref_cap_today: capToday === true,
-            ref_enabled: cfg.ref_max_spins_per_day > 0,
+            ref_enabled: cfg.invite_on && cfg.ref_max_spins_per_day > 0,
             invited,
             pending_call: pendingCall,
         });
@@ -450,6 +466,7 @@ router.post('/roulette/spin', requireUser, async (req, res) => {
             );
             if (isFirst) {
                 await db.query(`UPDATE roulette_state SET first_spin_done = true WHERE email = $1`, [email]);
+                try { const gt = await growth.config('roulette_gift'); if (gt.on) growth.note('roulette_gift', email, growth.arm('roulette_gift', email, gt.pct), 'open'); } catch (_) {}
             }
             return res.json({ success: true, prize: { kind: 'call', prize_id: prize.id }, options, spins: spinsLeft });
         }
@@ -600,6 +617,7 @@ router.post('/roulette/claim-call', requireUser, async (req, res) => {
 
         try {
             const granted = await grantAccess(email, productId, prizeId);
+            try { const gt = await growth.config('roulette_gift'); if (gt.on) growth.note('roulette_gift', email, growth.arm('roulette_gift', email, gt.pct), 'call'); } catch (_) {}
             return res.json({ success: true, product_name: granted.product_name, product_id: productId });
         } catch (err) {
             // Não conseguiu entregar: devolve a pendência pro cliente tentar de novo
@@ -640,6 +658,8 @@ router.post('/roulette/track-ref', optionalUser, async (req, res) => {
     try {
         const code = String(req.body?.code || '').trim().toUpperCase().slice(0, 16);
         const visitorId = String(req.body?.visitor_id || '').trim().slice(0, 80);
+        // convite de quem COMPROU: 'g' (grupo) ou 'c' (chamada). Não rende giro: é só medição.
+        const kind = /^[gc]$/.test(String(req.body?.kind || '')) ? String(req.body.kind) : null;
         if (!code || !visitorId || !/^[A-Z0-9]{4,16}$/.test(code)) {
             return res.json({ success: true, credited: false });
         }
@@ -658,13 +678,13 @@ router.post('/roulette/track-ref', optionalUser, async (req, res) => {
             return res.json({ success: true, credited: false }); // abriu o próprio link
         }
         const { rows: visit } = await db.query(
-            `INSERT INTO roulette_ref_visits (ref_code, visitor_id, customer_email) VALUES ($1, $2, $3)
+            `INSERT INTO roulette_ref_visits (ref_code, visitor_id, customer_email, kind) VALUES ($1, $2, $3, $4)
              ON CONFLICT (ref_code, visitor_id) DO UPDATE SET customer_email = COALESCE(roulette_ref_visits.customer_email, EXCLUDED.customer_email)
              RETURNING ref_code, (xmax = 0) AS inserted`,
-            [code, visitorId, knownEmail]
+            [code, visitorId, knownEmail, kind]
         );
         if (visit.length && !visit[0].inserted) visit.length = 0; // visita repetida: só atualizou o e-mail
-        if (!visit.length) return res.json({ success: true, credited: false });
+        if (!visit.length || kind) return res.json({ success: true, credited: false });
 
         // +1 amigo na conta do dono do link; vira giro quando fechar a meta
         // (N amigos = 1 giro) e couber no teto do dia — senão fica guardado.
@@ -725,5 +745,89 @@ router.post('/push-bar/bonus', requireUser, async (req, res) => {
     }
 });
 
+// ─────────────────────────────────────────────────────────────────────
+// TESTE ROLETA × PRESENTE — o app avisa que mostrou (1x por e-mail)
+// ─────────────────────────────────────────────────────────────────────
+router.post('/roulette/gift-event', requireUser, async (req, res) => {
+    try {
+        if (req.user.anonymous) return res.json({ success: true });
+        const gt = await growth.config('roulette_gift');
+        if (gt.on && req.body?.step === 'shown') {
+            growth.note('roulette_gift', req.user.email, growth.arm('roulette_gift', req.user.email, gt.pct), 'shown');
+        }
+    } catch (_) {}
+    return res.json({ success: true });
+});
+
+// ─────────────────────────────────────────────────────────────────────
+// CONVITE DE QUEM COMPROU (tela de "Pagamento confirmado")
+// A = amigo entra num GRUPO · B = amigo ganha uma CHAMADA grátis.
+// O link é o mesmo /?convite=CODIGO da roleta, com &k=g<grupo> ou &k=c.
+// ─────────────────────────────────────────────────────────────────────
+async function inviteGroup(productId, fallbackId) {
+    const pick = async (where, params) => {
+        const { rows } = await db.query(
+            `SELECT id, name, avatar_url FROM groups WHERE active = true AND is_free = false AND ${where} LIMIT 1`, params);
+        return rows[0] || null;
+    };
+    let g = null;
+    if (productId) g = await pick(`product_id = $1`, [productId]);
+    if (!g && fallbackId) g = await pick(`id = $1`, [fallbackId]);
+    if (!g) g = await pick(`product_id IS NOT NULL ORDER BY pinned DESC, display_order, id`, []);
+    return g;
+}
+
+router.get('/buyer-invite', requireUser, async (req, res) => {
+    try {
+        if (req.user.anonymous) return res.json({ success: true, on: false });
+        const cfg = await growth.config('buyer_invite');
+        if (!cfg.on) return res.json({ success: true, on: false });
+        const email = req.user.email;
+        let arm = growth.arm('buyer_invite', email, cfg.pct);
+        const st = await getOrCreateState(email);
+        const rcfg = await loadConfig();
+        const models = configUsable(rcfg) ? await callOptions(rcfg.call_product_ids) : [];
+        const g = await inviteGroup(parseInt(req.query.product, 10) || 0, cfg.group_id);
+        // o lado sem o que entregar cai no outro (sem roleta → grupo; sem grupo → chamada)
+        if (arm === 'B' && !models.length) arm = 'A';
+        if (arm === 'A' && !g) arm = models.length ? 'B' : null;
+        if (!arm || !st.ref_code) return res.json({ success: true, on: false });
+        const base = '/?convite=' + encodeURIComponent(st.ref_code);
+        if (arm === 'A') {
+            const gname = require('./user-groups').groupDisplayName(g.name, req, null);
+            return res.json({ success: true, on: true, arm, link: base + '&k=g' + g.id, group: { id: g.id, name: gname, photo: g.avatar_url || null } });
+        }
+        return res.json({ success: true, on: true, arm, link: base + '&k=c', model: { name: models[0].name, photo: models[0].photo } });
+    } catch (err) {
+        logger.warn('[convite] comprador: ' + err.message);
+        return res.json({ success: true, on: false });
+    }
+});
+
+router.post('/buyer-invite/event', requireUser, async (req, res) => {
+    try {
+        if (req.user.anonymous) return res.json({ success: true });
+        const step = String(req.body?.step || ''), arm = String(req.body?.arm || '');
+        const cfg = await growth.config('buyer_invite');
+        if (cfg.on) growth.note('buyer_invite', req.user.email, arm, step);
+    } catch (_) {}
+    return res.json({ success: true });
+});
+
+// Cartão do WhatsApp do convite de GRUPO (&k=g<id>): nome e capa do grupo.
+// Capa com nudez pode marcar o domínio → o dono pode trocar por uma foto fixa no painel.
+async function inviteGroupCard(groupId, req) {
+    const { rows } = await db.query(`SELECT name, avatar_url FROM groups WHERE id = $1 AND active = true`, [groupId]);
+    if (!rows[0]) return null;
+    let img = null;
+    try {
+        const { rows: c } = await db.query(`SELECT value FROM gamification_config WHERE key = 'buyer_invite'`);
+        const v = c[0]?.value || {};
+        if (/^https:\/\//.test(String(v.card_image || ''))) img = String(v.card_image).slice(0, 500);
+    } catch (_) {}
+    return { title: require('./user-groups').groupDisplayName(rows[0].name, null, null), image: img || rows[0].avatar_url || null };
+}
+
 module.exports = router;
 module.exports.loadConfig = loadConfig;
+module.exports.inviteGroupCard = inviteGroupCard;

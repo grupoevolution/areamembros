@@ -2526,7 +2526,7 @@ async function _insertInvite(sid, cfg, ctx) {
     try {
         if (!cfg.invite_text) return;
         const rcfg = await require('./user-roulette').loadConfig();
-        if (!rcfg || !rcfg.enabled) return;
+        if (!rcfg || !rcfg.enabled || !rcfg.invite_on) return;   // convite da roleta desligado (23/12)
         // 1 convite por conversa (boas-vindas e aprovado não repetem)
         const { rows: inv } = await db.query(
             `SELECT 1 FROM chat_messages WHERE session_id = $1 AND meta->>'action' = 'roulette_share' LIMIT 1`, [sid]);

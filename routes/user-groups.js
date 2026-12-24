@@ -866,9 +866,18 @@ async function runEntryScript(session, group, access) {
         [group.id]
     );
     if (!scenes.length) { await saveSessionState(session); return []; }
+    // VARIAÇÕES DE RECEPÇÃO (24/12): se o grupo tem cenas de entrada com letras diferentes (A/B/C; sem letra = A),
+    // cada lead cai numa só (sorteio fixo pela sessão) — dois amigos não veem a mesma recepção e o painel compara.
+    const vars = [...new Set(scenes.map(s => (s.variant || 'A').toUpperCase()))].sort();
+    let run = scenes;
+    if (vars.length > 1) {
+        const v = vars[hashStr('ev' + session.id) % vars.length];
+        run = scenes.filter(s => (s.variant || 'A').toUpperCase() === v);
+        st.entry_var = v;
+    }
     const out = [];
     let t = new Date(Date.now() + 6000);
-    for (const s of scenes.slice(0, 10)) {
+    for (const s of run.slice(0, 10)) {
         const r = await materializeScene(session, group, s, t, 1);
         out.push(...r.messages);
         t = new Date(r.endTime.getTime() + (8 + rand(10)) * 1000);
@@ -1529,4 +1538,5 @@ module.exports = router;
 // usados pelo admin (invalidar cache da agenda ao salvar) e pela galeria
 module.exports.invalidateAgenda = invalidateAgenda;
 module.exports.hydrateGroupMedia = hydrateGroupMedia;
+module.exports.groupDisplayName = groupDisplayName;
 module.exports._t = { sliceFita, agendaWindow, getFita, windowHours };

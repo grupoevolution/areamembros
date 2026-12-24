@@ -4936,6 +4936,12 @@ a { color: inherit; text-decoration: none; }
                         <textarea class="form-input" id="acPhotosProd" rows="3" placeholder="11 | https://...jpg https://...jpg https://...jpg"></textarea>
                         <div class="form-card-sub" style="margin-top:4px;">Automático: Grupo = capa + 2 fotos do próprio roteiro · Passe = grupo clicado + 2 maiores · VIP/Premium = modelo da conversa + 2 modelos · Vídeos = capas do feed · Chamada/Presente = foto da modelo · Catálogo = banner do produto.</div>
                     </div>
+                    <div class="form-group" style="margin-top:6px;">
+                        <label class="form-label">Caixinha por produto <span class="form-hint-inline">quem compra o produto da esquerda vê a oferta da direita (vence a caixinha da categoria)</span></label>
+                        <div id="acBbp"></div>
+                        <button class="btn-secondary" type="button" style="padding:5px 10px;font-size:12px;margin-top:4px;" onclick="AppCheckout.addBbp()">+ adicionar produto</button>
+                        <div class="form-card-sub" style="margin-top:4px;">Ex.: comprou o conteúdo A, a caixinha oferece o conteúdo B que combina. Se ele já tem o da direita, aparece a caixinha normal da categoria. O relatório "Caixinhas: qual rende mais" mostra cada uma.</div>
+                    </div>
                     <button class="btn-primary" onclick="AppCheckout.save()">Salvar checkout</button>
                     <span id="acMsg" style="margin-left:10px;font-size:13px;"></span>
                     <div style="font-weight:700;margin:20px 0 6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">Resultado do teste
@@ -6594,6 +6600,8 @@ a { color: inherit; text-decoration: none; }
                             <label class="g-lbl" style="font-weight:700;">🎬 Cenas POR LEAD (JSON) — só <b>entrada</b> (1º acesso), <b>reacao</b> e <b>novato</b> (quando o lead fala)</label>
                             <div style="font-size:11px; color:rgba(255,255,255,.45); margin:4px 0;">O papo ambiente saiu daqui: agora mora na AGENDA acima (use "Distribuir" pra migrar as cenas antigas).</div>
                             <div id="gScenesSummary" style="font-size:11.5px; color:rgba(255,255,255,.55); margin:6px 0;">—</div>
+                            <div style="font-size:11.5px; color:rgba(255,255,255,.6); margin:6px 0;"><b>Recepção em variações:</b> ponha <code>"variant":"B"</code> (ou "C") numa cena de entrada e cada lead novo cai em UMA só (sem letra = A). <a href="#" onclick="loadEntryReport();return false;" style="color:#7dd3fc;">Ver qual recepção vende mais</a></div>
+                            <div id="gEntryReport" style="font-size:12px; margin:6px 0;"></div>
                             <textarea class="form-control" id="gScenesJson" style="width:100%; min-height:90px;" placeholder='[{"category":"reacao","messages":[{"p":1,"g":"f","t":"text","text":"kkkk verdade {nome}","gap_s":4}]}]'></textarea>
                             <div style="display:flex; gap:10px; align-items:center; margin-top:8px; flex-wrap:wrap;">
                                 <label style="display:flex; align-items:center; gap:7px; font-size:12px; color:#fff; cursor:pointer;"><input type="checkbox" id="gScenesReplace" style="width:14px;height:14px;"> substituir as existentes</label>
@@ -8324,6 +8332,30 @@ a { color: inherit; text-decoration: none; }
                     <div style="display:flex; align-items:center; gap:12px;">
                         <button class="btn-primary" onclick="saveRouletteConfig()">Salvar roleta</button>
                         <span id="rlStatus" style="font-size:12px;color:rgba(255,255,255,.55);"></span>
+                    </div>
+
+                    <!-- Testes: roleta × presente / convite de quem comprou -->
+                    <div style="margin-top:18px;border-top:1px solid rgba(255,255,255,.08);padding-top:14px;">
+                        <div style="font-size:13px;font-weight:700;color:#f5d67b;margin-bottom:6px;">Teste: roleta × presente</div>
+                        <div class="form-help" style="margin-bottom:8px;">O prêmio é o mesmo (a 1ª chamada de vídeo grátis). Lado A = roleta de sempre. Lado B = caixa de presente: abre, escolhe a modelo e liga. Cada cliente cai sempre no mesmo lado.</div>
+                        <label style="display:flex;align-items:center;gap:8px;font-size:13px;"><input type="checkbox" id="gtGiftOn"> Ligar o teste</label>
+                        <div style="display:flex;align-items:center;gap:8px;margin-top:6px;font-size:12.5px;">Quantos % veem o PRESENTE (lado B): <input type="number" class="form-input" id="gtGiftPct" min="0" max="100" style="width:80px;padding:4px 8px;"></div>
+                        <div id="gtGiftRep" style="font-size:12px;margin-top:8px;"></div>
+                    </div>
+                    <div style="margin-top:18px;border-top:1px solid rgba(255,255,255,.08);padding-top:14px;">
+                        <div style="font-size:13px;font-weight:700;color:#f5d67b;margin-bottom:6px;">Teste: convite de quem comprou</div>
+                        <div class="form-help" style="margin-bottom:8px;">Na tela de "Pagamento confirmado" o cliente ganha um convite pra mandar a um amigo. Lado A = o amigo entra num GRUPO. Lado B = o amigo ganha uma CHAMADA de vídeo grátis. O amigo chega como qualquer lead novo.</div>
+                        <label style="display:flex;align-items:center;gap:8px;font-size:13px;"><input type="checkbox" id="gtInvOn"> Ligar o convite</label>
+                        <div style="display:flex;align-items:center;gap:8px;margin-top:6px;font-size:12.5px;">Quantos % mandam CHAMADA (lado B): <input type="number" class="form-input" id="gtInvPct" min="0" max="100" style="width:80px;padding:4px 8px;"></div>
+                        <div style="margin-top:6px;font-size:12.5px;">Grupo do convite quando a compra não foi de grupo: <select class="form-input" id="gtInvGroup" style="padding:4px 8px;max-width:280px;display:inline-block;"></select></div>
+                        <div style="margin-top:6px;font-size:12.5px;">Foto do cartão do WhatsApp no convite de grupo <span style="color:rgba(255,255,255,.5)">(vazio = capa do grupo; use foto SEM nudez)</span>
+                            <input type="url" class="form-input" id="gtInvImg" maxlength="500" placeholder="https://..." style="padding:4px 8px;margin-top:3px;"></div>
+                        <div id="gtInvRep" style="font-size:12px;margin-top:8px;"></div>
+                        <div style="display:flex;align-items:center;gap:12px;margin-top:10px;">
+                            <button class="btn-primary" onclick="saveGrowthTests()">Salvar os dois testes</button>
+                            <button class="btn-secondary" style="padding:5px 10px;font-size:11px;" onclick="loadGrowthTests()">Atualizar números</button>
+                            <span id="gtStatus" style="font-size:12px;color:rgba(255,255,255,.55);"></span>
+                        </div>
                     </div>
 
                     <!-- Números reais da roleta -->
@@ -12693,6 +12725,7 @@ async function loadRouletteConfig(cfgValue) {
         }
     } catch (_) {}
     try { loadRouletteStats(); } catch (_) {}
+    try { loadGrowthTests(); } catch (_) {}
 }
 
 // Números reais da roleta (só leitura) — linhas "rótulo: número".
@@ -12726,6 +12759,51 @@ async function loadRouletteStats() {
     }
 }
 window.loadRouletteStats = loadRouletteStats;
+// Recepção dos grupos em variações: leads por letra e quantos compraram o grupo
+async function loadEntryReport() {
+    const box = document.getElementById('gEntryReport'); if (!box) return;
+    box.textContent = 'Carregando…';
+    const d = await fetch('/api/admin/groups/entry-report?days=14', { credentials: 'include' }).then(r => r.json()).catch(() => null);
+    if (!d || !d.success) { box.textContent = 'Erro ao carregar'; return; }
+    if (!d.rows.length) { box.textContent = 'Ainda sem dados: aparece quando um grupo tiver recepção B ou C e leads novos entrarem.'; return; }
+    const td = 'style="padding:4px 8px;border-bottom:1px solid rgba(255,255,255,.08);"';
+    box.innerHTML = '<table style="border-collapse:collapse;"><tr><th ' + td + '>Grupo</th><th ' + td + '>Recepção</th><th ' + td + '>Leads</th><th ' + td + '>Compraram o grupo</th><th ' + td + '>%</th></tr>'
+        + d.rows.map(r => '<tr><td ' + td + '>' + String(r.name).replace(/</g, '&lt;') + '</td><td ' + td + '><b>' + r.variant + '</b></td><td ' + td + '>' + r.leads + '</td><td ' + td + '>' + r.buyers + '</td><td ' + td + '>'
+            + (r.leads ? (r.buyers / r.leads * 100).toFixed(1).replace('.', ',') + '%' : '—') + '</td></tr>').join('')
+        + '</table><div style="color:rgba(255,255,255,.45);margin-top:4px;">Últimos 14 dias. Compra só conta de quem deu e-mail.</div>';
+}
+window.loadEntryReport = loadEntryReport;
+// Testes de crescimento: roleta × presente e convite de quem comprou
+async function loadGrowthTests() {
+    const d = await fetch('/api/admin/roulette/growth', { credentials: 'include' }).then(r => r.json()).catch(() => null);
+    if (!d || !d.success) return;
+    const $ = id => document.getElementById(id), brl = n => 'R$ ' + Number(n || 0).toFixed(2).replace('.', ',');
+    const td = 'style="padding:4px 8px;border-bottom:1px solid rgba(255,255,255,.08);text-align:left;"';
+    const tb = (head, rows) => '<table style="border-collapse:collapse;"><tr>' + head.map(h => '<th ' + td + '>' + h + '</th>').join('') + '</tr>'
+        + rows.map(r => '<tr>' + r.map(c => '<td ' + td + '>' + c + '</td>').join('') + '</tr>').join('') + '</table>';
+    $('gtGiftOn').checked = d.gift.config.on; $('gtGiftPct').value = d.gift.config.pct;
+    $('gtInvOn').checked = d.invite.config.on; $('gtInvPct').value = d.invite.config.pct; $('gtInvImg').value = d.invite.config.card_image || '';
+    $('gtInvGroup').innerHTML = '<option value="0">— o primeiro grupo da lista —</option>' + d.groups.map(g => '<option value="' + g.id + '"' + (g.id === d.invite.config.group_id ? ' selected' : '') + '>' + String(g.name).replace(/</g, '&lt;') + '</option>').join('');
+    const per = d.from.split('-').reverse().join('/') + ' a ' + d.to.split('-').reverse().join('/');
+    $('gtGiftRep').innerHTML = d.gift.rows.length
+        ? tb(['Lado', 'Viram', 'Abriram / giraram', 'Escolheram a modelo', 'Compraram depois', 'R$ por quem viu'],
+            d.gift.rows.map(r => [r.arm === 'B' ? 'B · presente' : 'A · roleta', r.shown, r.opened, r.called, r.buyers, '<b>' + brl(r.per_lead) + '</b>']))
+          + '<div style="color:rgba(255,255,255,.45);margin-top:4px;">' + per + ' · ganha o lado com mais R$ por quem viu.</div>'
+        : '<span style="color:rgba(255,255,255,.45)">Sem dados ainda.</span>';
+    $('gtInvRep').innerHTML = d.invite.rows.some(r => r.shown || r.friends)
+        ? tb(['Lado', 'Compradores que viram', 'Tocaram em enviar', 'Amigos que chegaram', 'Amigos com e-mail', 'Amigos que compraram', 'R$ dos amigos'],
+            d.invite.rows.map(r => [r.arm === 'B' ? 'B · chamada' : 'A · grupo', r.shown, r.tapped, r.friends, r.friends_email, r.friends_buyers, '<b>' + brl(r.gross) + '</b>']))
+          + '<div style="color:rgba(255,255,255,.45);margin-top:4px;">' + per + ' · ganha o lado que traz mais R$ de amigos.</div>'
+        : '<span style="color:rgba(255,255,255,.45)">Sem dados ainda.</span>';
+}
+async function saveGrowthTests() {
+    const $ = id => document.getElementById(id), st = $('gtStatus');
+    const a = await _saveGamification('roulette_gift', { on: $('gtGiftOn').checked, pct: parseInt($('gtGiftPct').value, 10) || 0 });
+    const b = await _saveGamification('buyer_invite', { on: $('gtInvOn').checked, pct: parseInt($('gtInvPct').value, 10) || 0, group_id: parseInt($('gtInvGroup').value, 10) || 0, card_image: ($('gtInvImg').value || '').trim() });
+    st.textContent = a.ok && b.ok ? 'Salvo' : ('Erro: ' + (a.error || b.error || ''));
+    setTimeout(() => { st.textContent = ''; }, 3500);
+}
+window.loadGrowthTests = loadGrowthTests; window.saveGrowthTests = saveGrowthTests;
 const ENC_FIELDS = { encFreeLikes: ['free_likes', 25], encLockHours: ['lock_hours', 3], encLockMult: ['lock_mult', 2], encProfileAfter: ['profile_after', 3],
     encFirstLike: ['first_like_min', 3], encNextLike: ['next_like_min', 25], encMatchPct: ['match_pct', 30], encFreeMsgs: ['free_msgs', 2],
     encDistMin: ['dist_min', 1], encDistMax: ['dist_max', 15], encQuietStart: ['quiet_start', 1], encQuietEnd: ['quiet_end', 8],
@@ -20621,9 +20699,25 @@ window.AppCheckout = (() => {
                 + '<div style="font-size:12px;margin-top:6px;">Fotos do topo <span style="color:var(--text-muted)">(até 3 links https, separados por espaço; vazio = automático)</span>'
                 + '<input class="form-input ac-ph" style="padding:4px 8px;margin-top:3px;" placeholder="automático" value="' + esc((c.photos || []).join(' ')) + '"></div></div>';
         }).join('');
+        const bbp = cfg.bump_by_product || {};
+        document.getElementById('acBbp').innerHTML = Object.keys(bbp).map(k => bbpRow(k, bbp[k])).join('');
         const pbp = cfg.photos_by_product || {};
         document.getElementById('acPhotosProd').value = Object.keys(pbp).map(k => k + ' | ' + pbp[k].join(' ')).join('\n');
     }
+    function bbpRow(pid, b) {
+        b = b || {};
+        const seen = {}, prods = offers.filter(o => !seen[o.product_id] && (seen[o.product_id] = 1));
+        const inp = 'class="form-input" style="padding:4px 6px;width:74px;"';
+        return '<div class="ac-bbp" style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin-top:4px;font-size:12px;">'
+            + '<select class="form-input bbp-p" style="padding:4px 6px;flex:1;min-width:150px;"><option value="">— produto comprado —</option>'
+            + prods.map(o => '<option value="' + o.product_id + '"' + (String(pid) === String(o.product_id) ? ' selected' : '') + '>' + esc(o.product_name) + '</option>').join('') + '</select>'
+            + '<span>oferece</span><select class="form-input bbp-o" style="padding:4px 6px;flex:1;min-width:150px;"><option value="">— oferta —</option>'
+            + offers.map(o => '<option value="' + o.id + '"' + (String(b.offer) === String(o.id) ? ' selected' : '') + '>' + esc(o.product_name) + ' · ' + esc(o.offer_name || ('oferta ' + o.id)) + '</option>').join('') + '</select>'
+            + '<input ' + inp + ' class="form-input bbp-pr" placeholder="por R$" value="' + (b.price || '') + '">'
+            + '<input ' + inp + ' class="form-input bbp-old" placeholder="de R$" value="' + (b.old || '') + '">'
+            + '<button type="button" class="btn-secondary" style="padding:3px 8px;" onclick="this.parentNode.remove()">✕</button></div>';
+    }
+    function addBbp() { document.getElementById('acBbp').insertAdjacentHTML('beforeend', bbpRow('', {})); }
     async function load() {
         const box = document.getElementById('acCats'); if (!box) return;
         const d = await fetch('/api/admin/settings/app-checkout', { credentials: 'include' }).then(r => r.json()).catch(() => null);
@@ -20649,6 +20743,7 @@ window.AppCheckout = (() => {
         const ab = (document.querySelector('input[name=acAb]:checked') || {}).value || 'split';
         const body = { mode, ab, no_card: !!(document.getElementById('acNoCard') || {}).checked, pct: document.getElementById('acPct').value, exclude: document.getElementById('acExclude').value, cats,
                        photos_by_product: document.getElementById('acPhotosProd').value,
+                       bump_by_product: [...document.querySelectorAll('#acBbp .ac-bbp')].map(r => [r.querySelector('.bbp-p').value, r.querySelector('.bbp-o').value, r.querySelector('.bbp-pr').value, r.querySelector('.bbp-old').value].join(' | ')).join('\n'),
                        upgrade_price: (document.getElementById('acUpgrade') || {}).value || '' };
         const msg = document.getElementById('acMsg');
         const d = await fetch('/api/admin/settings/app-checkout', { method: 'PUT', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(r => r.json()).catch(() => null);
@@ -20689,7 +20784,7 @@ window.AppCheckout = (() => {
                 + '</tbody></table>';
         }
     }
-    return { load, save, report };
+    return { load, save, report, addBbp };
 })();
 document.addEventListener('click', e => {
     if (e.target.closest && e.target.closest('[data-screen="gateways"],[onclick*="gateways"]')) setTimeout(() => window.AppCheckout.load(), 200);
