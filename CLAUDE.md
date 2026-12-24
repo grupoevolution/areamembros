@@ -1120,3 +1120,9 @@ grupo / PASSE DE TODOS OS GRUPOS) e a frase. Mesmos `data-a` (preyes/preno) e ev
 caixinha + vitalício = R$ 49,70, grupo sem prazo e caixinha 30 dias; VIP sem vitalício = 30 dias; Premium e passe com vitalício = sem prazo; cabe em 375×812 e
 360×640. Prévias: `previas/previa-vitalicio.html` e `previas/simulador-vitalicio.html`. Comparar o aceite do vitalício antes × depois (base: ~46% no B).
 Próximo teste combinado: PREÇOS (ticket), não layout. Teste local: launch "checkout-teste" precisa do preload fake-stripe no scratchpad (some a cada sessão; recriar).
+
+**23/12 (23h) — leitura do dia (só leitura):** até 23h: 206 vendas, R$ 5.954, 7.007 visitas (22/12 na mesma hora: 206 / R$ 5.980 / 7.439) → mesma receita com 6% menos
+visita. 1ªs compras 130 (recorde da semana; 22/12 inteiro 124), recompra 76 (22/12: 100). A/B Raquel (1 dia, descontados meus testes): A 1.139 leads, 38% conversaram,
+38 compradores (3,3%), R$ 1,13/lead × B 1.156, 66%, 51 (4,4%), R$ 1,78/lead; diferença de compra ainda dentro do acaso → manter até ~100 compradores por lado.
+Pix por pessoa 30,7% (22/12: 27,5%); 1 Pix só 20,5% (era 17,9%) com lembrete de 2 min — 1 dia, confirmar. Chats R$ por quem abriu 1,58 (20–22/12: 1,38). Caixinha 204@19,90:
+chats 2 em 817, grupos 1 em 460 (pouco). Roleta: 607 giros, 2 indicações no dia. Chamada: 687 abriram, 18 pagaram. Sem alarme de lentidão desde 21/12.
