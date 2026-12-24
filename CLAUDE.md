@@ -1126,3 +1126,13 @@ visita. 1ªs compras 130 (recorde da semana; 22/12 inteiro 124), recompra 76 (22
 38 compradores (3,3%), R$ 1,13/lead × B 1.156, 66%, 51 (4,4%), R$ 1,78/lead; diferença de compra ainda dentro do acaso → manter até ~100 compradores por lado.
 Pix por pessoa 30,7% (22/12: 27,5%); 1 Pix só 20,5% (era 17,9%) com lembrete de 2 min — 1 dia, confirmar. Chats R$ por quem abriu 1,58 (20–22/12: 1,38). Caixinha 204@19,90:
 chats 2 em 817, grupos 1 em 460 (pouco). Roleta: 607 giros, 2 indicações no dia. Chamada: 687 abriram, 18 pagaram. Sem alarme de lentidão desde 21/12.
+
+**24/12 (madrugada) — produção, pelo painel (sem deploy): 2ª rodada de ORDER BUMPS.** chats e grupos: Grupinho da cidade 204@19,90 (base) × chamada Amandinha 198@14,90 ×
+198@9,90 (teste de PREÇO da chamada; saiu o Clube 177, o pior: R$0,04 por quem viu). Catálogo/chamada/outros iguais. Critério do dono = LUCRO (R$ do bump por quem viu),
+não nº de vendas. 1ª rodada (23/12): bump vende pouco em tudo (chats 204@19,90 2 em 817; Amandinha@14,90 3 em 711; grupos 1 em 460 e 1 em 562). Ler com 3–4 dias.
+"Upgrade R$ 30" nos roteiros: conferido em 170 conversas ativas, NENHUMA fala o preço → nada a trocar (item sai da fila).
+**DECISÕES DO DONO (23/12 noite), aguardando OK das prévias (`previas/previa-presente-convite.html`) pra codar, tudo num deploy só junto com o vitalício (cea7a99):**
+(1) tirar o "convidar amigos" da roleta (não traz tráfego); (2) teste roleta × POPUP DE PRESENTE (mesmo prêmio: escolher modelo → chamada grátis); (3) CONVITE DE QUEM
+COMPROU na tela de pagamento confirmado, A = amigo entra no grupo × B = amigo ganha chamada grátis; amigo chega como lead normal e recebe a oferta (SEM regra de dias
+grátis); (4) 2–3 recepções sorteadas por grupo + relatório (textos do dono); (5) bump POR PRODUTO no catálogo (produto X oferece Y); (6) mais grupos pra valorizar o passe
+(cadastro). Raquel A/B segue até 24/12 pelo menos.
