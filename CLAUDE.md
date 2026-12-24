@@ -1163,3 +1163,16 @@ Presente refeito (aguarda OK final): "Você ganhou uma chamada de vídeo grátis
 NÃO testado: Stripe real, share nativo do celular (simulado), cartão no WhatsApp de verdade, telas do painel no navegador (rotas e HTML conferidos, sem clicar).
 `/?go=chamadas` não abre nada (não existe tela "calls") — bug antigo, usado em botões do suporte; ver depois.
 APÓS O DEPLOY: conferir `/health`; ligar no painel os dois testes (sugestão 50%); escolher o grupo padrão do convite; conferir a foto do cartão; importar as recepções B aprovadas.
+
+**24/12 (00:40) — deploy do a032dbb NO AR (o 1º aperto no EasyPanel não entrou de novo; conferir sempre o uptime do `/health`). Feito em produção pelo painel, com OK do dono:**
+- Teste roleta × presente LIGADO 50/50. Convite de quem comprou LIGADO 50/50, grupo padrão = Clube das Casadas (3), foto do cartão = a do convite da
+  roleta (`https://midia.b-cdn.net/IMG_1968.jpg`, sem nudez). Cartão conferido: "CLUBE DAS CASADAS 🔞 / Clique pra entrar."
+- Recepção B importada nos grupos 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 e 14 (2 cenas cada, de `entradas-b.js`; as 3 cenas antigas = lado A, intactas). Lead novo
+  cai em A ou B. Desfazer = apagar as cenas `variant='B'` do grupo. Grupos 1, 2 e 13 sem variação.
+- Caixinha por produto: Pau de Ferro (36) → Fim da Ejaculação (oferta 134) 7,90 · Ejaculação (37) e Pau de Cavalo (35) → Pau de Ferro (132) 9,90 ·
+  Só Anal (4) → Só Boquete (28) 12,90 · Só Boquete (7) → Só Anal (31) 9,90 · Podolatria (5) → Loucos por Pés (155) 9,90 · Mulheres de Corno (3) →
+  Grupinho dos Cornos (72) 7,90. Preços = escolha do Claude (desconto sobre o preço cheio). Não conferido com lead real se cada oferta aparece (oferta sem
+  código válido da Kirvano cai na caixinha da categoria).
+- Chamada: caixinha dos Conteúdos da Dudinha (2 vendas em 1.170) ganhou concorrente em teste: chamada da Aninha (91) a 9,90. Resto da config idêntico (conferido).
+- A caixinha por produto mostra só "+ nome do produto" (sem frase própria); por isso os conteúdos de modelo (Dudinha, Fabiane, Nathalia, Gaby) ficaram na caixinha da categoria.
+LER: convite apareceu após Pix real? · vitalício antes × depois (~46%) · Raquel A/B · caixinhas e roleta × presente com 2–3 dias · recepções A × B com ~1 semana.
