@@ -1136,3 +1136,6 @@ não nº de vendas. 1ª rodada (23/12): bump vende pouco em tudo (chats 204@19,9
 COMPROU na tela de pagamento confirmado, A = amigo entra no grupo × B = amigo ganha chamada grátis; amigo chega como lead normal e recebe a oferta (SEM regra de dias
 grátis); (4) 2–3 recepções sorteadas por grupo + relatório (textos do dono); (5) bump POR PRODUTO no catálogo (produto X oferece Y); (6) mais grupos pra valorizar o passe
 (cadastro). Raquel A/B segue até 24/12 pelo menos.
+**24/12 — prévias APROVADAS pelo dono (`previas/previa-presente-convite.html`):** convite = ingresso dourado ("Você tem 1 vaga pra colocar um amigo" / "Faça uma surpresa");
+cartão do WhatsApp no modelo do convite ATUAL da roleta (foto grande + título + "Clique pra entrar"), trocando título/foto pelo NOME/capa do grupo quando for grupo.
+Presente refeito (aguarda OK final): "Você ganhou uma chamada de vídeo grátis" → "Com quem você quer falar agora?" → botão "LIGAR PRA <NOME> AGORA" (ele liga, ela atende).
