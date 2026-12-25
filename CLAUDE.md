@@ -1197,3 +1197,11 @@ conversou com a original 7 continua nela. Voltar ao teste = pct 50. Acompanhar R
 - Decisões do dono: caixinha × vitalício NÃO (vitalício fica; pensar ofertas melhores pra caixinha); frase própria da caixinha por produto NÃO por enquanto.
 - APÓS O DEPLOY (painel): chamada desconto 25% (19,90→14,90 · 27,99→20,90 · 32,90→24,90 · 39,90→29,90); vitalício de teste: chats Premium 24,90 (hoje 19,90) e
   VIP 19,90 (hoje 14,90); grupos 19,90 (hoje 14,90). Ler com 3–4 dias. ATENÇÃO: salvar o checkout numa aba antiga do painel apaga o teste de preço.
+**25/12 (~04h) — deploy do 0ed7fd5 NO AR + testes de preço LIGADOS em produção (painel, com OK do dono):**
+- Código novo: `cats.<cat>.cap` = preço MÁXIMO do produto no checkout pra todos (preço cheio riscado) e `pt.cap` = máximo no lado de teste.
+- CHAMADA: todos no máx. 19,90 (`cap`) × metade no máx. 14,90 (`pt.cap`). Conferido em produção (Jessica 39,90 → 19,90 ou 14,90). O catálogo segue mostrando o preço antigo;
+  Kezia e Luiza (14,9x) iguais nos dois lados; "Conteúdo VIP Leyla" (29,90) entra no teto. Voltar = apagar o preço máximo no painel.
+- VITALÍCIO (metade dos leads): chats Premium 19,90 × 24,90 e VIP 14,90 × 19,90 (sobem juntos, relatório não separa); grupos 14,90 × 19,90.
+  Combinado: se o Premium a 24,90 ganhar → vira padrão e testa 24,90 × 29,90 só nele; VIP e grupos ficam no que ganhar.
+- Ler em Gateways → Checkout no app → relatório: linha "preço de teste" × linha B da mesma categoria (R$ por quem abriu). Conta a partir de 25/12 ~04h. 3–4 dias.
+  Base antes do teste (24/12): chamada R$ 0,70 por quem abriu (600 abriram, 15 pagaram); chats 1,48; grupos 1,63.
