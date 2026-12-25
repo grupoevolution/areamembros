@@ -20695,7 +20695,8 @@ window.AppCheckout = (() => {
                     + (NOVIT[k] ? '' : ' · vitalício +R$ <input class="form-input ac-ptvit" style="width:80px;padding:4px 8px;" value="' + ((c.pt || {}).vit || '') + '">'
                         + (k === 'chats' ? ' · VIP +R$ <input class="form-input ac-ptvitv" style="width:80px;padding:4px 8px;" value="' + ((c.pt || {}).vit_vip || '') + '">' : ''))
                     + (k === 'chats' ? '' : ' · desconto no produto <input class="form-input ac-ptoff" style="width:60px;padding:4px 8px;" value="' + ((c.pt || {}).off || '') + '"> %')
-                    + ' <span style="color:var(--text-muted)">no relatório aparece como "preço de teste"</span></div>'
+                    + (k === 'chats' ? '' : ' · ou preço máximo R$ <input class="form-input ac-ptcap" style="width:80px;padding:4px 8px;" value="' + ((c.pt || {}).cap || '') + '">') + ' <span style="color:var(--text-muted)">no relatório aparece como "preço de teste"</span></div>'
+                + (k === 'chats' ? '' : '<div style="font-size:12px;margin-bottom:6px;">Preço máximo do produto neste checkout (todos os leads) R$ <input class="form-input ac-cap" style="width:80px;padding:4px 8px;" value="' + (c.cap || '') + '"> <span style="color:var(--text-muted)">vazio = preço do produto; o preço cheio aparece riscado</span></div>')
                 + bumpRow(b, '', 'Caixinha de oferta')
                 + bumpRow(b2, '2', 'Caixinha reserva <span style="font-weight:400;color:var(--text-muted)">(aparece quando ele está comprando o produto da 1ª, ou já tem)</span>')
                 + '<details' + (ts.length ? ' open' : '') + ' style="margin-top:8px;"><summary style="font-size:12px;font-weight:700;cursor:pointer;">Teste de caixinhas'
@@ -20741,7 +20742,7 @@ window.AppCheckout = (() => {
         document.querySelectorAll('.ac-cat').forEach(el => {
             const v = s => { const i = el.querySelector(s); return i ? i.value.trim() : ''; };
             cats[el.dataset.k] = { off: el.querySelector('.ac-off').checked, vit: v('.ac-vit'), vit_vip: v('.ac-vitv'), days: v('.ac-days'),
-                pt: { on: !!(el.querySelector('.ac-pton') || {}).checked, vit: v('.ac-ptvit'), vit_vip: v('.ac-ptvitv'), off: v('.ac-ptoff') },
+                pt: { on: !!(el.querySelector('.ac-pton') || {}).checked, vit: v('.ac-ptvit'), vit_vip: v('.ac-ptvitv'), off: v('.ac-ptoff'), cap: v('.ac-ptcap') }, cap: v('.ac-cap'),
                 photos: v('.ac-ph'), bump: { offer: v('.ac-bo'), price: v('.ac-bp'), old: v('.ac-bold'), title: v('.ac-bt'), sub: v('.ac-bs'), img: v('.ac-bimg'), rb: v('.ac-brb') },
                 bump2: { offer: v('.ac-bo2'), price: v('.ac-bp2'), old: v('.ac-bold2'), title: v('.ac-bt2'), sub: v('.ac-bs2'), img: v('.ac-bimg2'), rb: v('.ac-brb2') },
                 tests: ['T1', 'T2', 'T3'].map(x => ({ offer: v('.ac-bo' + x), price: v('.ac-bp' + x), old: v('.ac-bold' + x), title: v('.ac-bt' + x), sub: v('.ac-bs' + x), img: v('.ac-bimg' + x), rb: v('.ac-brb' + x) })) };
