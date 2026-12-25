@@ -20690,6 +20690,12 @@ window.AppCheckout = (() => {
                 + (NOVIT[k] ? '' : '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px;font-size:12px;align-items:center;">Vitalício +R$ <input class="form-input ac-vit" style="width:90px;padding:4px 8px;" value="' + (c.vit || '') + '">'
                     + (k === 'chats' ? ' (Premium) · VIP +R$ <input class="form-input ac-vitv" style="width:90px;padding:4px 8px;" value="' + (c.vit_vip || '') + '">' : '') + ' <span style="color:var(--text-muted)">vazio = sem vitalício</span>'
                     + ' · Sem o vitalício o acesso vale <input class="form-input ac-days" style="width:60px;padding:4px 8px;" value="' + (c.days || '') + '"> dias <span style="color:var(--text-muted)">(vazio = pra sempre, e aí o vitalício NÃO aparece)</span></div>')
+                + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px;font-size:12px;align-items:center;background:rgba(34,197,94,.07);border-radius:8px;padding:6px 8px;">'
+                    + '<label><input type="checkbox" class="ac-pton"' + ((c.pt || {}).on ? ' checked' : '') + '> <b>Teste de preço</b> (metade dos leads)</label>'
+                    + (NOVIT[k] ? '' : ' · vitalício +R$ <input class="form-input ac-ptvit" style="width:80px;padding:4px 8px;" value="' + ((c.pt || {}).vit || '') + '">'
+                        + (k === 'chats' ? ' · VIP +R$ <input class="form-input ac-ptvitv" style="width:80px;padding:4px 8px;" value="' + ((c.pt || {}).vit_vip || '') + '">' : ''))
+                    + (k === 'chats' ? '' : ' · desconto no produto <input class="form-input ac-ptoff" style="width:60px;padding:4px 8px;" value="' + ((c.pt || {}).off || '') + '"> %')
+                    + ' <span style="color:var(--text-muted)">no relatório aparece como "preço de teste"</span></div>'
                 + bumpRow(b, '', 'Caixinha de oferta')
                 + bumpRow(b2, '2', 'Caixinha reserva <span style="font-weight:400;color:var(--text-muted)">(aparece quando ele está comprando o produto da 1ª, ou já tem)</span>')
                 + '<details' + (ts.length ? ' open' : '') + ' style="margin-top:8px;"><summary style="font-size:12px;font-weight:700;cursor:pointer;">Teste de caixinhas'
@@ -20735,6 +20741,7 @@ window.AppCheckout = (() => {
         document.querySelectorAll('.ac-cat').forEach(el => {
             const v = s => { const i = el.querySelector(s); return i ? i.value.trim() : ''; };
             cats[el.dataset.k] = { off: el.querySelector('.ac-off').checked, vit: v('.ac-vit'), vit_vip: v('.ac-vitv'), days: v('.ac-days'),
+                pt: { on: !!(el.querySelector('.ac-pton') || {}).checked, vit: v('.ac-ptvit'), vit_vip: v('.ac-ptvitv'), off: v('.ac-ptoff') },
                 photos: v('.ac-ph'), bump: { offer: v('.ac-bo'), price: v('.ac-bp'), old: v('.ac-bold'), title: v('.ac-bt'), sub: v('.ac-bs'), img: v('.ac-bimg'), rb: v('.ac-brb') },
                 bump2: { offer: v('.ac-bo2'), price: v('.ac-bp2'), old: v('.ac-bold2'), title: v('.ac-bt2'), sub: v('.ac-bs2'), img: v('.ac-bimg2'), rb: v('.ac-brb2') },
                 tests: ['T1', 'T2', 'T3'].map(x => ({ offer: v('.ac-bo' + x), price: v('.ac-bp' + x), old: v('.ac-bold' + x), title: v('.ac-bt' + x), sub: v('.ac-bs' + x), img: v('.ac-bimg' + x), rb: v('.ac-brb' + x) })) };
@@ -20758,15 +20765,15 @@ window.AppCheckout = (() => {
         const d = await fetch('/api/admin/settings/app-checkout/report' + q, { credentials: 'include' }).then(r => r.json()).catch(() => null);
         if (!d || !d.success) { box.textContent = 'Erro ao carregar'; return; }
         if (!d.rows.length) { box.textContent = 'Ainda sem dados nesse período.'; return; }
-        const tot = { A: {}, B: {} };
-        d.rows.forEach(r => { const t = tot[r.variant]; ['opens', 'pix', 'paid', 'revenue', 'paid_bump', 'paid_vit', 'pre_yes', 'pre_no', 'card'].forEach(k => { t[k] = (t[k] || 0) + r[k]; }); });
+        const tot = { A: {}, B: {}, P: {} };
+        d.rows.forEach(r => { const t = tot[r.variant] || tot.B; ['opens', 'pix', 'paid', 'revenue', 'paid_bump', 'paid_vit', 'pre_yes', 'pre_no', 'card'].forEach(k => { t[k] = (t[k] || 0) + r[k]; }); });
         const pc = (a, b) => b ? Math.round(a / b * 1000) / 10 + '%' : '—';
         const row = (lbl, r, bold) => '<tr' + (bold ? ' style="font-weight:800;background:rgba(255,255,255,.04)"' : '') + '><td>' + lbl + '</td><td>' + (r.opens || 0) + '</td><td>' + (r.pix || 0) + '</td><td>' + (r.paid || 0)
             + '</td><td>' + pc(r.paid || 0, r.opens || 0) + '</td><td>' + brl(r.revenue) + '</td><td>' + (r.paid ? brl(r.revenue / r.paid) : '—') + '</td><td style="color:#22c55e">' + (r.opens ? brl(r.revenue / r.opens) : '—')
             + '</td><td>' + pc(r.paid_bump || 0, r.paid || 0) + '</td><td>' + pc(r.paid_vit || 0, r.paid || 0) + '</td><td>' + ((r.pre_yes || r.pre_no) ? (r.pre_yes || 0) + '/' + ((r.pre_yes || 0) + (r.pre_no || 0)) : '—') + '</td><td>' + (r.card || 0) + '</td></tr>';
         box.innerHTML = '<table class="data-table" style="width:100%;min-width:760px;"><thead><tr><th>Categoria</th><th>Abriram</th><th>Pix gerado</th><th>Pagaram</th><th>Conversão</th><th>Faturou</th><th>Ticket</th><th>R$ por quem abriu</th><th>c/ caixinha</th><th>c/ vitalício</th><th>Oferta antes (sim/viu)</th><th>Tocou em cartão (Kirvano)</th></tr></thead><tbody>'
             + row('<b>TOTAL A</b> · 2 caixinhas', tot.A, true) + row('<b>TOTAL B</b> · oferta antes', tot.B, true)
-            + d.rows.map(r => row(esc(NAMES[r.cat] || r.cat) + ' · ' + r.variant, r)).join('') + '</tbody></table>';
+            + d.rows.map(r => row(esc(NAMES[r.cat] || r.cat) + ' · ' + (r.variant === 'P' ? '<b style="color:#22c55e">preço de teste</b>' : r.variant), r)).join('') + '</tbody></table>';
         // Teste de caixinhas: quanto cada caixinha rende por quem viu
         if (d.bumps && d.bumps.length) {
             box.innerHTML += '<div style="margin-top:16px;font-weight:800">Caixinhas: qual rende mais <span style="font-weight:400;color:var(--text-muted);font-size:12px;">(conta a partir de 21/12; compare dentro da mesma categoria)</span></div>'

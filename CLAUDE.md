@@ -1187,3 +1187,13 @@ empate. CONVITE: 165 viram, 64 tocaram em enviar, 0 amigos registrados — confe
 Vazamentos: chamada 600 abriram → 132 Pix → 15 pagos; chats Pix→pago 20%.
 **25/12 (~03h) — RAQUEL FIXADA NO B em produção (decisão do dono):** funil 8 `ab_test.pct` 50 → 100 (todo lead novo vê a cópia 393, ela manda a 1ª mensagem). Quem já
 conversou com a original 7 continua nela. Voltar ao teste = pct 50. Acompanhar R$ por lead nos próximos dias (base do B: R$ 1,57; conversaram 66%; compraram 4,3%).
+
+**25/12 (madrugada) — pronto pra deploy (testado local com Stripe simulada): TESTE DE PREÇO no checkout do app + botão "ver chamadas".**
+- `cats.<cat>.pt {on, vit, vit_vip, off}` (painel Gateways → Checkout no app → faixa verde "Teste de preço" em cada categoria): METADE dos leads da categoria (fixo
+  por lead, md5 visitante+categoria) vê outro valor do vitalício e/ou o produto com desconto de N% (arredonda pra ,90; o preço cheio aparece riscado). Desconto não vale
+  pros planos VIP/Premium nem pro upgrade. Esses leads são gravados em `checkout_events.variant = 'P'` (calculado no servidor) e saem no relatório como
+  "preço de teste" ao lado da linha normal (B) da mesma categoria: critério = R$ por quem abriu. Nasce desligado.
+- `/?go=chamadas` agora abre o catálogo no filtro "Chamadas de Vídeo" (`mvGoCalls`; antes não abria nada). Usado nos botões do suporte.
+- Decisões do dono: caixinha × vitalício NÃO (vitalício fica; pensar ofertas melhores pra caixinha); frase própria da caixinha por produto NÃO por enquanto.
+- APÓS O DEPLOY (painel): chamada desconto 25% (19,90→14,90 · 27,99→20,90 · 32,90→24,90 · 39,90→29,90); vitalício de teste: chats Premium 24,90 (hoje 19,90) e
+  VIP 19,90 (hoje 14,90); grupos 19,90 (hoje 14,90). Ler com 3–4 dias. ATENÇÃO: salvar o checkout numa aba antiga do painel apaga o teste de preço.

@@ -13718,6 +13718,17 @@ window.openGroupPreview = function(groupId, productId) {
     if (window.GroupApp && groupId) GroupApp.open(parseInt(groupId, 10));
 };
 
+// Abre o catálogo já no filtro de chamadas de vídeo (botões "ver chamadas" do suporte e da roleta)
+function mvGoCalls() {
+    try { if (typeof switchScreen === 'function') switchScreen('home'); } catch (_) {}
+    var n = 0;
+    (function go() {
+        var chip = null;
+        document.querySelectorAll('.chip, .filter-chip, [data-filter], [data-cat]').forEach(function (el) { if (!chip && /chamada/i.test(el.textContent || '')) chip = el; });
+        if (chip) { try { chip.click(); chip.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (_) {} return; }
+        if (++n < 12) setTimeout(go, 400);
+    })();
+}
 function mvNavigate(url) {
     if (!url) return;
     try {
@@ -13726,7 +13737,7 @@ function mvNavigate(url) {
         if (mck && window.MVCk) { const mr = String(url).match(/[?&]r=([A-Za-z0-9_-]{1,60})/); MVCk.base(mck[1], mr ? mr[1] : ''); return; }
         if (/[?&]go=lives/.test(String(url))) { if (typeof openExploreTab === 'function') openExploreTab('lives'); return; }
         if (/[?&](videos=|go=videos)/.test(String(url))) { if (typeof openExploreTab === 'function') openExploreTab(); return; }
-        if (/[?&]go=chamadas/.test(String(url)) && typeof switchScreen === 'function') { switchScreen('calls'); return; }
+        if (/[?&]go=chamadas/.test(String(url))) { mvGoCalls(); return; }
         const mgf = String(url).match(/[?&]gift=(\d+)/);
         if (mgf && window.MVGift) { MVGift.open({ chatId: parseInt(mgf[1], 10), src: 'link' }); return; }
         const mc = String(url).match(/[?&]chat=(\d+)/);
