@@ -1185,3 +1185,5 @@ recepção A 20 compradores/1.679 × B 18/1.704 = empate; vigiar). Passe 8 venda
 empate. CONVITE: 165 viram, 64 tocaram em enviar, 0 amigos registrados — conferir com teste real se é desistência ou falha de contagem. CAIXINHAS: chats Grupinho 19,90
 2 em 978 · Amandinha 9,90 3 em 552 · 14,90 0 em 684; chamada Dudinha 0 em 416 · Aninha 9,90 1 em 190 → caixinha vende <1% em tudo com o vitalício na frente.
 Vazamentos: chamada 600 abriram → 132 Pix → 15 pagos; chats Pix→pago 20%.
+**25/12 (~03h) — RAQUEL FIXADA NO B em produção (decisão do dono):** funil 8 `ab_test.pct` 50 → 100 (todo lead novo vê a cópia 393, ela manda a 1ª mensagem). Quem já
+conversou com a original 7 continua nela. Voltar ao teste = pct 50. Acompanhar R$ por lead nos próximos dias (base do B: R$ 1,57; conversaram 66%; compraram 4,3%).
