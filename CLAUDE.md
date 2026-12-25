@@ -1176,3 +1176,12 @@ APÓS O DEPLOY: conferir `/health`; ligar no painel os dois testes (sugestão 50
 - Chamada: caixinha dos Conteúdos da Dudinha (2 vendas em 1.170) ganhou concorrente em teste: chamada da Aninha (91) a 9,90. Resto da config idêntico (conferido).
 - A caixinha por produto mostra só "+ nome do produto" (sem frase própria); por isso os conteúdos de modelo (Dudinha, Fabiane, Nathalia, Gaby) ficaram na caixinha da categoria.
 LER: convite apareceu após Pix real? · vitalício antes × depois (~46%) · Raquel A/B · caixinhas e roleta × presente com 2–3 dias · recepções A × B com ~1 semana.
+
+**25/12 (madrugada) — leitura de 24/12 (só leitura, nada mudado):** 213 vendas, R$ 6.318, 7.757 visitas (2,75%), ticket 29,66 (maior do mês), 142 compradores novos,
+recompra 73 vendas/R$ 2.226. Sem alarme de lentidão desde 21/12. RAQUEL A/B (2 dias): A 2.906 leads, 41% conversaram, 93 compradores (3,2%), R$ 1,19/lead × B 2.959, 66%,
+126 (4,3%), R$ 1,57/lead → B na frente com ~97% de confiança; recomendado fixar B (pct 100), aguardando OK do dono. VITALÍCIO novo: sem ganho visível (chats 51% das
+vendas com vitalício nos dois dias; aceite no toque 69%→63%; grupos 30%→25%). GRUPOS caíram: mesmas 939 aberturas, pagos 100→76, R$ por quem abriu 2,23→1,63 (1 dia;
+recepção A 20 compradores/1.679 × B 18/1.704 = empate; vigiar). Passe 8 vendas (R$ 633). ROLETA × PRESENTE: roleta 776 viram/38 compraram/R$ 1,64 × presente 798/43/R$ 1,82 =
+empate. CONVITE: 165 viram, 64 tocaram em enviar, 0 amigos registrados — conferir com teste real se é desistência ou falha de contagem. CAIXINHAS: chats Grupinho 19,90
+2 em 978 · Amandinha 9,90 3 em 552 · 14,90 0 em 684; chamada Dudinha 0 em 416 · Aninha 9,90 1 em 190 → caixinha vende <1% em tudo com o vitalício na frente.
+Vazamentos: chamada 600 abriram → 132 Pix → 15 pagos; chats Pix→pago 20%.
