@@ -1238,3 +1238,14 @@ grupos 1.427, 77%, 54% · chamada 957, 42%, 30% · catálogo 702, 61%, 52%. Quas
 e copia sem pagar. PÓS-COMPRA: prévia em `previas/previa-oferta-pos-compra.html` aguardando OK. Regra do dono: comprou GRUPO → o valor pago vira desconto no Passe,
 arredondado (19,90 → R$ 20 → Passe 47,90); compra barata não-grupo → oferta de 9,90; compra alta → Passe com desconto. Visão do dono: 1ª hora depois da compra = funil de
 ofertas + BENEFÍCIOS (ganhar coisas); rotina de 10 dias = esticar a janela de recompra pela experiência, não só por oferta.
+**26/12 (noite) — OFERTA PÓS-COMPRA pronta pra deploy (testada local com Stripe simulada, 375×812; NASCE DESLIGADA):** `lib/post-offer.js`, config
+`gamification_config.post_offer {on, pct, mins, pass_floor, low_offer, low_price, high_min, high_price}` (painel: Roleta → card dos testes → "Oferta depois do pagamento").
+~1,5s depois do "Pagamento confirmado" do Pix do app sobe o popup `#ckPos` DENTRO do `#mvCk` (prévia aprovada `previas/previa-oferta-pos-compra.html`: relógio de 5 min,
+leque de 3 fotos, selo "R$20 OFF", preço, LIBERAR TUDO / Não quero). Regras: comprou GRUPO → valor pago vira desconto no Passe (arredonda pra cima de 5 em 5; mínimo
+`pass_floor` 37,90: 19,90 → 47,90; 34,80 → 37,90) · outra compra ≥ `high_min` (50) → Passe por `high_price` (39,90) · compra menor → oferta `low_offer` (id de
+product_offers) por `low_price` (9,90); já tem → tenta a outra; nada sobra → não mostra. 1 vez por e-mail NA VIDA (`growth_events` test `post_offer`, passos shown/tap/pix;
+colunas novas `ref`, `val`). Lado B vê, lado A não (controle; fixo por e-mail). Rotas: `GET /api/user/checkout/post-offer?pi=`, `POST …/post-offer/tap`, e o Pix sai por
+`POST /api/user/checkout/pix {post:<pi pago>}` (preço refeito no servidor, prazo = relógio + 3 min, sem vitalício/caixinha, acesso sem prazo, `metadata.cat='pos'`, NÃO grava
+em checkout_events → não suja o relatório das categorias). Relatório em `GET /api/admin/roulette/growth` → `post.rows` (critério = R$ por comprador em tudo que comprou DEPOIS).
+Com oferta possível o convite de quem comprou não aparece. NÃO testado: Stripe real, fotos reais (local sem rede), painel no navegador (só a rota).
+APÓS O DEPLOY (painel): ligar com pct 50 e `low_offer=204` (Grupinho da cidade); conferir que o Passe custa 67,90 no cadastro do produto (o "de" do popup vem dele).

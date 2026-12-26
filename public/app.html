@@ -21800,6 +21800,36 @@ window.MVCk = (function () {
         const s = document.createElement('style');
         s.id = 'mvCkCss';
         s.textContent = `
+#ckPos{position:absolute;inset:0;z-index:5;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:16px;animation:ckPosIn .3s}
+@keyframes ckPosIn{from{opacity:0}}
+#ckPos .pp{width:100%;max-width:300px;border-radius:26px;background:linear-gradient(180deg,#1d1508,#0d0a05);border:1.5px solid #e0bb5e;box-shadow:0 0 70px rgba(224,187,94,.35);position:relative;padding:0 16px 12px;animation:ckPosPop .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes ckPosPop{from{transform:scale(.6);opacity:0}}
+#ckPos .px{position:absolute;right:-8px;top:-8px;width:30px;height:30px;border-radius:50%;background:#2a2417;border:1px solid #4d4226;display:flex;align-items:center;justify-content:center;padding:0}
+#ckPos .pc{margin:-15px auto 0;width:max-content;background:#e50914;border-radius:999px;padding:6px 15px 6px 11px;display:flex;align-items:center;gap:7px;font-size:17px;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:.8px;box-shadow:0 4px 18px rgba(229,9,20,.55);animation:ckPosBt 1s infinite}
+@keyframes ckPosBt{50%{transform:scale(1.06)}}
+#ckPos .pg{font-size:11.5px;font-weight:900;letter-spacing:1.6px;color:#e0bb5e;margin-top:12px;display:flex;align-items:center;justify-content:center;gap:6px}
+#ckPos .pf{height:150px;position:relative;margin-top:10px}
+#ckPos .pf i{position:absolute;top:8px;left:50%;width:96px;height:132px;border-radius:14px;border:2px solid #f5d77f;margin-left:-48px;box-shadow:0 8px 22px rgba(0,0,0,.6);overflow:hidden;background:linear-gradient(160deg,#e11d48,#5a0a1e)}
+#ckPos .pf i:nth-child(1){background:linear-gradient(160deg,#7c3aed,#2a0f5c)}
+#ckPos .pf i:nth-child(2){background:linear-gradient(160deg,#ea580c,#5c1d05)}
+#ckPos .pf i img{width:100%;height:100%;object-fit:cover;display:block}
+#ckPos .pf i:nth-child(1){transform:translateX(-78px) rotate(-13deg)}
+#ckPos .pf i:nth-child(2){transform:translateX(78px) rotate(13deg)}
+#ckPos .pf i:nth-child(3){transform:translateY(-6px) scale(1.08);z-index:2}
+#ckPos .pf.one i{transform:scale(1.1)}
+#ckPos .ps{position:absolute;right:2px;top:-4px;z-index:3;width:74px;height:74px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#fff3bf,#e0bb5e 60%,#b98a25);color:#231803;display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(12deg);box-shadow:0 6px 18px rgba(0,0,0,.55);animation:ckPosWb 2.2s infinite}
+@keyframes ckPosWb{50%{transform:rotate(6deg) scale(1.07)}}
+#ckPos .ps b{font-size:20px;font-weight:900;line-height:1}
+#ckPos .ps small{font-size:9px;font-weight:900;letter-spacing:.6px}
+#ckPos .pn{position:absolute;left:4px;bottom:0;z-index:3;background:#0d0a05;border:1px solid #e0bb5e;border-radius:999px;padding:4px 10px;font-size:11.5px;font-weight:800;color:#f5d77f}
+#ckPos .pt{font-size:18px;font-weight:900;text-align:center;margin-top:12px;line-height:1.15}
+#ckPos .pr{display:flex;align-items:baseline;justify-content:center;gap:10px;margin-top:4px}
+#ckPos .pr s{font-size:16px;color:#8d8672;text-decoration-color:#e50914;text-decoration-thickness:2px}
+#ckPos .pr b{font-size:38px;font-weight:900;color:#f5d77f;line-height:1;text-shadow:0 0 22px rgba(245,215,127,.45)}
+#ckPos .pb{margin-top:12px;width:100%;background:linear-gradient(180deg,#34d46a,#16a34a);color:#03200e;border:0;border-radius:15px;padding:16px 10px;font-size:17px;font-weight:900;letter-spacing:.4px;display:flex;align-items:center;justify-content:center;gap:8px;animation:ckPosPu 1.5s infinite}
+@keyframes ckPosPu{0%{box-shadow:0 0 0 0 rgba(52,212,106,.6)}70%{box-shadow:0 0 0 14px rgba(52,212,106,0)}100%{box-shadow:0 0 0 0 rgba(52,212,106,0)}}
+#ckPos .pq{display:block;margin:4px auto 0;background:none;border:0;color:#7d7868;font-size:12.5px;padding:8px 14px}
+#ckPos .pe{display:none;color:#ffb4b4;font-size:12px;text-align:center;margin-top:8px}
 #mvCk{position:fixed;inset:0;z-index:2147483600;background:rgba(0,0,0,.86);display:flex;align-items:center;justify-content:center;padding:12px;color:#fff;font-family:inherit}
 #mvCk *{box-sizing:border-box}
 #mvCk .ckm{position:relative;width:100%;max-width:360px;max-height:calc(100% - 4px);overflow-y:auto;overscroll-behavior:contain;background:#141414;border-radius:24px;border:1px solid rgba(229,9,20,.35);box-shadow:0 0 50px rgba(229,9,20,.28);animation:ckPop .35s cubic-bezier(.2,1.4,.4,1)}
@@ -22163,7 +22193,20 @@ window.MVCk = (function () {
             + '<h2>Pagamento confirmado!</h2><div class="sub">Tudo liberado na sua conta</div><button class="btn" style="animation:none" data-a="enter">ENTRAR AGORA</button><div style="height:6px"></div></div></div>';
         // CONVITE DE QUEM COMPROU (teste do painel): sobe por cima ~1,5s depois; "entrar" dele é o mesmo daqui
         const me = S;
-        setTimeout(() => {
+        // OFERTA PÓS-COMPRA (teste do painel): sobe por cima do "pago" ~1,5s depois, com relógio. Sem oferta → convite (se ligado).
+        const paidPi = me && me.pix && me.pix.id;
+        if (paidPi && !me.post && !me.posAsked) {
+            me.posAsked = true;
+            setTimeout(() => {
+                if (S !== me) return;
+                fetch('/api/user/checkout/post-offer?pi=' + encodeURIComponent(paidPi) + '&vid=' + encodeURIComponent(vid()), { credentials: 'include' })
+                    .then(r => r.json()).then(d => { if (S === me && me.step === 'paid' && d && d.show && d.offer) posShow(d.offer, paidPi); else invite(); })
+                    .catch(invite);
+            }, 1500);
+            return;
+        }
+        setTimeout(invite, 1500);
+        function invite() {
             try {
                 if (S !== me || !window.MVConvite) return;
                 MVConvite.show({
@@ -22172,7 +22215,68 @@ window.MVCk = (function () {
                     onEnter: () => { const b = document.querySelector('#mvCk [data-a=enter]'); if (b) b.click(); },
                 });
             } catch (_) {}
-        }, 1500);
+        }
+    }
+    // ---- OFERTA PÓS-COMPRA: popup pequeno, quase sem texto (relógio, fotos, selo, preço, botão) ----
+    let POS_T = null;
+    function posClose() { clearInterval(POS_T); POS_T = null; const p = document.getElementById('ckPos'); if (p) p.remove(); }
+    function posShow(o, pi) {
+        const host = document.getElementById('mvCk');
+        if (!host || document.getElementById('ckPos')) return;
+        S.pos = { o, pi, end: Date.now() + (o.secs || 300) * 1000 };
+        const ph = (o.photos || []).slice(0, 3);
+        const img = u => '<i><img src="' + esc(u) + '" alt="" onerror="this.remove()"></i>';
+        const fan = ph.length >= 3 ? img(ph[0]) + img(ph[2]) + img(ph[1]) : (ph[0] ? img(ph[0]) : '<i></i>');
+        const d = document.createElement('div');
+        d.id = 'ckPos';
+        d.innerHTML = '<div class="pp"><button class="px" data-a="posno" aria-label="Fechar"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#b9ad8a" stroke-width="3" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>'
+            + '<div class="pc"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2.5h6"/></svg><span id="ckPosTm"></span></div>'
+            + '<div class="pg"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#e0bb5e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="9" width="17" height="11" rx="1.5"/><path d="M2.5 9h19V6.5h-19zM12 6.5V20"/></svg>SEU PRESENTE</div>'
+            + '<div class="pf' + (ph.length >= 3 ? '' : ' one') + '">' + fan + '<div class="ps"><b>' + esc(o.off) + '</b><small>OFF</small></div>' + (o.count ? '<div class="pn">' + esc(o.count) + '</div>' : '') + '</div>'
+            + '<div class="pt">' + esc(o.name) + '</div>'
+            + '<div class="pr"><s>' + brl(o.old) + '</s><b>' + brl(o.price) + '</b></div>'
+            + '<button class="pb" data-a="posyes"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#03200e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 7.5-1.9"/></svg><span>' + esc(o.btn) + '</span></button>'
+            + '<button class="pq" data-a="posno">Não quero</button><div class="pe" id="ckPosErr"></div></div>';
+        host.appendChild(d);
+        const tk = () => {
+            const el = document.getElementById('ckPosTm');
+            if (!el || !S || !S.pos) { clearInterval(POS_T); return; }
+            const left = Math.max(0, Math.round((S.pos.end - Date.now()) / 1000));
+            el.textContent = '0' + Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
+            if (left <= 0 && !S.pos.busy) posClose();
+        };
+        clearInterval(POS_T); POS_T = setInterval(tk, 1000); tk();
+        try { window.TRACK && TRACK.event('pos_offer_shown', { k: o.kind }); } catch (_) {}
+    }
+    async function posYes(btn) {
+        if (!S || !S.pos || S.pos.busy) return;
+        const me = S, pos = S.pos;
+        pos.busy = true;
+        const sp = btn.querySelector('span'); if (sp) sp.textContent = 'Gerando seu Pix…';
+        const em = myEmail(S.email);
+        try { fetch('/api/user/checkout/post-offer/tap', { method: 'POST', credentials: 'include', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pi: pos.pi, email: em }) }).catch(() => {}); } catch (_) {}
+        const call = () => fetch('/api/user/checkout/pix', {
+            method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ post: pos.pi, vid: vid(), email: em || '' }),
+        }).then(r => r.json());
+        let r = null;
+        try { r = await call(); } catch (_) { try { await new Promise(z => setTimeout(z, 1500)); r = await call(); } catch (_) {} }
+        if (S !== me) return;
+        if (!r || !r.success || !r.code) {
+            pos.busy = false;
+            const e = document.getElementById('ckPosErr');
+            if (e) { e.style.display = 'block'; e.textContent = (r && r.error) || 'Não deu pra gerar agora. Tenta de novo.'; }
+            if (sp) sp.textContent = pos.o.btn;
+            return;
+        }
+        clearInterval(POS_T);
+        // vira um Pix normal do checkout (mesma tela de copiar, mesmo aviso de pago)
+        S = { url: '', email: em, ref: 'pos', ck: { cat: 'pos', variant: 'B', enter: pos.o.enter, product_id: pos.o.product_id }, plan: 'prem', bump: false, vit: false, step: 'pix', post: pos.pi,
+              pix: { id: r.id, code: r.code, exp: r.expires_at, qr: r.qr, total: r.total, items: r.items, at: Math.floor(Date.now() / 1000), locked: false, pg: r.pg || null } };
+        try { localStorage.setItem('mv_ck_open', JSON.stringify({ u: '', ref: 'pos', pix: { id: S.pix.id, code: S.pix.code, exp: S.pix.exp, qr: S.pix.qr, total: S.pix.total, items: S.pix.items, at: S.pix.at, pg: S.pix.pg }, cat: 'pos', variant: 'B', enter: pos.o.enter, post: 1 })); } catch (_) {}
+        try { window.TRACK && TRACK.event('pix_app_generated', { cat: 'pos', v: 'B' }); } catch (_) {}
+        screenPix(false);
+        poll();
     }
     function tick() {
         const el = document.getElementById('ckTm');
@@ -22279,6 +22383,8 @@ window.MVCk = (function () {
         const act = a.dataset.a;
         if (!S && act !== 'close') return;
         if (act === 'close') close();
+        else if (act === 'posyes') posYes(a);
+        else if (act === 'posno') { posClose(); if (S) S.pos = null; }
         else if (act === 'bump') { S.bump = !S.bump; draw(); }
         else if (act === 'vit') { S.vit = !S.vit; draw(); }
         else if (act === 'plan') { S.plan = a.dataset.k === 'vip' ? 'vip' : 'prem'; draw(); }

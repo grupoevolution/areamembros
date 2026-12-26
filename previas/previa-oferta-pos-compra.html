@@ -3,129 +3,120 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Prévia: oferta depois do pagamento</title>
+<title>Prévia: oferta depois do pagamento (v3)</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:#0b0b0e;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:20px 12px 60px}
 h1{font-size:18px;text-align:center;margin-bottom:4px}
-.lead{color:#9a9aa5;font-size:13px;text-align:center;max-width:560px;margin:0 auto 18px;line-height:1.45}
-.tabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:18px}
+.lead{color:#9a9aa5;font-size:13px;text-align:center;max-width:560px;margin:0 auto 16px;line-height:1.45}
+.tabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:16px}
 .tabs button{background:#1a1a20;border:1px solid #2c2c35;color:#cfcfd6;border-radius:999px;padding:9px 14px;font-size:13px;font-weight:600;cursor:pointer}
 .tabs button.on{background:#e50914;border-color:#e50914;color:#fff}
-.phone{width:375px;max-width:100%;height:760px;margin:0 auto;background:#000;border-radius:34px;border:8px solid #1c1c22;position:relative;overflow:hidden}
-.scr{position:absolute;inset:0;background:radial-gradient(120% 60% at 50% 0%,#17301f 0%,#0a0a0d 60%);display:flex;flex-direction:column;align-items:center;padding:34px 20px 20px}
-.ok{width:66px;height:66px;border-radius:50%;background:#22c55e;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 10px rgba(34,197,94,.14)}
-.ok svg{width:34px;height:34px}
-.t1{font-size:21px;font-weight:800;margin-top:16px}
-.t2{font-size:13px;color:#a7b3aa;margin-top:5px;text-align:center}
-.enter{margin-top:14px;width:100%;background:#22c55e;color:#04210f;border:0;border-radius:14px;padding:14px;font-size:15px;font-weight:800}
-/* cartão da oferta */
-.of{position:absolute;left:12px;right:12px;bottom:12px;background:linear-gradient(180deg,#1b1508 0%,#100d06 100%);border:1px solid #c9a44a;border-radius:20px;padding:16px 16px 14px;box-shadow:0 -10px 40px rgba(0,0,0,.6),0 0 30px rgba(201,164,74,.18);transform:translateY(110%);transition:transform .45s cubic-bezier(.2,.9,.3,1)}
-.of.show{transform:none}
-.rib{display:inline-flex;align-items:center;gap:6px;background:#c9a44a;color:#1a1204;font-size:11px;font-weight:900;letter-spacing:.6px;border-radius:999px;padding:5px 11px}
-.rib svg{width:13px;height:13px}
-.x{position:absolute;right:12px;top:12px;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center}
-.x svg{width:12px;height:12px}
-.oh{font-size:19px;font-weight:800;margin-top:12px;line-height:1.2}
-.os{font-size:13px;color:#d6c9a3;margin-top:5px;line-height:1.4}
-.row{display:flex;gap:12px;align-items:center;margin-top:13px;background:rgba(255,255,255,.04);border-radius:14px;padding:10px}
-.ph{width:64px;height:64px;border-radius:12px;flex:0 0 64px;background:linear-gradient(135deg,#5b1220,#b3122a);display:flex;align-items:center;justify-content:center}
-.ph svg{width:30px;height:30px}
-.pn{font-size:15px;font-weight:800}
-.pd{font-size:12px;color:#b9b9c2;margin-top:2px}
-.pr{margin-top:5px;display:flex;align-items:baseline;gap:8px}
-.old{font-size:13px;color:#8d8d97;text-decoration:line-through}
-.new{font-size:22px;font-weight:900;color:#f2d27a}
-.why{font-size:12px;color:#86efac;margin-top:10px;display:flex;gap:6px;align-items:center}
-.why svg{width:14px;height:14px;flex:0 0 14px}
-.go{margin-top:12px;width:100%;background:linear-gradient(180deg,#f2d27a,#c9a44a);color:#1a1204;border:0;border-radius:14px;padding:15px;font-size:15px;font-weight:900}
-.no{margin-top:8px;width:100%;background:none;border:0;color:#9a9aa5;font-size:13px;padding:8px}
-.tm{font-size:12px;color:#d6c9a3;text-align:center;margin-top:8px}
-.tm b{color:#fff;font-variant-numeric:tabular-nums}
+.phone{width:375px;max-width:100%;height:740px;margin:0 auto;background:#000;border-radius:34px;border:8px solid #1c1c22;position:relative;overflow:hidden}
+.scr{position:absolute;inset:0;background:radial-gradient(120% 60% at 50% 0%,#17301f 0%,#0a0a0d 60%);display:flex;flex-direction:column;align-items:center;padding:40px 20px}
+.ok{width:54px;height:54px;border-radius:50%;background:#22c55e;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 9px rgba(34,197,94,.14)}
+.ok svg{width:28px;height:28px}
+.t1{font-size:19px;font-weight:800;margin-top:14px}
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.72);opacity:0;transition:opacity .35s;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.dim.show{opacity:1}
+
+/* popup */
+.pop{width:300px;border-radius:26px;background:linear-gradient(180deg,#1d1508,#0d0a05);border:1.5px solid #e0bb5e;box-shadow:0 0 70px rgba(224,187,94,.35);position:relative;padding:0 16px 14px;transform:scale(.6);opacity:0;transition:transform .45s cubic-bezier(.2,1.4,.4,1),opacity .3s}
+.dim.show .pop{transform:none;opacity:1}
+.x{position:absolute;right:-8px;top:-8px;width:28px;height:28px;border-radius:50%;background:#2a2417;border:1px solid #4d4226;display:flex;align-items:center;justify-content:center}
+.x svg{width:11px;height:11px}
+/* relógio */
+.clk{margin:-15px auto 0;width:max-content;background:#e50914;border-radius:999px;padding:6px 15px 6px 11px;display:flex;align-items:center;gap:7px;font-size:17px;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:.8px;box-shadow:0 4px 18px rgba(229,9,20,.55);animation:bt 1s infinite}
+@keyframes bt{50%{transform:scale(1.06)}}
+.clk svg{width:16px;height:16px}
+/* presente */
+.gift{font-size:11.5px;font-weight:900;letter-spacing:1.6px;color:#e0bb5e;text-align:center;margin-top:12px;display:flex;align-items:center;justify-content:center;gap:6px}
+.gift svg{width:15px;height:15px}
+/* leque de fotos */
+.fan{height:150px;position:relative;margin-top:10px}
+.fan .c{position:absolute;top:8px;left:50%;width:96px;height:132px;border-radius:14px;border:2px solid #f5d77f;margin-left:-48px;box-shadow:0 8px 22px rgba(0,0,0,.6);overflow:hidden;display:flex;align-items:flex-end;justify-content:center}
+.fan .c svg{width:54px;height:92px;opacity:.9}
+.fan .c:nth-child(1){transform:translateX(-78px) rotate(-13deg);background:linear-gradient(160deg,#7c3aed,#2a0f5c)}
+.fan .c:nth-child(2){transform:translateX(78px) rotate(13deg);background:linear-gradient(160deg,#ea580c,#5c1d05)}
+.fan .c:nth-child(3){transform:translateY(-6px) scale(1.08);background:linear-gradient(160deg,#e11d48,#5a0a1e);z-index:2}
+.seal{position:absolute;right:6px;top:-2px;z-index:3;width:74px;height:74px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#fff3bf,#e0bb5e 60%,#b98a25);color:#231803;display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(12deg);box-shadow:0 6px 18px rgba(0,0,0,.55);animation:wb 2.2s infinite}
+@keyframes wb{50%{transform:rotate(6deg) scale(1.07)}}
+.seal small{font-size:9px;font-weight:900;letter-spacing:.6px}
+.seal b{font-size:20px;font-weight:900;line-height:1}
+.cnt{position:absolute;left:8px;bottom:0;z-index:3;background:#0d0a05;border:1px solid #e0bb5e;border-radius:999px;padding:4px 10px;font-size:11.5px;font-weight:800;color:#f5d77f;display:flex;align-items:center;gap:5px}
+.cnt svg{width:12px;height:12px}
+.nm{font-size:18px;font-weight:900;text-align:center;margin-top:12px;letter-spacing:.2px}
+.pr{display:flex;align-items:baseline;justify-content:center;gap:10px;margin-top:4px}
+.old{font-size:16px;color:#8d8672;text-decoration:line-through;text-decoration-color:#e50914;text-decoration-thickness:2px}
+.new{font-size:38px;font-weight:900;color:#f5d77f;line-height:1;text-shadow:0 0 22px rgba(245,215,127,.45)}
+.go{margin-top:12px;width:100%;background:linear-gradient(180deg,#34d46a,#16a34a);color:#03200e;border:0;border-radius:15px;padding:16px 10px;font-size:17px;font-weight:900;letter-spacing:.4px;display:flex;align-items:center;justify-content:center;gap:8px;animation:pu 1.5s infinite}
+.go svg{width:19px;height:19px}
+@keyframes pu{0%{box-shadow:0 0 0 0 rgba(52,212,106,.6)}70%{box-shadow:0 0 0 14px rgba(52,212,106,0)}100%{box-shadow:0 0 0 0 rgba(52,212,106,0)}}
+.no{display:block;margin:6px auto 0;background:none;border:0;color:#7d7868;font-size:12.5px;padding:6px}
 .note{max-width:560px;margin:18px auto 0;color:#9a9aa5;font-size:13px;line-height:1.5;background:#141419;border:1px solid #24242c;border-radius:12px;padding:12px 14px}
 .note b{color:#fff}
 </style>
 </head>
 <body>
-<h1>Oferta depois do pagamento</h1>
-<p class="lead">O lead paga, vê "Pagamento confirmado" e, 2 segundos depois, sobe este cartão. Toque nos botões abaixo pra ver cada caso.</p>
+<h1>Oferta depois do pagamento (versão 3)</h1>
+<p class="lead">Menor, quase sem texto: relógio, fotos, selo do desconto, preço e botão. Toque nos botões pra ver cada caso.</p>
 <div class="tabs">
-  <button data-k="grupo" class="on">Comprou um grupo (19,90)</button>
-  <button data-k="barato">Comprou chamada (19,90)</button>
-  <button data-k="alto">Comprou Premium (49,90+)</button>
+  <button data-k="grupo" class="on">Comprou um grupo</button>
+  <button data-k="barato">Comprou chamada</button>
+  <button data-k="alto">Comprou Premium</button>
 </div>
 
 <div class="phone">
   <div class="scr">
     <div class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="#04210f" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
     <div class="t1">Pagamento confirmado</div>
-    <div class="t2" id="t2">Seu acesso ao Clube das Casadas já está liberado</div>
-    <button class="enter" id="enter">ENTRAR NO GRUPO</button>
   </div>
-  <div class="of" id="of">
-    <div class="x"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></div>
-    <div class="rib"><svg viewBox="0 0 24 24" fill="#1a1204"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg>DESCONTO DE CLIENTE</div>
-    <div class="oh" id="oh"></div>
-    <div class="os" id="os"></div>
-    <div class="row">
-      <div class="ph"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="ic"></svg></div>
-      <div>
-        <div class="pn" id="pn"></div>
-        <div class="pd" id="pd"></div>
-        <div class="pr"><span class="old" id="old"></span><span class="new" id="new"></span></div>
+  <div class="dim" id="dim">
+    <div class="pop">
+      <div class="x"><svg viewBox="0 0 24 24" fill="none" stroke="#b9ad8a" stroke-width="3" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></div>
+      <div class="clk"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2.5h6"/></svg><span id="tm">04:59</span></div>
+      <div class="gift"><svg viewBox="0 0 24 24" fill="none" stroke="#e0bb5e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="9" width="17" height="11" rx="1.5"/><path d="M2.5 9h19V6.5h-19zM12 6.5V20M12 6.5C10 6.500 8 5.500 8 4a2 2 0 0 1 4 0zm0 0c2 0 4-1 4-2.500a2 2 0 0 0-4 0z"/></svg>SEU PRESENTE</div>
+      <div class="fan">
+        <div class="c"><svg viewBox="0 0 54 92" fill="rgba(255,255,255,.85)"><circle cx="27" cy="26" r="13"/><path d="M4 92c0-26 9-42 23-42s23 16 23 42z"/></svg></div>
+        <div class="c"><svg viewBox="0 0 54 92" fill="rgba(255,255,255,.85)"><circle cx="27" cy="26" r="13"/><path d="M4 92c0-26 9-42 23-42s23 16 23 42z"/></svg></div>
+        <div class="c"><svg viewBox="0 0 54 92" fill="rgba(255,255,255,.9)"><circle cx="27" cy="26" r="13"/><path d="M4 92c0-26 9-42 23-42s23 16 23 42z"/></svg></div>
+        <div class="seal"><small id="s1"></small><b id="s2"></b><small>OFF</small></div>
+        <div class="cnt" id="cnt"></div>
       </div>
+      <div class="nm" id="nm"></div>
+      <div class="pr"><span class="old" id="old"></span><span class="new" id="new"></span></div>
+      <button class="go"><svg viewBox="0 0 24 24" fill="none" stroke="#03200e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 7.500-1.900"/></svg><span id="go"></span></button>
+      <button class="no">Não quero</button>
     </div>
-    <div class="why"><svg viewBox="0 0 24 24" fill="none" stroke="#86efac" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span id="why"></span></div>
-    <button class="go" id="go"></button>
-    <button class="no">Agora não</button>
-    <div class="tm">Seu desconto vale por <b id="tm">59:58</b></div>
   </div>
 </div>
 
 <div class="note" id="note"></div>
 
 <script>
-var IC = {
-  grupos: '<circle cx="9" cy="8" r="3.2"/><path d="M2.8 19c.6-3.4 3-5.2 6.2-5.2s5.600 1.800 6.200 5.200"/><circle cx="17.200" cy="9" r="2.400"/><path d="M16.800 13.900c2.400.200 4 1.700 4.500 4.300"/>',
-  pin: '<path d="M12 21s7-6.200 7-11.500A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/>'
-};
+var LOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="#f5d77f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4.500" y="10.500" width="15" height="10" rx="2"/><path d="M8 10.500V7a4 4 0 0 1 7.500-1.900"/></svg>';
 var C = {
-  grupo: {
-    t2: 'Seu acesso ao Clube das Casadas já está liberado', enter: 'ENTRAR NO GRUPO',
-    oh: 'Os R$ 20 que você pagou viraram desconto', os: 'Leve TODOS os grupos e não pague de novo pelo que já comprou.',
-    ic: 'grupos', pn: 'Passe de todos os grupos', pd: '13 grupos liberados de uma vez', old: 'R$ 67,90', nw: 'R$ 47,90',
-    why: 'Você já pagou R$ 19,90: descontamos R$ 20', go: 'QUERO O PASSE POR R$ 47,90',
-    note: '<b>Regra:</b> comprou um grupo → o valor pago vira desconto no Passe, arredondado (pagou 19,90 → R$ 20 de desconto → Passe por 47,90). Pagou 39,80 com vitalício → R$ 40 de desconto → Passe por 27,90.'
-  },
-  barato: {
-    t2: 'Sua chamada com a Amandinha já está liberada', enter: 'LIGAR AGORA',
-    oh: 'Você liberou um desconto de cliente', os: 'Só pra quem acabou de comprar. Não aparece de novo.',
-    ic: 'pin', pn: 'Grupinho da sua cidade', pd: 'Mulheres daí de perto, fotos todo dia', old: 'R$ 24,90', nw: 'R$ 9,90',
-    why: 'Preço de cliente: 60% a menos', go: 'QUERO POR R$ 9,90',
-    note: '<b>Regra:</b> compra de até uns R$ 30 que não é grupo → uma oferta de R$ 9,90. Dá pra deixar 2 ou 3 ofertas rodando ao mesmo tempo e o painel mostra qual rende mais.'
-  },
-  alto: {
-    t2: 'Seu acesso Premium já está liberado', enter: 'VER MINHAS CONVERSAS',
-    oh: 'Cliente Premium tem desconto no Passe', os: 'Você já tem todas as conversas. Falta só liberar todos os grupos.',
-    ic: 'grupos', pn: 'Passe de todos os grupos', pd: '13 grupos liberados de uma vez', old: 'R$ 67,90', nw: 'R$ 39,90',
-    why: 'Desconto de R$ 28 só pra Premium', go: 'QUERO O PASSE POR R$ 39,90',
-    note: '<b>Regra:</b> compra acima de R$ 50 → Passe com desconto fixo (o valor é uma sugestão minha; você define).'
-  }
+  grupo:  { s1:'', s2:'R$20', cnt:'13 grupos', nm:'TODOS OS GRUPOS', old:'R$ 67,90', nw:'47,90', go:'LIBERAR TUDO',
+            note:'<b>Comprou um grupo:</b> o que ele pagou vira desconto no Passe (19,90 → R$ 20 OFF → 47,90). As 3 cartas são as CAPAS reais dos grupos (aqui estão como silhueta só pra prévia).' },
+  barato: { s1:'', s2:'60%', cnt:'da sua cidade', nm:'GRUPINHO DA SUA CIDADE', old:'R$ 24,90', nw:'9,90', go:'QUERO ENTRAR',
+            note:'<b>Compra barata que não é grupo:</b> oferta de R$ 9,90. As cartas mostram fotos do próprio grupo.' },
+  alto:   { s1:'', s2:'R$28', cnt:'13 grupos', nm:'TODOS OS GRUPOS', old:'R$ 67,90', nw:'39,90', go:'LIBERAR TUDO',
+            note:'<b>Comprou Premium:</b> Passe com desconto fixo (39,90 é sugestão; você define).' }
 };
 function $(i){return document.getElementById(i)}
+var s = 299;
+function tick(){ var m = Math.floor(s/60), r = s%60; $('tm').textContent = '0'+m+':'+(r<10?'0':'')+r; }
 function show(k){
-  var c = C[k], of = $('of');
-  of.classList.remove('show');
-  $('t2').textContent = c.t2; $('enter').textContent = c.enter;
-  $('oh').textContent = c.oh; $('os').textContent = c.os; $('ic').innerHTML = IC[c.ic];
-  $('pn').textContent = c.pn; $('pd').textContent = c.pd; $('old').textContent = c.old; $('new').textContent = c.nw;
-  $('why').textContent = c.why; $('go').textContent = c.go; $('note').innerHTML = c.note;
-  setTimeout(function(){ of.classList.add('show'); }, 900);
+  var c = C[k]; $('dim').classList.remove('show');
+  $('s1').textContent = c.s1; $('s2').textContent = c.s2; $('cnt').innerHTML = LOCK + c.cnt;
+  $('nm').textContent = c.nm; $('old').textContent = c.old; $('new').textContent = 'R$ ' + c.nw; $('go').textContent = c.go;
+  $('note').innerHTML = c.note; s = 299; tick();
+  setTimeout(function(){ $('dim').classList.add('show'); }, 800);
 }
 document.querySelectorAll('.tabs button').forEach(function(b){
   b.onclick = function(){ document.querySelectorAll('.tabs button').forEach(function(x){x.classList.remove('on')}); b.classList.add('on'); show(b.dataset.k); };
 });
-var s = 3598; setInterval(function(){ if (s > 0) s--; var m = Math.floor(s/60), r = s%60; $('tm').textContent = (m<10?'0':'')+m+':'+(r<10?'0':'')+r; }, 1000);
+setInterval(function(){ if (s > 0) s--; tick(); }, 1000);
 show('grupo');
 </script>
 </body>

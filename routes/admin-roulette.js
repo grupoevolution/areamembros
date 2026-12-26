@@ -30,12 +30,13 @@ router.get('/growth', requireAdmin, async (req, res) => {
         const today = new Date(Date.now() - 3 * 3600000).toISOString().slice(0, 10);
         const from = re.test(req.query.from || '') ? req.query.from : new Date(Date.now() - 3 * 3600000 - 13 * 86400000).toISOString().slice(0, 10);
         const to = re.test(req.query.to || '') ? req.query.to : today;
-        const { rows: cfg } = await db.query(`SELECT key, value FROM gamification_config WHERE key IN ('roulette_gift', 'buyer_invite')`);
+        const { rows: cfg } = await db.query(`SELECT key, value FROM gamification_config WHERE key IN ('roulette_gift', 'buyer_invite', 'post_offer')`);
         const val = k => (cfg.find(r => r.key === k) || {}).value || {};
         const { rows: groups } = await db.query(`SELECT id, name FROM groups WHERE active = true AND is_free = false AND product_id IS NOT NULL ORDER BY pinned DESC, display_order, id`);
         return res.json({
             success: true, from, to, groups,
             gift: { config: growth.sanitizeGift(val('roulette_gift')), rows: await growth.reportGift(from, to) },
+            post: { config: require('../lib/post-offer').sanitize(val('post_offer')), rows: await require('../lib/post-offer').report(from, to).catch(() => []) },
             invite: { config: Object.assign(growth.sanitizeInvite(val('buyer_invite')), { card_image: String(val('buyer_invite').card_image || '') }), rows: await growth.reportInvite(from, to) },
         });
     } catch (err) {

@@ -47,6 +47,7 @@ const VALID_KEYS = [
     'chat_triggers',
     'roulette_gift',
     'buyer_invite',
+    'post_offer',
 ];
 
 // =============================================================================
@@ -144,7 +145,7 @@ router.put('/:key', requireAdmin, async (req, res) => {
         if (key === 'encounters') { try { require('../lib/encounters').clearCache(); } catch (_) {} }
         if (key === 'testers') { try { require('../lib/testers').clearCache(); } catch (_) {} }
         if (key === 'chat_list') { try { require('./user-chats').clearChatsCache(); } catch (_) {} }
-        if (key === 'roulette_gift' || key === 'buyer_invite') { try { require('../lib/growth-tests').invalidate(); } catch (_) {} }
+        if (key === 'roulette_gift' || key === 'buyer_invite' || key === 'post_offer') { try { require('../lib/growth-tests').invalidate(); } catch (_) {} }
         if (key === 'chat_triggers') { try { require('./user-chats').invalidateTriggers(); } catch (_) {} }
 
         // O lib do pixel cacheia a config por 60s — salvar aplica na hora

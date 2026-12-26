@@ -141,7 +141,8 @@ router.post('/checkout/pix', optionalUser, async (req, res) => {
         if (!email) return res.status(400).json({ success: false, error: 'email' });
         // TRAVA (14/12, pedido do dono): 3+ Pix sem pagar nos últimos 15 min → não gera outro;
         // devolve o último Pix que ainda vale, pra ele pagar (não manda pra Kirvano)
-        const lock = await pixLock(email);
+        const post = /^pi_[A-Za-z0-9]+$/.test(String(b.post || '')) ? String(b.post) : '';
+        const lock = post ? null : await pixLock(email);
         if (lock) return res.json({ success: false, locked: true, pending: lock });
         const now = Date.now();
         const hits = (_pixRate.get(email) || []).filter(t => now - t < 600000);
@@ -150,9 +151,13 @@ router.post('/checkout/pix', optionalUser, async (req, res) => {
         if (_pixRate.size > 20000) _pixRate.clear();
         const ck = require('../lib/app-checkout');
         const ref = String(b.ref || '').slice(0, 60);
-        const r = await ck.resolve({ url: b.u, ref, vid: b.vid, email, city: leadCity(req) });
-        if (!r) return res.status(404).json({ success: false, error: 'off' });
-        const { items, total } = ck.buildItems(r, { plan: b.plan, bump: b.bump === true, vit: b.vit === true });
+        // OFERTA PÓS-COMPRA: o preço é refeito aqui a partir do Pix pago (o app só manda o id)
+        const po = post ? await require('../lib/post-offer').forPix(post, email) : null;
+        if (post && !po) return res.status(410).json({ success: false, error: 'Essa oferta já acabou.' });
+        const r = await ck.resolve({ url: po ? po.url : b.u, ref: po ? 'pos' : ref, vid: b.vid, email, city: leadCity(req) });
+        if (!r || (po && r.plans)) return res.status(404).json({ success: false, error: 'off' });
+        if (po) { r.price = po.price; r.items[0].amount = po.price; r.vit = null; r.bump = null; r.days = null; r.cat = 'pos'; }
+        const { items, total } = po ? ck.buildItems(r, {}) : ck.buildItems(r, { plan: b.plan, bump: b.bump === true, vit: b.vit === true });
         const utm = ref.replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 120);
         const sp = require('../lib/stripe-pix');
         const out = await sp.createPixItems({
@@ -160,7 +165,8 @@ router.post('/checkout/pix', optionalUser, async (req, res) => {
             // base = preço só do produto principal (sem vitalício/caixinha): o suporte mostra no botão "pagar só…"
             extra: { vid: String(b.vid || '').slice(0, 80), cat: r.cat, var: r.variant, base: String(Math.round((items[0].amount - (items[0].vit_extra || 0)) * 100)) },
         });
-        ck.logEvent({ vid: b.vid, email, cat: r.cat, variant: r.variant, product_id: r.product_id, step: 'pix',
+        if (po) require('../lib/post-offer').note(email, 'pix', out.pi.id, total);
+        else ck.logEvent({ vid: b.vid, email, cat: r.cat, variant: r.variant, product_id: r.product_id, step: 'pix',
                       amount: total, bump: items.length > 1, vit: items[0].lifetime === true, pi: out.pi.id, bk: r.bk });
         if (out.pi.status === 'requires_action') {
             const sale = sp.saleFromPI(out.pi, 'pending');
@@ -182,6 +188,22 @@ router.post('/checkout/pix', optionalUser, async (req, res) => {
         logger.warn('[checkout] gerar: ' + err.message);
         return res.status(502).json({ success: false, error: 'Não deu pra gerar o Pix agora.' });
     }
+});
+
+// OFERTA PÓS-COMPRA: o app pergunta logo depois do "Pagamento confirmado" (lib/post-offer.js)
+router.get('/checkout/post-offer', optionalUser, async (req, res) => {
+    try {
+        const o = await require('../lib/post-offer').forPopup(String(req.query.pi || ''), { vid: req.query.vid, city: leadCity(req) });
+        return res.json({ success: true, show: !!o, offer: o || undefined });
+    } catch (err) {
+        logger.warn('[pós-compra] ' + err.message);
+        return res.json({ success: true, show: false });
+    }
+});
+router.post('/checkout/post-offer/tap', optionalUser, async (req, res) => {
+    const email = leadEmail(req, (req.body || {}).email);
+    if (email) require('../lib/post-offer').note(email, 'tap', String((req.body || {}).pi || '').slice(0, 90));
+    res.json({ success: true });
 });
 
 // Passos do lead (sendBeacon): open / pre_yes / pre_no / card
