@@ -20783,6 +20783,13 @@ window.AppCheckout = (() => {
                     + '</td><td>' + pc(r.paid_bump, r.paid) + '</td><td style="color:#22c55e">' + (r.opens ? 'R$ ' + r.bump_per_open.toFixed(3).replace('.', ',') : '—') + '</td><td>' + (r.opens ? brl(r.per_open) : '—') + '</td></tr>').join('')
                 + '</tbody></table>';
         }
+        // Pix gerado: copiou o código?
+        if (d.copy && d.copy.length) {
+            box.innerHTML += '<div style="margin-top:16px;font-weight:800">Pix gerado: copiou o código? <span style="font-weight:400;color:var(--text-muted);font-size:12px;">(copiou e não pagou = travou no banco; nem copiou = desistiu antes)</span></div>'
+                + '<table class="data-table" style="width:100%;min-width:620px;"><thead><tr><th>Categoria</th><th>Pix gerados</th><th>Copiaram</th><th>% copiou</th><th>Copiou e pagou</th><th>Não copiou</th><th>Não copiou e pagou</th></tr></thead><tbody>'
+                + d.copy.map(r => '<tr><td>' + esc(NAMES[r.cat] || r.cat) + '</td><td>' + r.pix + '</td><td>' + r.copied + '</td><td>' + pc(r.copied, r.pix) + '</td><td>' + r.copied_paid + ' (' + pc(r.copied_paid, r.copied) + ')</td><td>' + r.not_copied + '</td><td>' + r.not_copied_paid + ' (' + pc(r.not_copied_paid, r.not_copied) + ')</td></tr>').join('')
+                + '</tbody></table>';
+        }
         // Pix por pessoa
         const pp = await fetch('/api/admin/settings/app-checkout/pix-people' + q, { credentials: 'include' }).then(r => r.json()).catch(() => null);
         if (pp && pp.success && pp.rows.length) {
