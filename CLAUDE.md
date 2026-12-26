@@ -1231,3 +1231,10 @@ vendas/R$ 3.193. 26/12 até 18h30: 186 vendas, R$ 5.190, 6.538 visitas. Grupos v
 (só o vitalício); próxima peça = OFERTA PÓS-COMPRA de 1 toque na tela "Pagamento confirmado" (com cara de desconto por ter comprado; regra por valor: compra alta →
 Passe; compra barata → algo de ~9,90; testar o que vira mais) — PRÉVIA primeiro. Bônus com prazo no Pix: trocar por "pague e ganhe um desconto" que já engata na
 oferta pós-compra (a testar). Notificação de Pix vencendo: ok. Passe no checkout de grupo: dono não entendeu, explicar com a prévia.
+**26/12 (20h) — deploy do da547f3 NO AR; ELIENE A/B LIGADO:** funil 8 `more:[{on:true,from:24,to:394,pct:50,delay:40}]` (Raquel segue 100% B). Conferido com visitantes
+de teste `zzclaudeel1–4` (descontar): lado B vê 393, 394, 73 e a 394 manda a 1ª msg em 40s; lado A vê a 24. Cópia 394 com `display_order=-1` (2º lugar, como a original).
+Ler: `GET /api/admin/funnels/8/ab-test` → `more_reports[0]` (painel não mostra). PIX COPIOU? (20–26/12): chats 3.150 Pix, 56% copiaram, 33% de quem copiou pagou ·
+grupos 1.427, 77%, 54% · chamada 957, 42%, 30% · catálogo 702, 61%, 52%. Quase ninguém paga sem copiar (34 em 2.643) → 2 vazamentos: não copia (chats 44%, chamada 58%)
+e copia sem pagar. PÓS-COMPRA: prévia em `previas/previa-oferta-pos-compra.html` aguardando OK. Regra do dono: comprou GRUPO → o valor pago vira desconto no Passe,
+arredondado (19,90 → R$ 20 → Passe 47,90); compra barata não-grupo → oferta de 9,90; compra alta → Passe com desconto. Visão do dono: 1ª hora depois da compra = funil de
+ofertas + BENEFÍCIOS (ganhar coisas); rotina de 10 dias = esticar a janela de recompra pela experiência, não só por oferta.
