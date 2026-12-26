@@ -1249,3 +1249,6 @@ colunas novas `ref`, `val`). Lado B vê, lado A não (controle; fixo por e-mail)
 em checkout_events → não suja o relatório das categorias). Relatório em `GET /api/admin/roulette/growth` → `post.rows` (critério = R$ por comprador em tudo que comprou DEPOIS).
 Com oferta possível o convite de quem comprou não aparece. NÃO testado: Stripe real, fotos reais (local sem rede), painel no navegador (só a rota).
 APÓS O DEPLOY (painel): ligar com pct 50 e `low_offer=204` (Grupinho da cidade); conferir que o Passe custa 67,90 no cadastro do produto (o "de" do popup vem dele).
+**26/12 (~21h) — deploy do fb4c4bf NO AR e OFERTA PÓS-COMPRA LIGADA em produção:** `post_offer {on:true, pct:50, mins:5, pass_floor:37.9, low_offer:204, low_price:9.9,
+high_min:50, high_price:39.9}`. Passe = produto 10 a 67,90. Ler em Roleta → card dos testes (ou `GET /api/admin/roulette/growth` → `post.rows`): lado B viu × lado A não viu,
+R$ por comprador depois da compra. Sem teste com Pix real: conferir no dia seguinte se há "tocaram / geraram Pix / pagaram". Desligar = desmarcar "Ligar a oferta".
