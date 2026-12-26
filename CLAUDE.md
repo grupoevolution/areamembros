@@ -1205,3 +1205,14 @@ conversou com a original 7 continua nela. Voltar ao teste = pct 50. Acompanhar R
   Combinado: se o Premium a 24,90 ganhar → vira padrão e testa 24,90 × 29,90 só nele; VIP e grupos ficam no que ganhar.
 - Ler em Gateways → Checkout no app → relatório: linha "preço de teste" × linha B da mesma categoria (R$ por quem abriu). Conta a partir de 25/12 ~04h. 3–4 dias.
   Base antes do teste (24/12): chamada R$ 0,70 por quem abriu (600 abriram, 15 pagaram); chats 1,48; grupos 1,63.
+
+**26/12 (18h30) — leitura de 25/12 e parcial de 26/12 (só leitura, nada mudado):** 25/12 = RECORDE: 249 vendas, R$ 7.375, 7.829 visitas (3,2%), ticket 29,62, recompra 103
+vendas/R$ 3.193. 26/12 até 18h30: 186 vendas, R$ 5.190, 6.538 visitas. Grupos voltaram (84 → 92 vendas). Alarmes 26/12 08:01 e 12:01 (virada da hora, padrão Hostinger).
+- CHAMADA (25–26/12): teto 19,90 = 682 abriram, 32 pagaram (4,7%), R$ 1,12 por quem abriu × teto 14,90 = 500, 25 (5,0%), R$ 0,80. Mesma conversão, menos dinheiro → 19,90
+  na frente. Os dois acima da base de 24/12 (R$ 0,70; 2,5% pagavam). Vendas de chamada/dia: 21 → 43 (25/12).
+- VITALÍCIO: chats preço atual R$ 1,81 por quem abriu (47% das vendas com vitalício) × preço de teste 1,60 (40%); grupos atual 1,72 × teste 2,46 (diferença vem de mais
+  gente pagando, não do vitalício: 24% × 20% com vitalício) → sem conclusão, esperar. A linha B inclui as 4h de 25/12 antes do teste ligar.
+- RAQUEL 100% B: 8.026 leads, 4,0% compraram, R$ 1,59 por lead (manteve). ROLETA × PRESENTE (3 dias): roleta 1.898 viram, 110 compraram (5,8%), R$ 2,23 × presente 1.885, 130
+  (6,9%), R$ 2,39 → presente à frente, ainda não firme. CONVITE: 387 viram, 168 tocaram, 1 amigo chegou → não traz tráfego (contagem funciona).
+- RECEPÇÃO (3 dias): A 73 compradores/4.416 leads (1,65%) × B 63/4.465 (1,41%) → empate. CAIXINHAS: tudo <1% (melhores: chats Amandinha 9,90 8 em 1.184; chamada Aninha
+  9,90 5 em 477 × Dudinha 3 em 708). Eliene 25/12: 1.247 abriram, 9 compraram; Carolina 948 → 2.
