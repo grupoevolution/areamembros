@@ -898,19 +898,20 @@ router.get('/chats', optionalUser, async (req, res) => {
         // TESTE A/B DE CONVERSA NO FUNIL (lib/funnel-ab.js): no lado B a cópia
         // ocupa o lugar da conversa original e manda a 1ª mensagem sozinha.
         // Quem já conversou com a cópia nunca vê a original junto (2 "Raquel").
-        let greet = null, _fabHide = null;
+        let greet = null, greets = null, _fabHide = null;
         try {
             const fab = await require('../lib/funnel-ab').load();
             if (fab.list.length) {
                 const FAB = require('../lib/funnel-ab');
-                const t = (onlyIds && funnelSlug) ? fab.bySlug.get(funnelSlug) : null;
-                if (t && ident.visitor && onlyIds.includes(t.from)) {
+                const tests = (onlyIds && funnelSlug) ? (fab.bySlug.get(funnelSlug) || []) : [];
+                for (const t of tests) {
+                    if (!(ident.visitor && onlyIds.includes(t.from))) continue;
                     const fresh = !interacted.has(t.from) && !interacted.has(t.to);
                     const arm = interacted.has(t.to) ? 'B' : (interacted.has(t.from) ? 'A' : FAB.armFor(t, ident.visitor));
                     if (fresh) FAB.noteVisit(t, ident.visitor, arm);
                     if (arm === 'B') {
                         onlyIds = onlyIds.map(id => (id === t.from ? t.to : id));
-                        if (fresh && !light) greet = { chat_id: t.to, delay: t.delay };
+                        if (fresh && !light) { const g = { chat_id: t.to, delay: t.delay }; if (!greet) greet = g; (greets = greets || []).push(g); }
                     }
                 }
                 for (const x of fab.list) if (interacted.has(x.to)) interacted.delete(x.from);
@@ -1098,7 +1099,7 @@ router.get('/chats', optionalUser, async (req, res) => {
             chats: out,
             vip: vipUser,
             paywall_unlock: vipUser ? null : await loadUnlock(globalPlanId, null),
-            ...(greet ? { greet } : {}),
+            ...(greet ? { greet, greets } : {}),
         });
     } catch (err) {
         logger.error('Erro listando chats:', err);

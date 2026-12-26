@@ -318,7 +318,11 @@ router.get('/:id/ab-test', requireAdmin, async (req, res) => {
         const to = re.test(req.query.to || '') ? req.query.to : today;
         const from = re.test(req.query.from || '') ? req.query.from : new Date(Date.parse(to) - 6 * 86400000).toISOString().slice(0, 10);
         const report = await FAB.report(id, from, to).catch(e => { logger.warn('[funnel-ab] relatório: ' + e.message); return []; });
-        return res.json({ success: true, config: FAB.sanitize(rows[0].ab_test), from, to, report });
+        const config = FAB.sanitize(rows[0].ab_test);
+        // testes extras do mesmo funil (outra conversa × cópia): relatório de cada um
+        const more_reports = [];
+        for (let i = 0; i < (config.more || []).length; i++) more_reports.push(await FAB.report(FAB.moreKey(id, i), from, to).catch(() => []));
+        return res.json({ success: true, config, from, to, report, more_reports });
     } catch (err) {
         logger.error('Erro no teste A/B do funil:', err);
         return res.status(500).json({ success: false, error: 'Erro interno' });
@@ -330,6 +334,17 @@ router.put('/:id/ab-test', requireAdmin, async (req, res) => {
     try {
         const FAB = require('../lib/funnel-ab');
         const cfg = FAB.sanitize(req.body || {});
+        // o botão do painel não manda os testes extras: sem `more` no pedido, mantém os que já existem
+        if (!Array.isArray((req.body || {}).more)) {
+            const { rows: cur } = await db.query(`SELECT ab_test FROM funnels WHERE id = $1`, [id]);
+            const old = cur.length ? FAB.sanitize(cur[0].ab_test).more : null;
+            if (old && old.length) cfg.more = old;
+        }
+        for (const m of (cfg.more || [])) {
+            if (!m.on) continue;
+            const { rows: c2 } = await db.query(`SELECT id FROM chats WHERE id = $1 AND active = true`, [m.to]);
+            if (!c2.length) return res.status(400).json({ success: false, error: 'A conversa de teste ' + m.to + ' não existe ou está inativa' });
+        }
         if (cfg.on) {
             // a cópia precisa existir, estar ATIVA e a original precisa estar entre as conversas do funil
             const { rows: f } = await db.query(`SELECT visible_chat_ids FROM funnels WHERE id = $1`, [id]);
