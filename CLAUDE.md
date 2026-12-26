@@ -1225,3 +1225,9 @@ vendas/R$ 3.193. 26/12 até 18h30: 186 vendas, R$ 5.190, 6.538 visitas. Grupos v
   extras no mesmo funil (cada um com sorteio e contagem próprios; visitas gravadas em `funnel_ab_visits.funnel_id` NEGATIVO = -(funil*100+índice+1)); o app recebe
   `greets` (lista) e cada cópia manda a 1ª mensagem no seu tempo; `GET /api/admin/funnels/:id/ab-test` devolve `more_reports`; o botão do painel não apaga os extras.
   APÓS O DEPLOY: PUT no funil 8 com `more:[{on:true,from:24,to:394,pct:50,delay:40}]` (Raquel segue 100% B). O painel ainda NÃO mostra o relatório dos extras (ler pela API).
+**26/12 (19h30) — pronto pra deploy (da547f3, testado local):** relatório "Pix gerado: copiou o código?" no card do checkout (`copyReport` em lib/app-checkout.js: evento
+`pix_app_copy` do mesmo e-mail até 30 min depois do Pix; vale pra dias passados). Às 19h30 o deploy do d18b9f2/da547f3 AINDA NÃO estava no ar → falta ligar a Eliene
+(`more` no funil 8) e ler o relatório de cópia. DECISÕES DO DONO (26/12): indicação sai de vez (roleta = 1 giro e prêmio, sem convite); NADA de 2ª tela antes do Pix
+(só o vitalício); próxima peça = OFERTA PÓS-COMPRA de 1 toque na tela "Pagamento confirmado" (com cara de desconto por ter comprado; regra por valor: compra alta →
+Passe; compra barata → algo de ~9,90; testar o que vira mais) — PRÉVIA primeiro. Bônus com prazo no Pix: trocar por "pague e ganhe um desconto" que já engata na
+oferta pós-compra (a testar). Notificação de Pix vencendo: ok. Passe no checkout de grupo: dono não entendeu, explicar com a prévia.
