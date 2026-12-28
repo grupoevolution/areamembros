@@ -1280,3 +1280,12 @@ dos eventos é igual ao de antes; campanha de fora → só o pixel dela (servido
 (roda solto, limite de 6s); salvar "Pixel por BM" preserva as campanhas de fora e vice-versa; token não volta pro painel nem pro log. Ajuste: remover uma campanha de fora
 NÃO apaga mais o token se o pixel também é de uma BM (ou se o Argos está fora do ar na hora). Não testado: Facebook real e a tela no navegador (só sintaxe + rotas).
 Atenção: se o pixel antigo (meta_pixel) tiver "código de teste" preenchido, os eventos com token saem como TESTE — conferir a 1ª compra no Gerenciador de Eventos.
+
+**28/12 (20h) — leitura parcial do dia (só leitura, nada mudado):** até 20h: 7.473 visitas (27/12 na mesma hora: 6.602), 173 vendas (173), R$ 4.833 (R$ 4.727) → conversão 2,3% porque
+entrou 13% mais visita com as mesmas vendas. E-mail 16,2% das visitas e conversaram 46% (iguais a 27/12). CAMPANHA DE FORA funcionando: 36 Pix gerados e 8 compras enviados ao
+pixel 1216569740804904, todos aceitos. Convite da roleta JÁ está desligado (`invite_on` off); os "2 que entraram" são links antigos ainda circulando (seguem funcionando de propósito).
+- Chats (vitalício unificado): R$ 1,31 por quem abriu (27/12 somando os dois lados: 1,26). Presente 100%: 1.156 viram, 61 compraram (5,3%) até 20h — 1º dia, cedo.
+- CHAMADA (27–28/12): 24,90 = 714 abriram, 18 pagaram, R$ 0,64 × 19,90 = 666, 26, R$ 0,93 → 19,90 na frente nos 2 dias. Caixinha Aninha 9,90: 6 em 555 (Dudinha era 3 em 1.480).
+- Vitalício GRUPOS (25–28/12): 14,90 R$ 1,93 × 19,90 R$ 2,10; hoje inverteu (2,00 × 1,42) → empate.
+- OFERTA PÓS-COMPRA (26–28/12): viram 140, tocaram 49, pagaram 5 (todos 9,90; nenhum Passe); R$ por comprador depois 8,84 × 9,40 (não viu) → sem ganho até aqui.
+- ELIENE (26–28/12): original 3.557 leads, 125 compradores, R$ 1,25 × cópia 3.465, 120, R$ 1,30 → empate em venda (cópia abre 78% × 43%).
