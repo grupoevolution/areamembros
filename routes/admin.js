@@ -483,7 +483,11 @@ router.put('/settings/bm-pixels', requireAdmin, async (req, res) => {
                 if (!next.tokens[pid]) return res.status(400).json({ success: false, error: name + ': cole o token do pixel' });
                 list.push({ name, pixel_id: pid, campaigns: camps });
             }
-            for (const o of cur.outside) if (!list.some(l => l.pixel_id === o.pixel_id)) delete next.tokens[o.pixel_id]; // tirou a linha → apaga o token
+            // tirou a linha → apaga o token dela. MENOS se o pixel também é de uma BM (o token colado lá continua valendo);
+            // sem o mapa do Argos não dá pra saber → não apaga (token sobrando não é usado por ninguém)
+            const map = await mp.getPixelMap().catch(() => null);
+            const bmPx = new Set(); ((map && map.bms) || []).forEach(bm => (bm.pixels || []).forEach(p => bmPx.add(String(p.id))));
+            for (const o of cur.outside) if (map && !bmPx.has(String(o.pixel_id)) && !list.some(l => l.pixel_id === o.pixel_id)) delete next.tokens[o.pixel_id];
             next.outside = list;
         }
         await db.query(

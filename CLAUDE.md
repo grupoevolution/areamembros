@@ -1275,3 +1275,8 @@ campanha 52630167215016, pixel 1216569740804904, que nunca tinha recebido evento
 Gerenciador de Eventos; não volta pro painel). Guardado em `meta_bm_pixels.outside` + `tokens`. `resolveTargets` manda a venda e o Pix gerado SÓ pra esse pixel
 (how='fora'); sem cadastro = como antes (todas as BMs ativas). Botão Testar manda evento de teste. No Argos: Campanhas → "Campanhas de fora" (vendas pelo link, gasto
 digitado; não entra no total do dia). APÓS O DEPLOY: o DONO cola o token no painel e toca em Testar; conferir se o pixel recebeu a 1ª compra.
+**28/12 — revisão do commit 30c551e (campanhas de fora) pelo Fable: APROVADO pra deploy, 1 ajuste.** Conferido local (Facebook e Argos simulados): sem cadastro o destino
+dos eventos é igual ao de antes; campanha de fora → só o pixel dela (servidor e navegador da página do Pix, mesmo event_id); envio ao Face não segura Pix/webhook/acesso
+(roda solto, limite de 6s); salvar "Pixel por BM" preserva as campanhas de fora e vice-versa; token não volta pro painel nem pro log. Ajuste: remover uma campanha de fora
+NÃO apaga mais o token se o pixel também é de uma BM (ou se o Argos está fora do ar na hora). Não testado: Facebook real e a tela no navegador (só sintaxe + rotas).
+Atenção: se o pixel antigo (meta_pixel) tiver "código de teste" preenchido, os eventos com token saem como TESTE — conferir a 1ª compra no Gerenciador de Eventos.
