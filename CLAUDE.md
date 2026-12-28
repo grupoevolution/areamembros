@@ -1289,3 +1289,11 @@ pixel 1216569740804904, todos aceitos. Convite da roleta JÁ está desligado (`i
 - Vitalício GRUPOS (25–28/12): 14,90 R$ 1,93 × 19,90 R$ 2,10; hoje inverteu (2,00 × 1,42) → empate.
 - OFERTA PÓS-COMPRA (26–28/12): viram 140, tocaram 49, pagaram 5 (todos 9,90; nenhum Passe); R$ por comprador depois 8,84 × 9,40 (não viu) → sem ganho até aqui.
 - ELIENE (26–28/12): original 3.557 leads, 125 compradores, R$ 1,25 × cópia 3.465, 120, R$ 1,30 → empate em venda (cópia abre 78% × 43%).
+**28/12 (20h30) — produção, pelo painel (OK do dono):** CHAMADA de volta a 19,90 pra todos (`cats.chamada.cap=19.9`, `pt.on=false`; em 2 dias 19,90 rendeu R$ 0,93 por quem abriu ×
+24,90 R$ 0,64). Sheila (392) FICA: ~20% de quem recebe toca em "Já aposto" (amostra de 200 conversas), 54% tocam em algum botão, 15% chegam ao botão de cadastro, ~147 cliques/dia;
+o dono decide quando chegar o relatório de cadastros da casa de aposta (ele ganha por cadastro). Se for testar: metade dos leads sem ela, comparar R$ por lead.
+**28/12 (noite) — OFERTA PÓS-COMPRA: teste "outro grupo × Passe" pronto pra deploy (testado local, NASCE DESLIGADO):** `post_offer.grp_pct` = % de quem comprou GRUPO que vê outro
+grupo por `low_price` (9,90) no lugar do Passe (sorteio próprio por e-mail, separado do viu/não viu); `grp_offers` = nº das ofertas em ordem (1ª que ele ainda não tem; vazio =
+`low_offer`; tem todas → Passe). Coluna nova `growth_events.variant` = 'passe' | 'grupo' | 'outra' (gravada também no lado A = comparação de cada variação). Relatório
+(`/api/admin/roulette/growth` → `post.rows`) agora sai por variação × lado; linhas antigas = "antes de 28/12". Painel: Roleta → card dos testes → 2 campos novos.
+APÓS O DEPLOY (painel): `grp_pct=50`, `grp_offers=204, 177` (Grupinho da cidade, Clube das Casadas). Ler com 4–5 dias: R$ por comprador de "grupo → outro grupo" × "grupo → Passe".
