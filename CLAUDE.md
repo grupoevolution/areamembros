@@ -1269,3 +1269,9 @@ recorde é recompra (Natal) + Premium (7 × 15 vendas). Grupos 102 vendas (92). 
 base: R$ 2,73 por pessoa, 7,3% compram); (3) caixinha da CHAMADA = chamada da Aninha (91) a 9,90 no lugar da Dudinha (138), sem teste; reserva Fabiane (141) igual;
 (4) caixinhas dos CHATS: Grupinho da cidade 19,90 × Amandinha 9,90 (saiu a Amandinha 14,90). Resto da config conferido idêntico. Seguem rodando: vitalício dos grupos
 14,90 × 19,90, chamada 24,90 × 19,90, Eliene, oferta pós-compra, recepções A × B.
+
+**28/12 (madrugada) — CAMPANHAS DE FORA (pronto pra deploy, testado local com o Facebook simulado):** campanha de perfil que não integra com o Argos (hoje: Iago OFC,
+campanha 52630167215016, pixel 1216569740804904, que nunca tinha recebido evento). Painel Gateways → "Campanhas de fora": código da campanha + pixel + token (gerado no
+Gerenciador de Eventos; não volta pro painel). Guardado em `meta_bm_pixels.outside` + `tokens`. `resolveTargets` manda a venda e o Pix gerado SÓ pra esse pixel
+(how='fora'); sem cadastro = como antes (todas as BMs ativas). Botão Testar manda evento de teste. No Argos: Campanhas → "Campanhas de fora" (vendas pelo link, gasto
+digitado; não entra no total do dia). APÓS O DEPLOY: o DONO cola o token no painel e toca em Testar; conferir se o pixel recebeu a 1ª compra.

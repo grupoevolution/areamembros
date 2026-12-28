@@ -4980,6 +4980,18 @@ a { color: inherit; text-decoration: none; }
                     <div id="bpRecent" style="margin-top:14px;font-size:12px;"></div>
                 </div>
 
+                <!-- Campanhas de fora (28/12) -->
+                <div class="form-card" style="padding:20px;margin-bottom:18px;">
+                    <div class="form-card-head" style="margin-bottom:14px;">
+                        <div class="form-card-title">Campanhas de fora (perfil que não integra com o Argos)</div>
+                        <div class="form-card-sub">As vendas e os "Pix gerados" dessas campanhas vão só pro pixel cadastrado aqui, usando o token dele. Onde pegar o token: Gerenciador de Eventos → o pixel → Configurações → API de Conversões → Gerar token de acesso.</div>
+                    </div>
+                    <div id="boList"></div>
+                    <button class="btn-primary" onclick="OutsidePixels.save()">Salvar</button>
+                    <button class="btn-secondary" onclick="OutsidePixels.add()" style="margin-left:6px;">Adicionar outra</button>
+                    <span id="boMsg" style="margin-left:10px;font-size:13px;"></span>
+                </div>
+
                 <!-- Página do Pix em domínio de pagamento (15/12) -->
                 <div class="form-card" style="padding:20px;margin-bottom:18px;">
                     <div class="form-card-head" style="margin-bottom:14px;">
@@ -20629,6 +20641,49 @@ window.PayPage = (() => {
     }
     return { load, save };
 })();
+window.OutsidePixels = (() => {
+    const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const API = '/api/admin/settings/bm-pixels';
+    const send = (url, method, body) => fetch(url, { method, credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(r => r.json()).catch(() => null);
+    const say = t => { document.getElementById('boMsg').textContent = t; };
+    let loaded = false;
+    const row = o => '<div class="bo-row" style="border:1px solid var(--border,#333);border-radius:10px;padding:12px;margin-bottom:10px;">'
+        + '<div class="form-group"><label class="form-label">Nome</label><input class="form-input bo-name" maxlength="60" value="' + esc(o.name) + '" placeholder="Ex.: Perfil Iago OFC"></div>'
+        + '<div class="form-group"><label class="form-label">Código da campanha <span class="form-hint-inline">mais de uma: separe com vírgula</span></label><input class="form-input bo-camps" value="' + esc((o.campaigns || []).join(', ')) + '"></div>'
+        + '<div class="form-group"><label class="form-label">ID do pixel</label><input class="form-input bo-px" inputmode="numeric" value="' + esc(o.pixel_id) + '"></div>'
+        + '<div class="form-group"><label class="form-label">Token do pixel</label><input type="password" class="form-input bo-tok" autocomplete="off" placeholder="' + (o.token_set ? 'token salvo ✓ (cole outro pra trocar)' : 'cole o token aqui') + '"></div>'
+        + (o.token_set ? '<button class="btn-secondary" onclick="OutsidePixels.test(this)">Testar</button> ' : '')
+        + '<button class="btn-secondary" onclick="this.closest(\'.bo-row\').remove()">Remover</button> <span class="bo-res" style="font-size:13px;margin-left:8px;"></span></div>';
+    async function load() {
+        const box = document.getElementById('boList'); if (!box) return;
+        const d = await fetch(API, { credentials: 'include' }).then(r => r.json()).catch(() => null);
+        if (!d || !d.success) { loaded = false; say('Erro ao carregar'); return; }
+        loaded = true;
+        // já vem preenchida a campanha do perfil Iago OFC: falta só o token
+        const list = (d.outside || []).length ? d.outside : [{ name: 'Perfil Iago OFC · BM 01', campaigns: ['52630167215016'], pixel_id: '1216569740804904' }];
+        box.innerHTML = list.map(row).join('');
+    }
+    function add() { document.getElementById('boList').insertAdjacentHTML('beforeend', row({ name: '', campaigns: [], pixel_id: '' })); }
+    async function save() {
+        if (!loaded) { say('Espere carregar e tente de novo'); return; }
+        const outside = [], tokens = {};
+        document.querySelectorAll('.bo-row').forEach(r => {
+            const v = c => r.querySelector(c).value.trim(), px = v('.bo-px').replace(/\D/g, '');
+            outside.push({ name: v('.bo-name'), campaigns: v('.bo-camps'), pixel_id: px });
+            if (px && v('.bo-tok')) tokens[px] = v('.bo-tok');
+        });
+        const d = await send(API, 'PUT', { outside, tokens });
+        if (!d || !d.success) { say((d && d.error) || 'Erro ao salvar'); return; }
+        await load(); say('Salvo. Agora toque em Testar.');
+    }
+    async function test(btn) {
+        const r = btn.closest('.bo-row'), out = r.querySelector('.bo-res');
+        out.textContent = 'Testando…';
+        const d = await send(API + '/test-outside', 'POST', { pixel_id: r.querySelector('.bo-px').value });
+        out.textContent = d && d.ok ? '✅ Token funcionando' : '❌ ' + ((d && d.error) || 'sem resposta');
+    }
+    return { load, add, save, test };
+})();
 window.BmPixels = (() => {
     const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     async function load(fresh) {
@@ -20679,7 +20734,7 @@ window.BmPixels = (() => {
     return { load, save, test };
 })();
 document.addEventListener('click', e => {
-    if (e.target.closest && e.target.closest('[data-screen="gateways"],[onclick*="gateways"]')) setTimeout(() => { window.BmPixels.load(); window.PayPage.load(); }, 150);
+    if (e.target.closest && e.target.closest('[data-screen="gateways"],[onclick*="gateways"]')) setTimeout(() => { window.BmPixels.load(); window.OutsidePixels.load(); window.PayPage.load(); }, 150);
 });
 document.addEventListener('click', e => {
     if (e.target.closest && e.target.closest('[data-screen="gateways"],[onclick*="gateways"]')) setTimeout(() => window.StripeSplit.load(), 100);

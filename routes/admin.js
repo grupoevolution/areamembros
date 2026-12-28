@@ -429,6 +429,7 @@ router.get('/settings/bm-pixels', requireAdmin, async (req, res) => {
         }));
         return res.json({ success: true, argos_url: cfg.argos_url, argos_key_set: !!cfg.argos_key,
             default_pixel_id: cfg.default_pixel_id, connected: !!map, error: err, bms,
+            outside: cfg.outside.map(o => ({ name: o.name, pixel_id: o.pixel_id, campaigns: o.campaigns, token_set: !!cfg.tokens[o.pixel_id] })),
             extra_tokens: Object.keys(cfg.tokens), recent: mp.recentSends(), today });
     } catch (e) { logger.error('bm-pixels get:', e); return res.status(500).json({ success: false, error: 'Erro interno' }); }
 });
@@ -436,12 +437,16 @@ router.post('/settings/bm-pixels/test', requireAdmin, async (req, res) => {
     try { return res.json({ success: true, ...(await require('../lib/meta-pixel').argosPixelTest()) }); }
     catch (e) { return res.json({ success: false, error: e.message }); }
 });
+router.post('/settings/bm-pixels/test-outside', requireAdmin, async (req, res) => {
+    try { return res.json({ success: true, ...(await require('../lib/meta-pixel').outsidePixelTest(String((req.body || {}).pixel_id || '').replace(/\D/g, ''))) }); }
+    catch (e) { logger.error('bm-pixels test-outside:', e); return res.status(500).json({ success: false, error: 'Erro interno' }); }
+});
 router.put('/settings/bm-pixels', requireAdmin, async (req, res) => {
     try {
         const b = req.body || {};
         const mp = require('../lib/meta-pixel');
         const cur = await mp.loadBmConfig();
-        const next = { argos_url: cur.argos_url, argos_key: cur.argos_key, tokens: { ...cur.tokens }, default_pixel_id: cur.default_pixel_id, choice: { ...cur.choice } };
+        const next = { argos_url: cur.argos_url, argos_key: cur.argos_key, tokens: { ...cur.tokens }, default_pixel_id: cur.default_pixel_id, choice: { ...cur.choice }, outside: cur.outside };
         for (const [bid, pid] of Object.entries(b.choice || {})) {
             const k = String(parseInt(bid, 10)); const v = String(pid).replace(/\D/g, '').slice(0, 32);
             if (k !== 'NaN' && v) next.choice[k] = v;
@@ -461,6 +466,25 @@ router.put('/settings/bm-pixels', requireAdmin, async (req, res) => {
                 if (!/^[A-Za-z0-9_-]{30,600}$/.test(t.trim())) return res.status(400).json({ success: false, error: 'Token do pixel ' + pid + ' parece errado' });
                 next.tokens[pid] = t.trim();
             }
+        }
+        // campanhas de fora: a lista inteira vem do painel (aba antiga não manda = fica como está)
+        if (Array.isArray(b.outside)) {
+            const list = [], seen = new Set();
+            for (const o of b.outside.slice(0, 20)) {
+                const pid = String((o && o.pixel_id) || '').replace(/\D/g, '').slice(0, 32);
+                const camps = [...new Set((Array.isArray(o && o.campaigns) ? o.campaigns : String((o && o.campaigns) || '').split(/[\s,;]+/))
+                    .map(c => String(c).replace(/\D/g, '')).filter(c => c.length >= 8 && c.length <= 30))].slice(0, 50);
+                if (!pid && !camps.length) continue;
+                const name = String((o && o.name) || '').trim().slice(0, 60) || 'Campanha de fora';
+                if (!pid || !camps.length) return res.status(400).json({ success: false, error: name + ': preencha o pixel e o código da campanha' });
+                const dup = camps.find(c => seen.has(c));
+                if (dup) return res.status(400).json({ success: false, error: 'A campanha ' + dup + ' está em duas linhas' });
+                camps.forEach(c => seen.add(c));
+                if (!next.tokens[pid]) return res.status(400).json({ success: false, error: name + ': cole o token do pixel' });
+                list.push({ name, pixel_id: pid, campaigns: camps });
+            }
+            for (const o of cur.outside) if (!list.some(l => l.pixel_id === o.pixel_id)) delete next.tokens[o.pixel_id]; // tirou a linha → apaga o token
+            next.outside = list;
         }
         await db.query(
             `INSERT INTO system_settings (key, value, description, updated_by, updated_at)
