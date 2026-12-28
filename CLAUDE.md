@@ -1252,3 +1252,15 @@ APÓS O DEPLOY (painel): ligar com pct 50 e `low_offer=204` (Grupinho da cidade)
 **26/12 (~21h) — deploy do fb4c4bf NO AR e OFERTA PÓS-COMPRA LIGADA em produção:** `post_offer {on:true, pct:50, mins:5, pass_floor:37.9, low_offer:204, low_price:9.9,
 high_min:50, high_price:39.9}`. Passe = produto 10 a 67,90. Ler em Roleta → card dos testes (ou `GET /api/admin/roulette/growth` → `post.rows`): lado B viu × lado A não viu,
 R$ por comprador depois da compra. Sem teste com Pix real: conferir no dia seguinte se há "tocaram / geraram Pix / pagaram". Desligar = desmarcar "Ligar a oferta".
+
+**28/12 (madrugada) — leitura de 27/12 × 25/12 (só leitura, nada mudado; recomendações aguardando OK do dono):** 27/12: 8.566 visitas, 243 vendas, R$ 6.704, ticket 27,6,
+conversão 2,84% · 25/12 (recorde): 7.829, 247, R$ 7.311, 29,6, 3,15%. 1ªs compras 159/R$ 4.149 (25/12: 141/4.026); recompra 84/R$ 2.556 (25/12: 106/3.285) → a diferença pro
+recorde é recompra (Natal) + Premium (7 × 15 vendas). Grupos 102 vendas (92). Alarme 28/12 00:01 (virada da hora).
+- VITALÍCIO chats (25–27/12): preço atual 3.395 abriram, R$ 1,85 por quem abriu, 48% das vendas com vitalício × preço de teste (24,90/19,90) 2.778, R$ 1,44, 41%; perdeu nos 3 dias
+  → recomendado encerrar. Grupos: atual R$ 1,90 × teste (19,90) 2,38 (mais gente paga o grupo; menos vitalício 23 × 36) → manter.
+- CHAMADA 27/12: 24,90 = 341 abriram, 11 pagaram, R$ 0,77 × 19,90 = 331, 10, R$ 0,66 → empate, esperar.
+- OFERTA PÓS-COMPRA (1 dia): viram 93, tocaram 37 (40%), 5 pagaram, todos a de 9,90 (R$ 49,50); nenhum Passe. R$ por comprador depois: 10,01 × 9,56 (não viu) → empate, cedo.
+- ROLETA × PRESENTE (24–27/12): roleta 2.710, 168 compradores (6,2%), R$ 2,33 × presente 2.738, 200 (7,3%), R$ 2,73 → recomendado fixar presente.
+- ELIENE (26–27/12): original 2.083 leads, 43% abriram, 71 compradores, R$ 1,19 × cópia 2.042, 78%, 76, R$ 1,43 → à frente, não firme. Recepção A 107/6.725 × B 98/6.742 = empate.
+- Caixinhas (24–27/12): chamada Aninha 9,90 9 em 972 × Dudinha 3 em 1.480; chats Amandinha 9,90 11 em 2.224 ≈ Grupinho 19,90 8 em 3.400 > Amandinha 14,90 4 em 2.439.
+- Pix copiou (27/12): chats 453 Pix, 56% copiaram, 32% desses pagaram; chamada 192, 42%, 25%; grupos 204, 77%, 50%.
