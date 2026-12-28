@@ -1264,3 +1264,8 @@ recorde é recompra (Natal) + Premium (7 × 15 vendas). Grupos 102 vendas (92). 
 - ELIENE (26–27/12): original 2.083 leads, 43% abriram, 71 compradores, R$ 1,19 × cópia 2.042, 78%, 76, R$ 1,43 → à frente, não firme. Recepção A 107/6.725 × B 98/6.742 = empate.
 - Caixinhas (24–27/12): chamada Aninha 9,90 9 em 972 × Dudinha 3 em 1.480; chats Amandinha 9,90 11 em 2.224 ≈ Grupinho 19,90 8 em 3.400 > Amandinha 14,90 4 em 2.439.
 - Pix copiou (27/12): chats 453 Pix, 56% copiaram, 32% desses pagaram; chamada 192, 42%, 25%; grupos 204, 77%, 50%.
+**28/12 (00:30) — aplicado em produção pelo painel (OK do dono, sem deploy):** (1) teste de preço do vitalício nos CHATS encerrado (`cats.chats.pt.on=false`; todos em Premium
+19,90 / VIP 14,90; a linha "preço de teste" dos chats para de contar em 28/12); (2) PRESENTE fixado no lugar da roleta (`roulette_gift.pct` 50 → 100; voltar ao teste = 50;
+base: R$ 2,73 por pessoa, 7,3% compram); (3) caixinha da CHAMADA = chamada da Aninha (91) a 9,90 no lugar da Dudinha (138), sem teste; reserva Fabiane (141) igual;
+(4) caixinhas dos CHATS: Grupinho da cidade 19,90 × Amandinha 9,90 (saiu a Amandinha 14,90). Resto da config conferido idêntico. Seguem rodando: vitalício dos grupos
+14,90 × 19,90, chamada 24,90 × 19,90, Eliene, oferta pós-compra, recepções A × B.
