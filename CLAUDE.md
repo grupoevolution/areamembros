@@ -1302,3 +1302,11 @@ Casadas), resto igual. Ler em Roleta → card dos testes: "grupo → outro grupo
 **29/12 (madrugada) — produção, pelo painel (pedido do dono): "Campanhas de fora" ESVAZIADA.** A BM 01 (perfil Iago OFC) está integrada no Argos (id 23, contas BM 01 OFC, 02 e 03), então a campanha
 52630167215016 e as novas vão pelo caminho normal (mapa do Argos → pixel 1216569740804904, conferido no mapa e no Testar). O token do pixel segue salvo no app (envio direto). A Argos reenviou o gasto de
 22–27/12 pra Andrômeda sozinha ao conectar (R$ 1.035,73; 28/12 já inclui R$ 272,66). A linha manual em Argos → Campanhas de fora ainda aparece (não soma em nada; tirar exige código).
+**29/12 (19h45) — leitura parcial (só leitura, nada mudado):** até 19h45: 6.678 visitas, 144 vendas, R$ 4.127 (28/12 na mesma hora: 7.401 / 170 / 4.753). ARGOS hoje: gasto R$ 1.810,
+133 vendas com etiqueta, custo por venda 13,61 (ontem 11,41; 7 dias 11,22), CPM 50 (ontem 45), ROI 1,90 (ontem 2,16; 7 dias 2,27). Custo por VISITA estável (~R$ 0,27; ontem 0,28) →
+o Face não encareceu a visita; caiu o R$ por visita no app: 25/12 0,93 · 26 0,80 · 27 0,76 · 28 0,66 · 29 0,62. Dois motivos medidos: (1) recompra (25/12 R$ 3.148; 26–28 ~R$ 2.200;
+29 R$ 1.272 até 19h45); (2) 1ª compra por e-mail 11–12% (25–27) → 9,1% (28) e 9,5% (29); e-mail por visita igual (16%). GRUPOS hoje: Pix→pago 28% (54 de 195; dias antes ~43%);
+quem copiou o código pagou 37% (antes 50–54%) → vigiar, causa não achada. Campanha 01/12 (a maior, R$ 427 hoje) com ROI 1,26 (7 dias 2,47). Testes: Eliene empate (26–29:
+R$ 1,26 × 1,25), presente × roleta empate (2,34 × 2,33), vitalício dos grupos empate (25–29: 1,94 × 1,94; com 19,90 vende menos vitalício, 35 × 64). Oferta pós-compra nova (1 dia):
+"outro grupo" 8 viram, 2 pagaram; Passe 10 viram, 0 pagou. IDEIA DO DONO: chat de RÉVEILLON no funil a partir de 30/12 (1º da fábrica de chats; datas: Carnaval, Natal…).
+Proposta: entrar no lugar da Carolina (73) pra 50% dos leads pelo teste `more` do funil 8 (sem deploy). Aguardando: modelo/fotos/áudio e OK do roteiro.
