@@ -1310,3 +1310,10 @@ quem copiou o código pagou 37% (antes 50–54%) → vigiar, causa não achada. 
 R$ 1,26 × 1,25), presente × roleta empate (2,34 × 2,33), vitalício dos grupos empate (25–29: 1,94 × 1,94; com 19,90 vende menos vitalício, 35 × 64). Oferta pós-compra nova (1 dia):
 "outro grupo" 8 viram, 2 pagaram; Passe 10 viram, 0 pagou. IDEIA DO DONO: chat de RÉVEILLON no funil a partir de 30/12 (1º da fábrica de chats; datas: Carnaval, Natal…).
 Proposta: entrar no lugar da Carolina (73) pra 50% dos leads pelo teste `more` do funil 8 (sem deploy). Aguardando: modelo/fotos/áudio e OK do roteiro.
+**29/12 (noite) — CHAT DE RÉVEILLON criado em produção, ESCONDIDO (1º da fábrica de chats):** chat **395 "Thaís"** (cópia do 393: free, trava VIP produto 8, link 923b…; ativo,
+listed=false, fora de funil/Encontros/rodízio; SEM foto de perfil ainda). Ela manda a 1ª msg. Roteiro: virada sozinha em {cidade} → ÁUDIO 1 → FOTO 1 (vestido branco) → BOTÕES
+"adivinha a cor da calcinha" (novidade) → FOTO 2 ver-uma-vez → pausa de 75s ("minha mãe ligou") → VÍDEO 1 ver-uma-vez com trava → ÁUDIO 2 (motivo da trava + promessa: vídeo
+especial de ano novo pra quem virar VIP até a virada) → paywall → "sumiu?" em 3 e 10 min. Fluxo `vip` (após pagar) entrega o VÍDEO 2 prometido. Mídias são TEXTOS marcadores
+("🎙️ ÁUDIO 1…", "🖼️ FOTO 1…", "🎬 VÍDEO…") até o dono mandar os arquivos (ele cria; depois trocar pelos blocos de mídia + foto de perfil). Botões não testados com lead.
+Dono testa em `m.membrosvips.com/?chat=395`. Depois do OK: entrar no funil 8 no lugar da Carolina (73) pra 50% (`more`), sem deploy. Leitura do dono sobre a queda: tráfego
+mais barato/frio + semana de festas (não mexer em nada por isso).
