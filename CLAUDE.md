@@ -1299,3 +1299,6 @@ grupo por `low_price` (9,90) no lugar do Passe (sorteio próprio por e-mail, sep
 APÓS O DEPLOY (painel): `grp_pct=50`, `grp_offers=204, 177` (Grupinho da cidade, Clube das Casadas). Ler com 4–5 dias: R$ por comprador de "grupo → outro grupo" × "grupo → Passe".
 **28/12 (~21h) — deploy do ab44be4 NO AR e teste "outro grupo × Passe" LIGADO em produção:** `post_offer.grp_pct=50`, `grp_offers=[204, 177]` (Grupinho da cidade, Clube das
 Casadas), resto igual. Ler em Roleta → card dos testes: "grupo → outro grupo" × "grupo → Passe" (R$ por comprador), 4–5 dias. Voltar = `grp_pct` 0. Sem teste com Pix real.
+**29/12 (madrugada) — produção, pelo painel (pedido do dono): "Campanhas de fora" ESVAZIADA.** A BM 01 (perfil Iago OFC) está integrada no Argos (id 23, contas BM 01 OFC, 02 e 03), então a campanha
+52630167215016 e as novas vão pelo caminho normal (mapa do Argos → pixel 1216569740804904, conferido no mapa e no Testar). O token do pixel segue salvo no app (envio direto). A Argos reenviou o gasto de
+22–27/12 pra Andrômeda sozinha ao conectar (R$ 1.035,73; 28/12 já inclui R$ 272,66). A linha manual em Argos → Campanhas de fora ainda aparece (não soma em nada; tirar exige código).
