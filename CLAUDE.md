@@ -1329,3 +1329,7 @@ quem abriu; 19,90 vendia metade dos vitalícios). (2) CHAT 395 "Thaís" com míd
 vestido branco tHOkW51.png, calcinha (ver uma vez 7s) 2iwkX1P.png, áudio 1 YpvmkLu.mp3 (todos em a.arquivosvip.site/m/). Dono NÃO mandou áudio 2 nem os 2 vídeos: a trava virou
 texto ("gravei amor, mas olha isso" / "o app trava meus vídeos pra quem não é VIP…") e, depois de pagar, ela diz "to terminando de gravar seu vídeo especial, já já te mando"
 → PROMESSA EM ABERTO: falta o vídeo especial (ou trocar a promessa). Continua fora do funil até o OK do dono; plano = `more` no funil 8 no lugar da Carolina (73), 50%.
+**30/12 (~21h30) — THAÍS (395) LIGADA no funil 8 (OK do dono):** `ab_test.more` ganhou `{on:true, from:73, to:395, pct:50, delay:90}` → metade dos leads novos vê a Thaís no lugar
+da Carolina e ela manda a 1ª msg em 90s (Raquel 100% B e Eliene 50% seguem iguais). Ler em `GET /api/admin/funnels/8/ab-test` → `more_reports[1]` (A = Carolina, B = Thaís; R$ por
+lead). Desligar = `on:false` nesse item. Conversa de data: tirar em 01/01 (texto fala "quase ano novo"/"até a virada"). REGRA DO DONO: a modelo nunca diz "meu VIP" nem vende/cobra;
+quem trava e cobra é o APP ("vira VIP que aí eu consigo te mandar"). Não testada como lead por mim; o dono está conferindo.
