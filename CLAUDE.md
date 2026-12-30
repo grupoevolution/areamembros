@@ -1324,3 +1324,8 @@ Testes: Eliene 26–30 R$ 1,29 × 1,36 (empate); vitalício grupos 25–30 14,90
 pós-compra 28–30: grupo→outro grupo 18 viram, 3 pagaram × Passe 22 viram, 0 pagou (cedo). CHAT 395 (pedido do dono): botões da cor da calcinha viraram pergunta que o lead DIGITA
 (wait_input), copy mais ousada, FOTO 0 de apresentação depois do "prazer lindo". ATENÇÃO API: no PUT/POST de bloco, `step_order` é a POSIÇÃO (1 = primeiro), não o número
 interno; mandar o número antigo joga o bloco pro fim. Fotos: dono manda referência e eu gero no ChatGPT; áudios e perfil ele cria. Ainda fora do funil.
+**30/12 (~21h) — produção, pelo painel (pedido do dono):** (1) vitalício dos GRUPOS: teste de preço encerrado (`cats.grupos.pt.on=false`), todos em 14,90 (6 dias de empate em R$ por
+quem abriu; 19,90 vendia metade dos vitalícios). (2) CHAT 395 "Thaís" com mídias reais (modelo gerada no ChatGPT, loira do espelho): perfil WPlRPtj.png, apresentação 9adQoHD.png,
+vestido branco tHOkW51.png, calcinha (ver uma vez 7s) 2iwkX1P.png, áudio 1 YpvmkLu.mp3 (todos em a.arquivosvip.site/m/). Dono NÃO mandou áudio 2 nem os 2 vídeos: a trava virou
+texto ("gravei amor, mas olha isso" / "o app trava meus vídeos pra quem não é VIP…") e, depois de pagar, ela diz "to terminando de gravar seu vídeo especial, já já te mando"
+→ PROMESSA EM ABERTO: falta o vídeo especial (ou trocar a promessa). Continua fora do funil até o OK do dono; plano = `more` no funil 8 no lugar da Carolina (73), 50%.
