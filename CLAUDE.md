@@ -1317,3 +1317,10 @@ especial de ano novo pra quem virar VIP até a virada) → paywall → "sumiu?" 
 ("🎙️ ÁUDIO 1…", "🖼️ FOTO 1…", "🎬 VÍDEO…") até o dono mandar os arquivos (ele cria; depois trocar pelos blocos de mídia + foto de perfil). Botões não testados com lead.
 Dono testa em `m.membrosvips.com/?chat=395`. Depois do OK: entrar no funil 8 no lugar da Carolina (73) pra 50% (`more`), sem deploy. Leitura do dono sobre a queda: tráfego
 mais barato/frio + semana de festas (não mexer em nada por isso).
+**30/12 (20h) — queda de 29/12 + leitura + chat 395 ajustado:** QUEDA 29/12: a VPS reiniciou ~21:32; o app voltou sozinho às 21:35 mas ficou SEM receber pedido até 21:57
+(EasyPanel/proxy demorou a subir) → ~25 min fora no pico; nenhum alarme gravado (o app não estava lento, estava sem tráfego). Causa na Hostinger não conferida.
+30/12 até 19h55: 5.993 visitas, 173 vendas, R$ 4.592 (29/12 na mesma hora: 6.747 / 145 / 4.142; 29/12 fechado: 8.438 / 177 / R$ 4.978). Grupos Pix→pago voltou a 40% (29/12: 28%).
+Testes: Eliene 26–30 R$ 1,29 × 1,36 (empate); vitalício grupos 25–30 14,90 R$ 2,01 × 19,90 R$ 1,95 (empate; 76 × 37 vitalícios) → recomendado encerrar em 14,90, aguardando OK;
+pós-compra 28–30: grupo→outro grupo 18 viram, 3 pagaram × Passe 22 viram, 0 pagou (cedo). CHAT 395 (pedido do dono): botões da cor da calcinha viraram pergunta que o lead DIGITA
+(wait_input), copy mais ousada, FOTO 0 de apresentação depois do "prazer lindo". ATENÇÃO API: no PUT/POST de bloco, `step_order` é a POSIÇÃO (1 = primeiro), não o número
+interno; mandar o número antigo joga o bloco pro fim. Fotos: dono manda referência e eu gero no ChatGPT; áudios e perfil ele cria. Ainda fora do funil.
