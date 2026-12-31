@@ -1333,3 +1333,6 @@ texto ("gravei amor, mas olha isso" / "o app trava meus vídeos pra quem não é
 da Carolina e ela manda a 1ª msg em 90s (Raquel 100% B e Eliene 50% seguem iguais). Ler em `GET /api/admin/funnels/8/ab-test` → `more_reports[1]` (A = Carolina, B = Thaís; R$ por
 lead). Desligar = `on:false` nesse item. Conversa de data: tirar em 01/01 (texto fala "quase ano novo"/"até a virada"). REGRA DO DONO: a modelo nunca diz "meu VIP" nem vende/cobra;
 quem trava e cobra é o APP ("vira VIP que aí eu consigo te mandar"). Não testada como lead por mim; o dono está conferindo.
+**30/12 (~21h45) — Thaís 100% no lugar da Carolina (decisão do dono: Carolina não vende):** funil 8 `more[1].pct` 50 → 100. Todo lead novo vê Raquel 393 + Eliene (24 × 394, 50/50,
+único teste rodando no funil) + Thaís 395. Sem comparação lado a lado: medir a Thaís contra o histórico da Carolina (25/12: 948 abriram, 2 compraram) e pelo R$ por lead do funil.
+Quem já conversou com a Carolina continua nela. Voltar = pct 0/`on:false`. Primeiros 25 leads da Thaís: 15 abriram, 8 responderam.
