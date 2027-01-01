@@ -1348,3 +1348,8 @@ Thaís 395 (30/12 21h30 → 01/01): 12 vendas, R$ 353,30, 1.882 conversaram (0,6
 uma variação, e pôr em teste no funil 8 pra validar por dado. Medir por `sales-by-source` (vendas nascidas na conversa ÷ conversaram) e R$ por lead do `ab-test`. Lembrar: ela
 manda a 1ª mensagem; modelo nunca vende/cobra ("vira VIP", não "meu VIP"); 1 áudio por conversa basta; trava antes do vídeo (sem enviar vídeo); fotos geradas no ChatGPT com a
 mesma mulher; o `more` do funil TROCA uma conversa por outra (não soma vaga) e hoje o funil só tem 2 vagas (7→393 e 24/394) — decidir com o dono onde as novas entram.
+**01/01/2027 (04h) — análise do Pix gerado × pago (só leitura):** vendas ÷ Pix gerados por dia: 26/12 24,8% · 27 23,8% · 28 22,2% · 29 18,5% · 30 29,3% · 31 20,0% (940 Pix, 188
+vendas). Em 31/12 a queda foi em TODAS as categorias (chats 18% × 22% em 30/12; chamada 12% × 19%; grupos 38% × 41%; catálogo 25% × 32%) e no mesmo passo: copiaram o código igual
+(58% × 61%), mas de quem copiou pagaram 37,5% (dias bons 42–43%; 29/12 35,7%). Sem alarme de lentidão em 31/12; 29/12 teve a queda da VPS no pico. Causa não provada (véspera
+de ano novo é a hipótese; não há dado por hora). Maior bolsão diário: ~340 pessoas copiam o código e não pagam. Propostas (como teste, aguardando o dono): 2º lembrete pra quem
+copiou e não pagou (ex.: 30 min e manhã seguinte), aviso de Pix vencendo, "pague agora e ganhe desconto", botão de copiar mais evidente em chats/chamada (44–58% nem copiam).
