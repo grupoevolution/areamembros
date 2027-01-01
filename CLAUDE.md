@@ -1341,3 +1341,6 @@ Quem já conversou com a Carolina continua nela. Voltar = pct 0/`on:false`. Prim
 3.347 abriram (69%), 1.874 responderam (38%), 137 compraram ALGO no app (2,8%), R$ 1,01 por lead — número do lead inteiro, não da conversa dela; venda nascida NA conversa 395
 não foi medida (o bloco "conversão por chat do funil" só lista as conversas visíveis, não as cópias). Sem lado de comparação (Carolina só 42 leads). No mesmo período: Raquel
 6.506 leads, R$ 1,25 por lead; Eliene 1,16 × 1,26. 31/12: 8.540 visitas, 188 vendas, R$ 5.342. Chat 395 segue ativo e escondido (molde pras próximas datas).
+**01/01/2027 — vendas NASCIDAS na conversa (correção):** dá pra medir sim: `GET /api/admin/chats/sales-by-source?period=today|yesterday|3|7` (carimbo `chat_<id>`, inclui as cópias).
+Thaís 395 (30/12 21h30 → 01/01): 12 vendas, R$ 353,30, 1.882 conversaram (0,64%); 31/12 = 11 vendas. Mesma janela de 3 dias: Raquel 393 74 vendas/5.838 (1,3%) · Eliene nova 394
+19/2.317 (0,8%) · Eliene antiga 24 11/1.625 (0,7%) · Carolina 73 9/1.062 (0,85%, dias anteriores à troca).
