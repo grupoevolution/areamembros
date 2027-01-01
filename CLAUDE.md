@@ -1344,3 +1344,7 @@ não foi medida (o bloco "conversão por chat do funil" só lista as conversas v
 **01/01/2027 — vendas NASCIDAS na conversa (correção):** dá pra medir sim: `GET /api/admin/chats/sales-by-source?period=today|yesterday|3|7` (carimbo `chat_<id>`, inclui as cópias).
 Thaís 395 (30/12 21h30 → 01/01): 12 vendas, R$ 353,30, 1.882 conversaram (0,64%); 31/12 = 11 vendas. Mesma janela de 3 dias: Raquel 393 74 vendas/5.838 (1,3%) · Eliene nova 394
 19/2.317 (0,8%) · Eliene antiga 24 11/1.625 (0,7%) · Carolina 73 9/1.062 (0,85%, dias anteriores à troca).
+**PRÓXIMA SESSÃO (combinado com o dono em 01/01/2027) — FÁBRICA DE CHATS:** criar 3–4 conversas no molde da RAQUEL (393, a que mais vende: 1,3% de quem conversa), cada uma
+uma variação, e pôr em teste no funil 8 pra validar por dado. Medir por `sales-by-source` (vendas nascidas na conversa ÷ conversaram) e R$ por lead do `ab-test`. Lembrar: ela
+manda a 1ª mensagem; modelo nunca vende/cobra ("vira VIP", não "meu VIP"); 1 áudio por conversa basta; trava antes do vídeo (sem enviar vídeo); fotos geradas no ChatGPT com a
+mesma mulher; o `more` do funil TROCA uma conversa por outra (não soma vaga) e hoje o funil só tem 2 vagas (7→393 e 24/394) — decidir com o dono onde as novas entram.
