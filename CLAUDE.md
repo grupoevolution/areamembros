@@ -1336,3 +1336,8 @@ quem trava e cobra é o APP ("vira VIP que aí eu consigo te mandar"). Não test
 **30/12 (~21h45) — Thaís 100% no lugar da Carolina (decisão do dono: Carolina não vende):** funil 8 `more[1].pct` 50 → 100. Todo lead novo vê Raquel 393 + Eliene (24 × 394, 50/50,
 único teste rodando no funil) + Thaís 395. Sem comparação lado a lado: medir a Thaís contra o histórico da Carolina (25/12: 948 abriram, 2 compraram) e pelo R$ por lead do funil.
 Quem já conversou com a Carolina continua nela. Voltar = pct 0/`on:false`. Primeiros 25 leads da Thaís: 15 abriram, 8 responderam.
+**01/01/2027 — THAÍS (395) DESLIGADA e Carolina fora do funil (pedido do dono: "só Eliene e Raquel"):** funil 8 `visible_chat_ids` [7,24,73] → [7,24] e `more[1].on=false`
+(Raquel 393 100% e Eliene 24 × 394 50/50 seguem). Voltar a Carolina = pôr o 73 de volta nas conversas visíveis. Resultado da Thaís (30/12 21h30 → 01/01): 4.876 leads receberam,
+3.347 abriram (69%), 1.874 responderam (38%), 137 compraram ALGO no app (2,8%), R$ 1,01 por lead — número do lead inteiro, não da conversa dela; venda nascida NA conversa 395
+não foi medida (o bloco "conversão por chat do funil" só lista as conversas visíveis, não as cópias). Sem lado de comparação (Carolina só 42 leads). No mesmo período: Raquel
+6.506 leads, R$ 1,25 por lead; Eliene 1,16 × 1,26. 31/12: 8.540 visitas, 188 vendas, R$ 5.342. Chat 395 segue ativo e escondido (molde pras próximas datas).
