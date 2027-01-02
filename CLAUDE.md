@@ -1353,3 +1353,8 @@ vendas). Em 31/12 a queda foi em TODAS as categorias (chats 18% × 22% em 30/12;
 (58% × 61%), mas de quem copiou pagaram 37,5% (dias bons 42–43%; 29/12 35,7%). Sem alarme de lentidão em 31/12; 29/12 teve a queda da VPS no pico. Causa não provada (véspera
 de ano novo é a hipótese; não há dado por hora). Maior bolsão diário: ~340 pessoas copiam o código e não pagam. Propostas (como teste, aguardando o dono): 2º lembrete pra quem
 copiou e não pagou (ex.: 30 min e manhã seguinte), aviso de Pix vencendo, "pague agora e ganhe desconto", botão de copiar mais evidente em chats/chamada (44–58% nem copiam).
+**01/01/2027 (22h08) — leitura parcial do dia (só leitura, nada mudado): RECORDE, já acima de 25/12 (249 / R$ 7.375).** Painel: 9.585 visitas, 282 vendas, R$ 7.732 (ontem na mesma hora 7.871 / 167 / 4.700), ticket
+27,42, 2,9% das visitas compraram; 1ªs compras 185/R$ 5.202 (31/12 inteiro 124/3.582), recompra 97/R$ 2.530 (63/1.720). Argos: gasto R$ 3.403, 295 vendas, R$ 8.018, ROI 2,10 (pelo faturamento do painel, 2,03; a
+Argos conta ~4% a mais, motivo não conferido). Checkout (R$ por quem abriu, 31/12 → hoje): chats 1,23 → 1,55, grupos 1,50 → 1,91, chamada 0,63 → 1,02, catálogo 2,54 → 3,21. Conversas: Raquel 43 vendas (1,7%), Leyla 18 (2,1%), Carol 14 (2,7%), Cinthia 13 (1,9%),
+Eliene 6 + 4 (0,7% × 0,4%). Testes: Eliene A × B R$ 1,38 × 1,41 com 10,6 mil leads por lado = empate. Oferta pós-compra (26/12–01/01): R$ por comprador depois 9,24 (viu, 415) × 10,40 (não viu, 454) = sem ganho;
+a de 9,90 pra compra barata é a pior (6,82 × 9,53). Sem alarme de lentidão desde 28/12.
